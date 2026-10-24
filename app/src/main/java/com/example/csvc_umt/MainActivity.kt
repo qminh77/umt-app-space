@@ -114,8 +114,23 @@ class MainActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard.bottom))
+            WindowInsetsCompat.CONSUMED
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_SCREEN, currentScreen.route)
+        outState.putStringArrayList(STATE_HISTORY, ArrayList(history.map { it.route }))
+        super.onSaveInstanceState(outState)
+    }
+
+    companion object {
+        const val EXTRA_PREVIEW_SCREEN = "ui_preview_screen"
+        private const val STATE_SCREEN = "preview_screen"
+        private const val STATE_HISTORY = "preview_history"
+        private const val NAVIGATION_PREFIX = "nav:"
+        private val MAIN_TABS = setOf(UiScreen.HOME, UiScreen.ROOMS, UiScreen.BOOKINGS, UiScreen.ACCOUNT)
     }
 }
