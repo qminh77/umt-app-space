@@ -101,6 +101,40 @@ internal class RoomsViewModel(
             }
     }
 
+    fun search(filter: RoomFilter, page: Int = 1) {
+        if (!policy.hasAny(if (filter.slot == null) "resource.view" else "booking.create")) return
+        loadJob?.cancel()
+        imageJob?.cancel()
+        mutable.update {
+            it.copy(
+                stage = RoomStage.CATALOG,
+                room = null,
+                space = null,
+                photo = null,
+                rooms = emptyList(),
+                page = page,
+                filter = filter,
+                loading = true,
+                error = null,
+            )
+        }
+        loadJob =
+            viewModelScope.launch {
+                when (val result = repo.rooms(session, filter, page)) {
+                    is ApiResult.Success ->
+                        mutable.update {
+                            it.copy(
+                                rooms = result.value.items,
+                                pages = result.value.totalPages,
+                                loading = false,
+                            )
+                        }
+                    is ApiResult.Failure ->
+                        mutable.update { it.copy(error = result.error, loading = false) }
+                }
+            }
+    }
+
     fun back() {
         closureJob?.cancel()
         val current = state.value
