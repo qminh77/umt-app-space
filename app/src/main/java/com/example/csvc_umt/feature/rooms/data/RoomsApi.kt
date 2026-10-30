@@ -182,4 +182,14 @@ internal interface RoomsApi {
     @GET("calendar/availability")
     suspend fun available(@Tag s: Session, @QueryMap query: Map<String, String>): Availability
 
+    @GET("calendar/day-slots")
+    suspend fun slots(
+        @Tag s: Session,
+        @Query("resourceId") id: String,
+        @Query("date") date: String,
+    ): DaySlots
+
+    @POST("calendar/conflicts/check")
+    suspend fun check(@Tag s: Session, @Body input: ConflictInput): Conflict
+
 }
