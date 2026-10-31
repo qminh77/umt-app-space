@@ -104,4 +104,8 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
     suspend fun check(s: Session, room: String, range: TimeRange) =
         account.authorized(s, true) { api.check(s, ConflictInput(listOf(RoomSlot(room, range)))) }
 
+    suspend fun alternatives(s: Session, room: String, range: TimeRange) =
+        account.authorized(s, true) {
+            api.alternatives(s, SlotRequest(room, range.startAt, range.endAt))
+        }
 }

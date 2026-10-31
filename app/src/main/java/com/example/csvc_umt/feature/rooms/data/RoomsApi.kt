@@ -192,4 +192,6 @@ internal interface RoomsApi {
     @POST("calendar/conflicts/check")
     suspend fun check(@Tag s: Session, @Body input: ConflictInput): Conflict
 
+    @POST("calendar/alternatives")
+    suspend fun alternatives(@Tag s: Session, @Body input: SlotRequest): Alternatives
 }
