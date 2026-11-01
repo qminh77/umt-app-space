@@ -46,3 +46,42 @@ internal class KeystoreRefreshTokens(context: Context, origin: String) : Refresh
         }
     }
 
+    override fun read(): String? {
+        if (!file.baseFile.exists()) return null
+        return try {
+            val bytes = file.readFully()
+            if (bytes.size < 29) throw IOException("Invalid session record")
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key(false), GCMParameterSpec(128, bytes, 0, 12))
+            cipher.updateAAD(binding)
+            String(cipher.doFinal(bytes, 12, bytes.size - 12), Charsets.UTF_8)
+        } catch (_: GeneralSecurityException) {
+            clear()
+            null
+        }
+    }
+
+    override fun write(value: String) {
+        try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, key(true))
+            cipher.updateAAD(binding)
+            val record = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+            val output = file.startWrite()
+            try {
+                output.write(record)
+                file.finishWrite(output)
+            } catch (e: IOException) {
+                file.failWrite(output)
+                throw e
+            }
+        } catch (e: GeneralSecurityException) {
+            throw IOException("Cannot secure session", e)
+        }
+    }
+
+    override fun clear() {
+        file.delete()
+        if (file.baseFile.exists()) throw IOException("Cannot clear session")
+    }
+}
