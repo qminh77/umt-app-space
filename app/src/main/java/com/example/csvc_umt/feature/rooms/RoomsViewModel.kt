@@ -57,3 +57,25 @@ internal data class RoomsState(
     val lookupError: ApiError? = null,
 )
 
+internal class RoomsViewModel(
+    private val repo: RoomsRepository,
+    private val session: Session,
+    val policy: PermissionPolicy,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(RoomsState())
+    val state = mutable.asStateFlow()
+    private var loadJob: Job? = null
+    private var imageJob: Job? = null
+    private var lookupJob: Job? = null
+    private var closureJob: Job? = null
+    private var eventTypeJob: Job? = null
+
+    init {
+        loadLookups()
+        if (policy.hasAny("resource.view")) search(RoomFilter())
+        else if (
+            policy.hasAny("calendar.view") && !policy.hasAny("booking.create", "location.view")
+        )
+            calendar(null)
+    }
+
