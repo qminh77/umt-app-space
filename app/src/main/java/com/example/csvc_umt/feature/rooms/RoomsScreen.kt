@@ -285,3 +285,14 @@ private fun roomStatus(status: String): String =
         else -> status
     }
 
+@Composable
+private fun RoomAvailability(room: Room) {
+    val available = room.isAvailable ?: return
+    val colors = MaterialTheme.colorScheme
+    StatusLabel(
+        stringResource(if (available) R.string.rooms_free else R.string.rooms_busy),
+        if (available) colors.primaryContainer else colors.tertiaryContainer,
+        if (available) colors.onPrimaryContainer else colors.onTertiaryContainer,
+    )
+}
+
