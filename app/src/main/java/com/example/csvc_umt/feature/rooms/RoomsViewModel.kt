@@ -79,3 +79,44 @@ internal class RoomsViewModel(
             calendar(null)
     }
 
+    fun loadLookups() {
+        lookupJob?.cancel()
+        lookupJob =
+            viewModelScope.launch {
+                val locations =
+                    if (policy.hasAny("location.view")) repo.locations(session)
+                    else ApiResult.Success(emptyList())
+                val types =
+                    if (policy.hasAll("resource.view", "resourceType.view")) repo.types(session)
+                    else ApiResult.Success(emptyList())
+                mutable.update {
+                    it.copy(
+                        locations = (locations as? ApiResult.Success)?.value.orEmpty(),
+                        types = (types as? ApiResult.Success)?.value.orEmpty(),
+                        lookupError =
+                            (locations as? ApiResult.Failure)?.error
+                                ?: (types as? ApiResult.Failure)?.error,
+                    )
+                }
+            }
+    }
+
+    fun back() {
+        closureJob?.cancel()
+        val current = state.value
+        if (current.stage == RoomStage.CALENDAR && current.room != null) open(current.room)
+        else {
+            loadJob?.cancel()
+            imageJob?.cancel()
+            mutable.update {
+                it.copy(
+                    stage = RoomStage.CATALOG,
+                    room = null,
+                    photo = null,
+                    loading = false,
+                    error = null,
+                )
+            }
+        }
+    }
+}
