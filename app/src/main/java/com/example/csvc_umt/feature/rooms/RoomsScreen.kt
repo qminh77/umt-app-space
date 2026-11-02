@@ -296,3 +296,24 @@ private fun RoomAvailability(room: Room) {
     )
 }
 
+@Composable
+private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomFilter) -> Unit) {
+    val filter = state.filter
+    val canList = model.policy.hasAny("resource.view")
+    val canBook = model.policy.hasAny("booking.create")
+    val initial =
+        filter.slot?.let { Instant.parse(it.startAt).atZone(campusZone) }
+            ?: ZonedDateTime.now(campusZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
+    var query by rememberSaveable { mutableStateOf(filter.search) }
+    var available by rememberSaveable { mutableStateOf(filter.slot != null || !canList) }
+    var date by rememberSaveable { mutableStateOf(initial.toLocalDate().toString()) }
+    var start by rememberSaveable { mutableStateOf(initial.toLocalTime().toString()) }
+    var end by rememberSaveable {
+        mutableStateOf(
+            filter.slot
+                ?.let { Instant.parse(it.endAt).atZone(campusZone).toLocalTime() }
+                ?.toString() ?: initial.toLocalTime().plusHours(1).toString()
+        )
+    }
+    var capacity by rememberSaveable { mutableStateOf(filter.participants?.toString().orEmpty()) }
+    var equipment by rememberSaveable { mutableStateOf(filter.equipment) }
