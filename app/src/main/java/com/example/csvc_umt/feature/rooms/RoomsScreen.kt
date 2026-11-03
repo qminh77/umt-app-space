@@ -317,3 +317,35 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
     }
     var capacity by rememberSaveable { mutableStateOf(filter.participants?.toString().orEmpty()) }
     var equipment by rememberSaveable { mutableStateOf(filter.equipment) }
+    var location by rememberSaveable { mutableStateOf(filter.location) }
+    var type by rememberSaveable { mutableStateOf(filter.type) }
+    val all = stringResource(R.string.rooms_all)
+    val startTime = LocalTime.parse(start)
+    val endTime = LocalTime.parse(end)
+    val range = rangeOf(LocalDate.parse(date), startTime, endTime)
+    val valid =
+        !available || (range != null && (capacity.isEmpty() || (capacity.toIntOrNull() ?: 0) > 0))
+    val search = {
+        if (valid && (canList || canBook))
+            submit(
+                RoomFilter(
+                    query,
+                    location,
+                    type,
+                    if (available) range else null,
+                    capacity.toIntOrNull(),
+                    equipment,
+                )
+            )
+    }
+    if (canBook && canList) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.rooms_find_free), Modifier.weight(1f))
+            Switch(available, { available = it })
+        }
+    }
+    if (canList || canBook)
