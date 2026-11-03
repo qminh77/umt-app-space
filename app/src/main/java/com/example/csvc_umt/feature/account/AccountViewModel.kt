@@ -23,3 +23,49 @@ internal class AccountViewModel(
     val state = mutableState.asStateFlow()
     private val reload = MutableStateFlow(0)
 
+    init {
+        if (repository != null)
+            viewModelScope.launch {
+                runAction { repository.restore() }
+                combine(sessions.session, reload) { session, _ -> session }
+                    .collectLatest { session ->
+                        mutableState.update {
+                            it.copy(profile = null, generation = session.generation)
+                        }
+                        if (session.isSignedIn) {
+                            when (val result = repository.profile(session)) {
+                                is ApiResult.Success ->
+                                    mutableState.update {
+                                        it.copy(profile = result.value, error = null)
+                                    }
+                                is ApiResult.Failure ->
+                                    mutableState.update { it.copy(error = result.error) }
+                            }
+                        }
+                    }
+            }
+    }
+
+    fun login(login: String, password: String) = launchAction { repo, _ ->
+        repo.login(login, password)
+    }
+
+    fun logout() = launchAction { repo, session -> repo.logout(session) }
+
+    private fun launchAction(action: suspend (AccountRepository, Session) -> ApiResult<Unit>) {
+        val repo = repository ?: return
+        if (mutableState.value.busy) return
+        val session = sessions.session.value
+        viewModelScope.launch { runAction { action(repo, session) } }
+    }
+
+    private suspend fun runAction(action: suspend () -> ApiResult<Unit>) {
+        mutableState.update { it.copy(busy = true, error = null) }
+        try {
+            val result = action()
+            mutableState.update { it.copy(error = (result as? ApiResult.Failure)?.error) }
+        } finally {
+            mutableState.update { it.copy(busy = false) }
+        }
+    }
+}
