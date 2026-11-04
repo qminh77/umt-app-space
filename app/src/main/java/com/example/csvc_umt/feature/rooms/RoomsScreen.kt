@@ -349,3 +349,35 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
         }
     }
     if (canList || canBook)
+        SearchControl(
+            query,
+            { if (it.length <= 160) query = it },
+            stringResource(R.string.ui_room_search),
+            search,
+        )
+    if (state.locations.isNotEmpty()) {
+        val current = state.locations.find { it.id == location }
+        val ids = remember(state.locations) { state.locations.mapTo(hashSetOf(), Lookup::id) }
+        val parentLabel = stringResource(R.string.ui_up_one_level)
+        val children =
+            state.locations.filter {
+                if (current == null) it.parentId !in ids else it.parentId == current.id
+            }
+        ChoiceMenu(
+            stringResource(R.string.rooms_location) + " · " + (current?.name ?: all),
+            listOf(null) + children,
+            { it?.name ?: if (current == null) all else parentLabel },
+        ) {
+            location = it?.id ?: current?.parentId?.takeIf { parent -> parent in ids }
+        }
+    }
+    if (state.types.isNotEmpty()) {
+        ChoiceMenu(
+            stringResource(R.string.rooms_type) +
+                " · " +
+                (state.types.find { it.id == type }?.name ?: all),
+            listOf(null) + state.types,
+            { it?.name ?: all },
+        ) {
+            type = it?.id
+        }
