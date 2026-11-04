@@ -33,3 +33,39 @@ internal data class Closure(
     val reason: String? = null,
 )
 
+@Serializable internal data class ClosurePage(val items: List<Closure>, val totalPages: Int)
+
+@Serializable internal data class RoomPage(val items: List<Room>, val totalPages: Int)
+
+@Serializable internal data class Availability(val resources: List<Room>, val totalPages: Int)
+
+@Serializable
+internal data class Lookup(
+    val id: String,
+    val name: String,
+    val parentId: String? = null,
+    val code: String? = null,
+    val status: String? = null,
+)
+
+@Serializable internal data class Profile(val resource: Room, val profile: Space? = null)
+
+@Serializable
+internal data class Space(
+    val functionName: String? = null,
+    val areaSqm: String? = null,
+    val usableCapacity: Int? = null,
+    val operatingStatus: String? = null,
+)
+
+@Serializable
+internal data class Asset(
+    val id: String,
+    val title: String? = null,
+    val code: String? = null,
+    val quantity: Int? = null,
+)
+
+@Serializable
+internal data class Photo(val id: String, val originalName: String, val byteSize: Long)
+
