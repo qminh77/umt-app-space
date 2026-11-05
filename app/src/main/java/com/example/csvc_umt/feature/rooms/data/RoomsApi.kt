@@ -69,3 +69,37 @@ internal data class Asset(
 @Serializable
 internal data class Photo(val id: String, val originalName: String, val byteSize: Long)
 
+@Serializable
+internal data class CalendarEvent(
+    val id: String,
+    val resourceId: String,
+    val title: String? = null,
+    val startAt: String,
+    val endAt: String,
+    val resourceName: String? = null,
+    val description: String? = null,
+    val source: String? = null,
+    val externalId: String? = null,
+    val typeName: String? = null,
+    val status: String? = null,
+    val attrs: JsonObject? = null,
+) {
+    val bookingId: String?
+        get() =
+            when (source) {
+                "BOOKING" ->
+                    ((attrs?.get("bookingId") as? JsonPrimitive)?.contentOrNull
+                            ?: externalId?.substringBefore(':'))
+                        ?.takeIf { id ->
+                            runCatching {
+                                    java.util.UUID.fromString(id).toString() == id.lowercase()
+                                }
+                                .getOrDefault(false)
+                        }
+                else -> null
+            }
+}
+
+@Serializable
+internal data class EventPage(val items: List<CalendarEvent>, val nextCursor: String? = null)
+
