@@ -381,3 +381,35 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
         ) {
             type = it?.id
         }
+    }
+    state.lookupError?.let { FailurePanel(it, model::loadLookups) }
+    if (available && canBook) {
+        DateControl(R.string.rooms_date, LocalDate.parse(date)) { date = it.toString() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeControl(R.string.rooms_start, startTime) { start = it.toString() }
+            TimeControl(R.string.rooms_end, endTime) { end = it.toString() }
+        }
+        if (range == null)
+            Text(
+                stringResource(R.string.rooms_invalid_time),
+                color = MaterialTheme.colorScheme.error,
+            )
+        OutlinedTextField(
+            capacity,
+            { if (it.length <= 8 && it.all(Char::isDigit)) capacity = it },
+            Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            label = { Text(stringResource(R.string.rooms_size)) },
+        )
+        OutlinedTextField(
+            equipment,
+            { if (it.length <= 100) equipment = it },
+            Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text(stringResource(R.string.rooms_equipment)) },
+        )
+    }
+    if (canList || canBook)
+        PrimaryAction(stringResource(R.string.request_search_button), valid, search)
+}
