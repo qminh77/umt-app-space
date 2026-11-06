@@ -54,3 +54,73 @@ internal class AccountRepository(
         }
 
     /** Only a definitive 401 can trigger rotation. Reads may then be repeated once. */
+    suspend fun <T> authorized(
+        session: Session,
+        readOnly: Boolean,
+        call: suspend () -> T,
+    ): ApiResult<T> {
+        if (!sessions.isCurrent(session) || !session.isSignedIn)
+            return ApiResult.Failure(ApiError.UNAUTHORIZED)
+        val sentToken = session.accessToken
+        val first = apiRequest(call)
+        if (first != ApiResult.Failure(ApiError.UNAUTHORIZED)) return first
+        val refresh =
+            withContext(Dispatchers.IO) {
+                sessionLock.withLock {
+                    if (!sessions.isCurrent(session))
+                        return@withLock ApiResult.Failure(ApiError.UNAUTHORIZED)
+                    if (sentToken != session.accessToken) return@withLock ApiResult.Success(Unit)
+                    val result = apiRequest {
+                        val token = vault.read() ?: throw IOException("Missing session")
+                        val pair = api.refresh(RefreshBody(token))
+                        accept(pair)
+                        session.rotate(pair.accessToken)
+                    }
+                    if (result == ApiResult.Failure(ApiError.UNAUTHORIZED))
+                        apiRequest { clear(session) }
+                    result
+                }
+            }
+        if (refresh is ApiResult.Failure) return refresh
+        if (!readOnly) return ApiResult.Failure(ApiError.RETRY_ACTION)
+        val retriedToken = session.accessToken
+        val retried = apiRequest(call)
+        if (retried == ApiResult.Failure(ApiError.UNAUTHORIZED))
+            withContext(Dispatchers.IO) {
+                sessionLock.withLock {
+                    if (session.accessToken == retriedToken) apiRequest { clear(session) }
+                }
+            }
+        return retried
+    }
+
+    override suspend fun load(session: Session) =
+        authorized(session, true) {
+            api.permissions(session).let {
+                com.example.csvc_umt.core.permission.PermissionPolicy(
+                    it.actions,
+                    it.authorizationFingerprint,
+                )
+            }
+        }
+
+    private fun clear(session: Session) {
+        if (!sessions.isCurrent(session)) return
+        try {
+            vault.clear()
+        } finally {
+            sessions.clear(session)
+        }
+    }
+
+    suspend fun logout(session: Session) =
+        withContext(Dispatchers.IO + NonCancellable) {
+            sessionLock.withLock {
+                if (!sessions.isCurrent(session)) return@withLock ApiResult.Success(Unit)
+                val token = session.accessToken ?: return@withLock ApiResult.Success(Unit)
+                val local = apiRequest { clear(session) }
+                val result = apiRequest { api.logout(LogoutToken(token)) }
+                if (local is ApiResult.Failure) local else result
+            }
+        }
+}
