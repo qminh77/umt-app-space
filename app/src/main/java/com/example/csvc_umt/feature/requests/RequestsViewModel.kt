@@ -1,0 +1,22 @@
+package com.example.csvc_umt.feature.requests
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.permission.PermissionPolicy
+import com.example.csvc_umt.core.session.Session
+import com.example.csvc_umt.feature.requests.data.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+internal data class RequestsState(
+    val queue: Boolean = false,
+    val query: String = "",
+    val page: Int = 1,
+    val pages: Int = 1,
+    val status: String? = null,
+    val period: BookingPeriod = BookingPeriod.ALL,
+    val items: List<Booking> = emptyList(),
+    val detailId: String? = null,
+    val detail: Booking? = null,
