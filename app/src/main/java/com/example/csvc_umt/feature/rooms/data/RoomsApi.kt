@@ -103,3 +103,45 @@ internal data class CalendarEvent(
 @Serializable
 internal data class EventPage(val items: List<CalendarEvent>, val nextCursor: String? = null)
 
+@Serializable
+internal data class Slot(
+    val startAt: String,
+    val endAt: String,
+    val status: String,
+    val eventTitle: String? = null,
+)
+
+@Serializable internal data class DaySlots(val slots: List<Slot>)
+
+@Serializable internal data class ConflictInput(val rooms: List<RoomSlot>)
+
+@Serializable internal data class RoomSlot(val resourceId: String, val slot: TimeRange)
+
+@Serializable internal data class TimeRange(val startAt: String, val endAt: String)
+
+@Serializable
+internal data class SlotRequest(val resourceId: String, val startAt: String, val endAt: String)
+
+@Serializable
+internal data class Conflict(
+    val hasConflict: Boolean,
+    val conflicts: List<ConflictReason> = emptyList(),
+)
+
+@Serializable internal data class ConflictReason(val code: String)
+
+@Serializable
+internal data class Alternatives(
+    val alternativeRooms: List<Room>,
+    val alternativeTimeSlots: List<TimeRange> = emptyList(),
+)
+
+internal interface RoomsApi {
+    @GET("resources")
+    suspend fun list(@Tag s: Session, @QueryMap query: Map<String, String>): RoomPage
+
+    @GET("locations") suspend fun locations(@Tag s: Session): List<Lookup>
+
+    @GET("resource-types") suspend fun types(@Tag s: Session): List<Lookup>
+
+}
