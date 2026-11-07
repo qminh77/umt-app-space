@@ -37,3 +37,30 @@ internal data class PurposeSettings(
     val maxParticipants: Int? = null,
 )
 
+@Serializable
+internal data class Purpose(
+    val key: String,
+    val name: String,
+    val settings: PurposeSettings,
+    val formConfigId: String? = null,
+    val formFields: List<FormField> = emptyList(),
+) {
+    val fields
+        get() =
+            if (formConfigId == null) emptyList()
+            else
+                formFields.filter {
+                    !it.hidden &&
+                        !it.readOnly &&
+                        it.key !in setOf("participantCount", "purposeDetail")
+                }
+}
+
+@Serializable
+internal data class Receipt(
+    val id: String,
+    val code: String? = null,
+    val version: Int,
+    val occurrenceCount: Int = 1,
+)
+
