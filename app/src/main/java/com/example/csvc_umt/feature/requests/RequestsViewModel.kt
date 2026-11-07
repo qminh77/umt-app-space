@@ -20,3 +20,26 @@ internal data class RequestsState(
     val items: List<Booking> = emptyList(),
     val detailId: String? = null,
     val detail: Booking? = null,
+    val timeline: List<TimelineItem> = emptyList(),
+    val tasks: List<DecisionTask> = emptyList(),
+    val loading: Boolean = true,
+    val writing: Boolean = false,
+    val error: ApiError? = null,
+    val selected: Map<String, Booking> = emptyMap(),
+    val results: Map<String, ApiResult<Unit>> = emptyMap(),
+)
+
+internal class RequestsViewModel(
+    private val repository: BookingRepository,
+    private val session: Session,
+    private val userId: String,
+    private val permissions: PermissionPolicy,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(RequestsState())
+    val state = mutable.asStateFlow()
+    private var loading: Job? = null
+
+    init {
+        list()
+    }
+
