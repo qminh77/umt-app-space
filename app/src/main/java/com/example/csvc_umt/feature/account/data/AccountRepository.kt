@@ -104,6 +104,22 @@ internal class AccountRepository(
             }
         }
 
+    suspend fun profile(session: Session) = authorized(session, true) { api.profile(session) }
+
+    suspend fun password(session: Session, old: String, new: String): ApiResult<Unit> {
+        val current = profile(session)
+        if (current is ApiResult.Failure) return current
+        if ("auth.password.change" !in (current as ApiResult.Success).value.allowedActions)
+            return ApiResult.Failure(ApiError.FORBIDDEN)
+        val result =
+            authorized(session, false) { api.changePassword(session, PasswordChange(old, new)) }
+        if (result is ApiResult.Success)
+            return withContext(Dispatchers.IO + NonCancellable) {
+                sessionLock.withLock { apiRequest { clear(session) } }
+            }
+        return result
+    }
+
     private fun clear(session: Session) {
         if (!sessions.isCurrent(session)) return
         try {

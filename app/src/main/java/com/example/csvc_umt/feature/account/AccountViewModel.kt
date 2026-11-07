@@ -46,11 +46,21 @@ internal class AccountViewModel(
             }
     }
 
+    fun retryProfile() {
+        reload.update { it + 1 }
+    }
+
     fun login(login: String, password: String) = launchAction { repo, _ ->
         repo.login(login, password)
     }
 
     fun logout() = launchAction { repo, session -> repo.logout(session) }
+
+    fun password(old: String, new: String) = launchAction { repo, session ->
+        if (mutableState.value.profile?.allowedActions?.contains("auth.password.change") == true)
+            repo.password(session, old, new)
+        else ApiResult.Failure(ApiError.FORBIDDEN)
+    }
 
     private fun launchAction(action: suspend (AccountRepository, Session) -> ApiResult<Unit>) {
         val repo = repository ?: return

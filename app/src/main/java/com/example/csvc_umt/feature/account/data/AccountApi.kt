@@ -13,10 +13,14 @@ internal interface AccountApi {
 
     @POST("auth/mobile/refresh") suspend fun refresh(@Body body: RefreshBody): Tokens
 
+    @GET("auth/me") suspend fun profile(@Tag session: Session): AccountProfile
+
     @GET("auth/permissions") suspend fun permissions(@Tag session: Session): PermissionsDto
 
     @POST("auth/logout") suspend fun logout(@Tag token: LogoutToken)
 
+    @POST("auth/password")
+    suspend fun changePassword(@Tag session: Session, @Body body: PasswordChange)
 }
 
 @Serializable internal class Credentials(val login: String, val password: String)
