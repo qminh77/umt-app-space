@@ -43,3 +43,27 @@ internal class RequestsViewModel(
         list()
     }
 
+    fun list(
+        queue: Boolean = state.value.queue,
+        search: String = state.value.query,
+        page: Int = state.value.page,
+        status: String? = state.value.status,
+        period: BookingPeriod = state.value.period,
+    ) {
+        if (state.value.writing || (queue && !permissions.hasAny("booking.approve"))) return
+        loading?.cancel()
+        val previous = state.value
+        mutable.value =
+            RequestsState(
+                queue,
+                search,
+                page,
+                status = status,
+                period = period,
+                results = previous.results.takeIf { queue == previous.queue }.orEmpty(),
+            )
+        loading =
+            viewModelScope.launch {
+                when (
+                    val result =
+                        repository.list(
