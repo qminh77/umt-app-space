@@ -142,4 +142,15 @@ internal class RequestsViewModel(
             booking.requesterId == userId &&
             booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")
 
+    fun clearSelection() {
+        if (!state.value.writing) mutable.update { it.copy(selected = emptyMap()) }
+    }
+
+    fun select(booking: Booking) {
+        if (
+            state.value.writing ||
+                !(if (state.value.queue) booking.status == "SUBMITTED" else canCancel(booking))
+        )
+            return
+        mutable.update {
 }
