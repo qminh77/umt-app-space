@@ -135,6 +135,30 @@ internal class RoomsViewModel(
             }
     }
 
+    fun loadClosures(page: Int = 1) {
+        val room = state.value.room ?: return
+        if (state.value.stage != RoomStage.DETAIL || !policy.hasAny("resource.view")) return
+        closureJob?.cancel()
+        mutable.update { it.copy(loadingClosures = true, closureError = null) }
+        closureJob =
+            viewModelScope.launch {
+                when (val result = repo.closures(session, room.id, page)) {
+                    is ApiResult.Success ->
+                        mutable.update {
+                            it.copy(
+                                loadingClosures = false,
+                                closures = result.value,
+                                closurePage = page,
+                            )
+                        }
+                    is ApiResult.Failure ->
+                        mutable.update {
+                            it.copy(loadingClosures = false, closureError = result.error)
+                        }
+                }
+            }
+    }
+
     fun back() {
         closureJob?.cancel()
         val current = state.value
