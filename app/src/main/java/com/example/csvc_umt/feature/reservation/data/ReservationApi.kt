@@ -64,3 +64,25 @@ internal data class Receipt(
     val occurrenceCount: Int = 1,
 )
 
+@Serializable
+internal data class Upload(val fileName: String, val contentType: String, val data: String)
+
+@Serializable internal data class Attachment(val id: String, val name: String)
+
+@Serializable internal data class PolicyResult(val violation: Violation?)
+
+@Serializable internal data class Violation(val code: String)
+
+@Serializable internal data class Version(val version: Int)
+
+internal interface ReservationApi {
+    @GET("bookings/purposes") suspend fun purposes(@Tag s: Session): List<Purpose>
+
+    @GET("org-units") suspend fun organizations(@Tag s: Session): List<Lookup>
+
+    @GET("bookings/{id}/purpose")
+    suspend fun purposeFor(@Tag s: Session, @Path("id") id: String): Purpose
+
+    @POST("bookings/form-files") suspend fun upload(@Tag s: Session, @Body body: Upload): Attachment
+
+}
