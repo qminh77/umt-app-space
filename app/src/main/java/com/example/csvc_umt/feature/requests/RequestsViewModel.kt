@@ -153,4 +153,15 @@ internal class RequestsViewModel(
         )
             return
         mutable.update {
+            it.copy(
+                selected =
+                    it.selected.toMutableMap().apply {
+                        if (containsKey(booking.id)) remove(booking.id)
+                        else put(booking.id, booking)
+                    },
+                results = emptyMap(),
+            )
+        }
+    }
+
 }
