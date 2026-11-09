@@ -32,3 +32,55 @@ private enum class AccountPage {
     PREFERENCES,
 }
 
+@Composable
+internal fun AccountScreen(
+    state: AppState,
+    model: AccountViewModel,
+    onRetry: () -> Unit,
+    appearance: Appearance,
+    setAppearance: (Appearance) -> Unit,
+) {
+    val account by model.state.collectAsStateWithLifecycle()
+    var page by rememberSaveable(state.generation) { mutableStateOf(AccountPage.OVERVIEW) }
+    var signOut by remember { mutableStateOf(false) }
+    val profile =
+        account.profile.takeIf {
+            account.generation == state.generation && state.status == AccessStatus.READY
+        }
+    val back = { page = AccountPage.OVERVIEW }
+    BackHandler(page != AccountPage.OVERVIEW, onBack = back)
+    Column(
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        val title =
+            when (page) {
+                AccountPage.PASSWORD -> R.string.auth_change_password
+                AccountPage.PREFERENCES -> R.string.ui_preferences
+                AccountPage.OVERVIEW ->
+                    if (state.status == AccessStatus.SIGNED_OUT) R.string.ui_account_sign_in_title
+                    else R.string.nav_account
+            }
+        PageHeading(stringResource(title), if (page == AccountPage.OVERVIEW) null else back)
+        if (account.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        account.error?.let {
+            if (
+                state.status == AccessStatus.SIGNED_OUT &&
+                    it == com.example.csvc_umt.core.network.ApiError.UNAUTHORIZED
+            ) {
+                Text(
+                    stringResource(R.string.ui_sign_in_failure),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else
+                FailurePanel(
+                    it,
+                    if (state.status == AccessStatus.READY && profile == null) model::retryProfile
+                    else null,
+                )
+        }
+        if (page == AccountPage.PREFERENCES) {
+            SectionHeading(stringResource(R.string.language))
+            LanguageOptions()
+            SectionHeading(stringResource(R.string.ui_appearance))
+            ContentSection {
