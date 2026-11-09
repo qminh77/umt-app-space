@@ -67,3 +67,28 @@ internal class RequestsViewModel(
                 when (
                     val result =
                         repository.list(
+                            session,
+                            userId,
+                            queue,
+                            search,
+                            page,
+                            status,
+                            attention = permissions.hasAny("booking.center.view"),
+                            period = period,
+                        )
+                ) {
+                    is ApiResult.Failure ->
+                        mutable.update { it.copy(loading = false, error = result.error) }
+                    is ApiResult.Success ->
+                        mutable.update {
+                            it.copy(
+                                items = result.value.items,
+                                pages = result.value.totalPages,
+                                loading = false,
+                            )
+                        }
+                }
+            }
+    }
+
+}
