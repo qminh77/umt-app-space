@@ -159,6 +159,24 @@ internal class RoomsViewModel(
             }
     }
 
+    fun showPhoto(photo: Photo) {
+        val room = state.value.room ?: return
+        if (photo !in state.value.photos) return
+        imageJob?.cancel()
+        mutable.update { it.copy(photo = null, imageLoading = true, photoError = null) }
+        imageJob =
+            viewModelScope.launch {
+                val result = repo.photo(session, room.id, photo, state.value.filter.slot != null)
+                mutable.update {
+                    it.copy(
+                        photo = (result as? ApiResult.Success)?.value,
+                        photoError = (result as? ApiResult.Failure)?.error,
+                        imageLoading = false,
+                    )
+                }
+            }
+    }
+
     fun back() {
         closureJob?.cancel()
         val current = state.value
