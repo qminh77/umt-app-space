@@ -27,3 +27,43 @@ internal class ReservationRepository(
     suspend fun organizations(s: Session) =
         account.authorized(s, true) { api.organizations(s).filter { it.status == "ACTIVE" } }
 
+    suspend fun upload(s: Session, uri: Uri): ApiResult<Attachment> =
+        withContext(Dispatchers.IO) {
+            if (uri.scheme != ContentResolver.SCHEME_CONTENT)
+                return@withContext ApiResult.Failure(ApiError.INVALID_REQUEST)
+            val input =
+                try {
+                    val name =
+                        resolver
+                            .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                            ?: return@withContext ApiResult.Failure(ApiError.INVALID_REQUEST)
+                    val contentType = resolver.getType(uri) ?: "application/octet-stream"
+                    val stream =
+                        resolver.openInputStream(uri)
+                            ?: return@withContext ApiResult.Failure(ApiError.INVALID_REQUEST)
+                    val bytes =
+                        stream.use { source ->
+                            val output = ByteArrayOutputStream()
+                            val buffer = ByteArray(8192)
+                            while (true) {
+                                val count = source.read(buffer)
+                                if (count < 0) break
+                                // The DTO accepts at most 8,000,000 base64 characters.
+                                if (output.size() + count > 6_000_000)
+                                    return@withContext ApiResult.Failure(ApiError.INVALID_REQUEST)
+                                output.write(buffer, 0, count)
+                            }
+                            output.toByteArray()
+                        }
+                    if (bytes.isEmpty() || name.length !in 1..180)
+                        return@withContext ApiResult.Failure(ApiError.INVALID_REQUEST)
+                    Upload(name, contentType, Base64.encodeToString(bytes, Base64.NO_WRAP))
+                } catch (_: SecurityException) {
+                    return@withContext ApiResult.Failure(ApiError.FORBIDDEN)
+                } catch (_: IOException) {
+                    return@withContext ApiResult.Failure(ApiError.NETWORK)
+                }
+            account.authorized(s, false) { api.upload(s, input) }
+        }
+}
