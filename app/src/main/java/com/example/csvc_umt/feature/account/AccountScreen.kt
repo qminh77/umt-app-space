@@ -84,3 +84,46 @@ internal fun AccountScreen(
             LanguageOptions()
             SectionHeading(stringResource(R.string.ui_appearance))
             ContentSection {
+                for ((mode, label) in
+                    listOf(
+                        Appearance.SYSTEM to R.string.language_device,
+                        Appearance.LIGHT to R.string.ui_light_mode,
+                        Appearance.DARK to R.string.ui_dark_mode,
+                    )) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(mode == appearance, { setAppearance(mode) })
+                        TextButton({ setAppearance(mode) }) { Text(stringResource(label)) }
+                    }
+                }
+            }
+        } else if (
+            page == AccountPage.PASSWORD &&
+                profile?.allowedActions?.contains("auth.password.change") == true
+        ) {
+            PasswordForm(account.busy, model)
+        } else {
+            when (state.status) {
+                AccessStatus.SIGNED_OUT -> {
+                    SignInForm(account.busy, model)
+                    AccountLink(stringResource(R.string.ui_preferences)) {
+                        page = AccountPage.PREFERENCES
+                    }
+                }
+                AccessStatus.READY -> {
+                    if (profile != null) {
+                        ContentSection {
+                            Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                            Text(profile.username, style = MaterialTheme.typography.bodyMedium)
+                            profile.email?.let {
+                                Text(it, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        if ("auth.password.change" in profile.allowedActions)
+                            AccountLink(stringResource(R.string.auth_change_password)) {
+                                page = AccountPage.PASSWORD
+                            }
+                    } else if (account.error == null)
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    AccountLink(stringResource(R.string.ui_preferences)) {
+                        page = AccountPage.PREFERENCES
+                    }
