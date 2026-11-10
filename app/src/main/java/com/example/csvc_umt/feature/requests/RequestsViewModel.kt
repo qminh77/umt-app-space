@@ -164,4 +164,10 @@ internal class RequestsViewModel(
         }
     }
 
+    fun applyDecision(action: String, comment: String) {
+        val current = state.value
+        if (current.writing || current.loading) return
+        val rows = current.detail?.let { listOf(it) } ?: current.selected.values.toList()
+        if (rows.isEmpty()) return
+        if (action == "CANCEL") {
 }
