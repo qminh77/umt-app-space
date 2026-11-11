@@ -26,3 +26,34 @@ internal data class Booking(
     val pendingChangeRequest: Boolean = false,
 )
 
+@Serializable
+internal data class BookingPage(val items: List<Booking>, val page: Int, val totalPages: Int)
+
+@Serializable
+internal data class TimelineItem(
+    val id: String,
+    val action: String,
+    val actorName: String? = null,
+    val reason: String? = null,
+    val createdAt: String,
+)
+
+@Serializable internal data class Timeline(val items: List<TimelineItem>)
+
+@Serializable
+internal data class DecisionTask(
+    val taskId: String,
+    val stepName: String,
+    val override: Boolean = false,
+)
+
+@Serializable
+internal data class Decision(val version: Int, val action: String, val comment: String? = null)
+
+@Serializable internal data class Cancellation(val version: Int, val reason: String)
+
+internal interface BookingApi {
+    @GET("bookings")
+    suspend fun list(@Tag session: Session, @QueryMap query: Map<String, String>): BookingPage
+
+}
