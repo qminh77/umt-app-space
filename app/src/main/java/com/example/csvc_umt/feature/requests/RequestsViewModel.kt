@@ -170,4 +170,11 @@ internal class RequestsViewModel(
         val rows = current.detail?.let { listOf(it) } ?: current.selected.values.toList()
         if (rows.isEmpty()) return
         if (action == "CANCEL") {
+            if (rows.any { !canCancel(it) } || comment.trim().length !in 2..500) return
+        } else if (
+            action !in setOf("APPROVE", "REJECT", "REQUEST_CHANGES") ||
+                !permissions.hasAny("booking.approve")
+        )
+            return
+        mutable.update { it.copy(writing = true, error = null, results = emptyMap()) }
 }
