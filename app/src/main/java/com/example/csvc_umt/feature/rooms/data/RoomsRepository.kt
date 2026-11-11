@@ -50,4 +50,27 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
 
     suspend fun types(s: Session) = account.authorized(s, true) { api.types(s) }
 
+    suspend fun assets(s: Session, id: String) = account.authorized(s, true) { api.assets(s, id) }
+
+    suspend fun closures(s: Session, id: String, page: Int) =
+        account.authorized(s, true) {
+            val query =
+                PageQuery(page).parameters() + ("fromAt" to java.time.Instant.now().toString())
+            api.closures(s, id, query)
+        }
+
+    suspend fun photos(s: Session, id: String, forBooking: Boolean) =
+        account.authorized(s, true) {
+            if (forBooking) api.bookingImages(s, id) else api.images(s, id)
+        }
+
+    suspend fun photo(
+        s: Session,
+        id: String,
+        image: Photo,
+        forBooking: Boolean,
+    ): ApiResult<Bitmap> =
+        withContext(Dispatchers.IO) {
+            account.authorized(s, true) {
+                val body =
 }
