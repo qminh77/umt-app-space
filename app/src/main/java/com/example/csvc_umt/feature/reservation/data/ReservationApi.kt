@@ -83,6 +83,16 @@ internal interface ReservationApi {
     @GET("bookings/{id}/purpose")
     suspend fun purposeFor(@Tag s: Session, @Path("id") id: String): Purpose
 
+    @POST("bookings/policy-check")
+    suspend fun policy(@Tag s: Session, @Body body: JsonObject): PolicyResult
+
+    @POST("bookings")
+    suspend fun create(
+        @Tag s: Session,
+        @Header("X-Idempotency-Key") key: String,
+        @Body body: JsonObject,
+    ): Receipt
+
     @POST("bookings/form-files") suspend fun upload(@Tag s: Session, @Body body: Upload): Attachment
 
 }

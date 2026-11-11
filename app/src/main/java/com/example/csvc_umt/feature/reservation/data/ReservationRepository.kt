@@ -27,6 +27,12 @@ internal class ReservationRepository(
     suspend fun organizations(s: Session) =
         account.authorized(s, true) { api.organizations(s).filter { it.status == "ACTIVE" } }
 
+    suspend fun policy(s: Session, body: JsonObject) =
+        account.authorized(s, true) { api.policy(s, body) }
+
+    suspend fun create(s: Session, key: String, body: JsonObject) =
+        account.authorized(s, false) { api.create(s, key, body) }
+
     suspend fun upload(s: Session, uri: Uri): ApiResult<Attachment> =
         withContext(Dispatchers.IO) {
             if (uri.scheme != ContentResolver.SCHEME_CONTENT)
