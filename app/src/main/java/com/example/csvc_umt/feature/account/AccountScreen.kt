@@ -127,3 +127,46 @@ internal fun AccountScreen(
                     AccountLink(stringResource(R.string.ui_preferences)) {
                         page = AccountPage.PREFERENCES
                     }
+                    AccountLink(stringResource(R.string.reload_permissions), onRetry)
+                }
+                else -> {
+                    StatePanel(state, onRetry)
+                    AccountLink(stringResource(R.string.ui_preferences)) {
+                        page = AccountPage.PREFERENCES
+                    }
+                }
+            }
+            if (state.status == AccessStatus.READY || state.status == AccessStatus.ERROR) {
+                TextButton(
+                    { signOut = true },
+                    Modifier.fillMaxWidth(),
+                    enabled = !account.busy,
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                ) {
+                    Text(stringResource(R.string.auth_sign_out))
+                }
+            }
+        }
+    }
+    if (signOut)
+        AlertDialog(
+            { signOut = false },
+            title = { Text(stringResource(R.string.auth_sign_out)) },
+            text = { Text(stringResource(R.string.ui_sign_out_confirm)) },
+            confirmButton = {
+                Button({
+                    signOut = false
+                    model.logout()
+                }) {
+                    Text(stringResource(R.string.auth_sign_out))
+                }
+            },
+            dismissButton = {
+                TextButton({ signOut = false }) { Text(stringResource(R.string.request_dismiss)) }
+            },
+        )
+}
+
