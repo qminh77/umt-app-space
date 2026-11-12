@@ -73,4 +73,27 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
         withContext(Dispatchers.IO) {
             account.authorized(s, true) {
                 val body =
+                    if (forBooking) api.bookingImage(s, id, image.id)
+                    else api.image(s, id, image.id)
+                body.use {
+                    val maxBytes = 12 * 1024 * 1024
+                    if (image.byteSize !in 1..maxBytes.toLong() || it.contentLength() > maxBytes)
+                        throw IOException("Image too large")
+                    val source = it.source()
+                    if (source.request(maxBytes.toLong() + 1)) throw IOException("Image too large")
+                    val bytes = source.readByteArray()
+                    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    if (options.outWidth < 1 || options.outHeight < 1)
+                        throw IOException("Invalid image")
+                    var sample = 1
+                    while (maxOf(options.outWidth, options.outHeight) / sample > 1600) sample *= 2
+                    options.inSampleSize = sample
+                    options.inJustDecodeBounds = false
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                        ?: throw IOException("Cannot decode image")
+                }
+            }
+        }
+
 }
