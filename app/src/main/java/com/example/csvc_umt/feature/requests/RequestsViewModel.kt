@@ -177,4 +177,10 @@ internal class RequestsViewModel(
         )
             return
         mutable.update { it.copy(writing = true, error = null, results = emptyMap()) }
+        viewModelScope.launch {
+            val results = linkedMapOf<String, ApiResult<Unit>>()
+            for (row in rows) {
+                val result =
+                    if (action == "CANCEL") repository.cancel(session, row, comment)
+                    else repository.decide(session, row, action, comment)
 }
