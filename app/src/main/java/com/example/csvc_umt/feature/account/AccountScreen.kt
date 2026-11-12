@@ -170,3 +170,68 @@ internal fun AccountScreen(
         )
 }
 
+@Composable
+private fun AccountLink(title: String, action: () -> Unit) {
+    ListRow(action) { Text(title, style = MaterialTheme.typography.titleMedium) }
+}
+
+@Composable
+private fun LanguageOptions() {
+    val current = AppCompatDelegate.getApplicationLocales().get(0)?.language.orEmpty()
+    ContentSection {
+        val languages =
+            listOf(
+                "" to stringResource(R.string.language_device),
+                "vi" to "Tiếng Việt",
+                "en" to "English",
+            )
+        for ((tag, label) in languages) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(
+                    tag == current,
+                    {
+                        AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(tag)
+                        )
+                    },
+                )
+                TextButton({
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                }) {
+                    Text(label)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignInForm(busy: Boolean, model: AccountViewModel) {
+    var login by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    val enabled = !busy && login.isNotBlank() && password.isNotEmpty()
+    val submit = {
+        if (enabled) {
+            focus.clearFocus()
+            model.login(login, password)
+            password = ""
+        }
+    }
+    ContentSection {
+        SupportingText(stringResource(R.string.app_name))
+        OutlinedTextField(
+            login,
+            { login = it },
+            Modifier.fillMaxWidth(),
+            singleLine = true,
+            enabled = !busy,
+            label = { Text(stringResource(R.string.auth_login_id)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
+        )
+        PasswordField(R.string.auth_password, password, !busy, submit) { password = it }
+        PrimaryAction(stringResource(R.string.auth_sign_in), enabled, submit)
+    }
+}
+
