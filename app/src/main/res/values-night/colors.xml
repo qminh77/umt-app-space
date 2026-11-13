@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <color name="primary">#8ABCF0</color>
+    <color name="primary_dark">#6FA6DE</color>
+    <color name="ink">#E7EDF4</color>
+    <color name="muted">#ACB8C6</color>
+    <color name="background">#121820</color>
+    <color name="surface">#1B232D</color>
+    <color name="accent_surface">#25313F</color>
+    <color name="line">#354252</color>
+    <color name="warning_surface">#252D38</color>
+    <color name="warning">#CDD5E0</color>
+    <color name="danger">#FFB4A9</color>
+    <color name="nav_unselected">#A3AFBE</color>
+    <color name="outline">#435165</color>
+    <color name="field_surface">#1B232D</color>
+</resources>
