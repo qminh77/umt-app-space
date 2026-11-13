@@ -135,6 +135,35 @@ internal class RoomsViewModel(
             }
     }
 
+    fun open(room: Room) {
+        loadJob?.cancel()
+        closureJob?.cancel()
+        imageJob?.cancel()
+        mutable.update {
+            it.copy(
+                stage = RoomStage.DETAIL,
+                room = room,
+                space = null,
+                photos = emptyList(),
+                photo = null,
+                imageLoading = false,
+                photoError = null,
+                closures = null,
+                closurePage = 1,
+                closureError = null,
+                loadingClosures = false,
+                assets = emptyList(),
+                error = null,
+                loading = true,
+            )
+        }
+        loadJob =
+            viewModelScope.launch {
+                val hasProfile = policy.hasAny("resource.view")
+                val profile = if (hasProfile) repo.profile(session, room.id) else null
+                val forBooking = state.value.filter.slot != null
+                val photos = repo.photos(session, room.id, forBooking)
+                val assets =
     fun loadClosures(page: Int = 1) {
         val room = state.value.room ?: return
         if (state.value.stage != RoomStage.DETAIL || !policy.hasAny("resource.view")) return
