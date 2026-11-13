@@ -39,3 +39,29 @@ internal fun editableValues(fields: List<FormField>, values: JsonObject): JsonOb
         }
     }
 
+internal fun validFields(fields: List<FormField>, values: JsonObject): Boolean =
+    fields
+        .filterNot { it.hidden || it.readOnly }
+        .all { f ->
+            val value = values[f.key]
+            val raw = (value as? JsonPrimitive)?.contentOrNull
+            when {
+                value == null || value == JsonNull || raw?.isBlank() == true -> !f.required
+                f.type == "GROUP" && f.repeatable ->
+                    value is JsonArray &&
+                        (!f.required || value.isNotEmpty()) &&
+                        value.all { it is JsonObject && validFields(f.children, it) }
+                f.type == "GROUP" -> value is JsonObject && validFields(f.children, value)
+                f.type in listOf("NUMBER", "QUANTITY", "DURATION") ->
+                    raw?.toDoubleOrNull()?.let {
+                        it.isFinite() &&
+                            (f.min == null || it >= f.min) &&
+                            (f.max == null || it <= f.max)
+                    } == true
+                f.type == "BOOLEAN" ->
+                    value is JsonPrimitive && !value.isString && value.booleanOrNull != null
+                f.type == "SELECT" -> f.options.any { it.value == raw }
+                else -> raw != null && (f.maxLength == null || raw.length <= f.maxLength)
+            }
+        }
+
