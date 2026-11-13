@@ -183,4 +183,11 @@ internal class RequestsViewModel(
                 val result =
                     if (action == "CANCEL") repository.cancel(session, row, comment)
                     else repository.decide(session, row, action, comment)
+                results[row.code ?: row.id] = result
+            }
+            mutable.update { it.copy(writing = false, selected = emptyMap()) }
+            if (current.detailId != null) open(current.detailId) else list()
+            mutable.update { it.copy(results = results) }
+        }
+    }
 }
