@@ -235,3 +235,35 @@ private fun SignInForm(busy: Boolean, model: AccountViewModel) {
     }
 }
 
+@Composable
+private fun PasswordForm(busy: Boolean, model: AccountViewModel) {
+    var current by remember { mutableStateOf("") }
+    var new by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    val enabled = !busy && current.length in 8..200 && new.length in 12..128 && new == confirmation
+    val submit = {
+        if (enabled) {
+            focus.clearFocus()
+            model.password(current, new)
+            current = ""
+            new = ""
+            confirmation = ""
+        }
+    }
+    ContentSection {
+        PasswordField(R.string.auth_old_password, current, !busy) { current = it }
+        PasswordField(R.string.auth_new_password, new, !busy) { new = it }
+        Text(stringResource(R.string.ui_password_rules), style = MaterialTheme.typography.bodySmall)
+        PasswordField(R.string.auth_confirm_password, confirmation, !busy, submit) {
+            confirmation = it
+        }
+        if (confirmation.isNotEmpty() && new != confirmation)
+            Text(
+                stringResource(R.string.ui_password_mismatch),
+                color = MaterialTheme.colorScheme.error,
+            )
+        PrimaryAction(stringResource(R.string.auth_change_password), enabled, submit)
+    }
+}
+
