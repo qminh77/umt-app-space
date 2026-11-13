@@ -1,4 +1,4 @@
-package com.example.csvc
+package com.example.csvc_umt
 
 import org.junit.Test
 
