@@ -315,6 +315,12 @@ internal fun RequestsScreen(
                         }
                 }
         }
+        if (!detail && state.selected.isNotEmpty())
+            ActionBar {
+                Text(
+                    stringResource(R.string.ui_selected_count, state.selected.size),
+                    style = MaterialTheme.typography.titleSmall,
+                )
     }
     decision?.let { action ->
         var reason by remember(action) { mutableStateOf("") }
