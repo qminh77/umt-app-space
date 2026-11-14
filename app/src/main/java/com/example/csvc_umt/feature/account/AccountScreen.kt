@@ -267,3 +267,43 @@ private fun PasswordForm(busy: Boolean, model: AccountViewModel) {
     }
 }
 
+@Composable
+private fun PasswordField(
+    label: Int,
+    value: String,
+    enabled: Boolean,
+    submit: (() -> Unit)? = null,
+    change: (String) -> Unit,
+) {
+    var visible by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    OutlinedTextField(
+        value,
+        change,
+        Modifier.fillMaxWidth(),
+        singleLine = true,
+        enabled = enabled,
+        label = { Text(stringResource(label)) },
+        visualTransformation =
+            if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        trailingIcon = {
+            TextButton({ visible = !visible }) {
+                Text(
+                    stringResource(
+                        if (visible) R.string.ui_hide_password else R.string.ui_show_password
+                    )
+                )
+            }
+        },
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = if (submit != null) ImeAction.Done else ImeAction.Next,
+            ),
+        keyboardActions =
+            KeyboardActions(
+                onDone = { submit?.invoke() },
+                onNext = { focus.moveFocus(FocusDirection.Down) },
+            ),
+    )
+}
