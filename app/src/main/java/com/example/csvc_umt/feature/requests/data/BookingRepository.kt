@@ -30,3 +30,20 @@ internal class BookingRepository(
             if (!queue) query["requesterId"] = userId
             else if (attention) query["attention"] = "true" else query["status"] = "SUBMITTED"
             if (search.isNotBlank()) query["search"] = search.trim()
+            status?.let { query["status"] = it }
+            day?.let {
+                val zone = com.example.csvc_umt.feature.rooms.campusZone
+                query["from"] = it.atStartOfDay(zone).toInstant().toString()
+                query["to"] = it.plusDays(1).atStartOfDay(zone).toInstant().toString()
+            }
+            if (day == null && !queue) {
+                when (period) {
+                    BookingPeriod.UPCOMING -> query["from"] = java.time.Instant.now().toString()
+                    BookingPeriod.PAST -> query["to"] = java.time.Instant.now().toString()
+                    BookingPeriod.ALL -> Unit
+                }
+            }
+            api.list(session, query)
+        }
+
+}
