@@ -164,6 +164,35 @@ internal class RoomsViewModel(
                 val forBooking = state.value.filter.slot != null
                 val photos = repo.photos(session, room.id, forBooking)
                 val assets =
+                    if (policy.hasAll("resource.view", "asset.view")) repo.assets(session, room.id)
+                    else null
+                val detail = (profile as? ApiResult.Success)?.value
+                mutable.update {
+                    it.copy(
+                        room =
+                            detail
+                                ?.resource
+                                ?.copy(
+                                    isAvailable = room.isAvailable,
+                                    orgName = detail.resource.orgName ?: room.orgName,
+                                    locationName =
+                                        detail.resource.locationName ?: room.locationName,
+                                    typeName = detail.resource.typeName ?: room.typeName,
+                                ) ?: room,
+                        space = detail?.profile,
+                        photos = (photos as? ApiResult.Success)?.value.orEmpty(),
+                        assets = (assets as? ApiResult.Success)?.value.orEmpty(),
+                        loading = false,
+                        error =
+                            listOf(profile, photos, assets)
+                                .filterIsInstance<ApiResult.Failure>()
+                                .firstOrNull()
+                                ?.error,
+                    )
+                }
+            }
+    }
+
     fun loadClosures(page: Int = 1) {
         val room = state.value.room ?: return
         if (state.value.stage != RoomStage.DETAIL || !policy.hasAny("resource.view")) return
