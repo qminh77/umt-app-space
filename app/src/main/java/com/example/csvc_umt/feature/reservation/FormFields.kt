@@ -65,3 +65,47 @@ internal fun validFields(fields: List<FormField>, values: JsonObject): Boolean =
             }
         }
 
+@Composable
+internal fun FormFields(
+    fields: List<FormField>,
+    values: JsonObject,
+    pickers: Map<String, List<Option>>,
+    upload: suspend (Uri) -> ApiResult<Attachment>,
+    change: (JsonObject) -> Unit,
+) {
+    for (field in fields.filterNot { it.hidden || it.readOnly }) key(field.key) {
+        val value = values[field.key]
+        val raw = (value as? JsonPrimitive)?.content.orEmpty()
+        val label = field.label + if (field.required) " *" else ""
+        val update: (JsonElement?) -> Unit = { next ->
+            change(
+                JsonObject(
+                    values.toMutableMap().apply {
+                        if (next == null) remove(field.key) else put(field.key, next)
+                    }
+                )
+            )
+        }
+        when (field.type) {
+            "GROUP" -> {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                if (field.repeatable) {
+                    val rows = (value as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
+                    rows.forEachIndexed { index, row ->
+                        FormFields(field.children, row, pickers, upload) { new ->
+                            update(JsonArray(rows.toMutableList().apply { set(index, new) }))
+                        }
+                        TextButton({
+                            update(JsonArray(rows.filterIndexed { i, _ -> i != index }))
+                        }) {
+                            Text(stringResource(R.string.reserve_remove_row))
+                        }
+                    }
+                    OutlinedButton({ update(JsonArray(rows + JsonObject(emptyMap()))) }) {
+                        Text(stringResource(R.string.reserve_add_row))
+                    }
+                } else
+                    FormFields(
+                        field.children,
+                        value as? JsonObject ?: JsonObject(emptyMap()),
+                        pickers,
