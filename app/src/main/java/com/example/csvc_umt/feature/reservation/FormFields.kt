@@ -109,3 +109,39 @@ internal fun FormFields(
                         field.children,
                         value as? JsonObject ?: JsonObject(emptyMap()),
                         pickers,
+                        upload,
+                        update,
+                    )
+            }
+            "SELECT",
+            "PICKER_LOCATION",
+            "PICKER_RESOURCE",
+            "PICKER_USER" -> {
+                val options =
+                    if (field.type == "SELECT") field.options else pickers[field.type].orEmpty()
+                ChoiceMenu(
+                    label + " · " + options.find { it.value == raw }?.label.orEmpty(),
+                    options,
+                    Option::label,
+                ) {
+                    update(JsonPrimitive(it.value))
+                }
+            }
+            "BOOLEAN" -> {
+                val options =
+                    listOf(
+                        Option("true", stringResource(R.string.reserve_yes)),
+                        Option("false", stringResource(R.string.reserve_no)),
+                    )
+                ChoiceMenu(
+                    label + " · " + options.find { it.value == raw }?.label.orEmpty(),
+                    options,
+                    Option::label,
+                ) {
+                    update(JsonPrimitive(it.value.toBoolean()))
+                }
+            }
+            "FILE" -> FileField(label, raw, upload) { update(JsonPrimitive(it)) }
+            "DATE",
+            "DATETIME" -> {
+                val local = runCatching { Instant.parse(raw).atZone(campusZone) }.getOrNull()
