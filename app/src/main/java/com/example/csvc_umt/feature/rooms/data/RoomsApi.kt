@@ -144,6 +144,9 @@ internal interface RoomsApi {
 
     @GET("resource-types") suspend fun types(@Tag s: Session): List<Lookup>
 
+    @GET("resources/{id}/space-profile")
+    suspend fun profile(@Tag s: Session, @Path("id") id: String): Profile
+
     @GET("resources/{id}/closures")
     suspend fun closures(
         @Tag s: Session,
