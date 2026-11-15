@@ -91,4 +91,24 @@ internal class RequestsViewModel(
             }
     }
 
+    fun open(id: String) {
+        if (state.value.writing) return
+        loading?.cancel()
+        mutable.update {
+            it.copy(
+                detailId = id,
+                detail = null,
+                timeline = emptyList(),
+                tasks = emptyList(),
+                loading = true,
+                error = null,
+                results = emptyMap(),
+            )
+        }
+        loading =
+            viewModelScope.launch {
+                val result = repository.detail(session, id)
+                if (result is ApiResult.Failure) {
+                    mutable.update { it.copy(loading = false, error = result.error) }
+                    return@launch
 }
