@@ -16,6 +16,13 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
         HorizontalDivider()
         Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionHeading(stringResource(R.string.request_timeline))
+            for (task in state.tasks) {
+                Text(
+                    stringResource(R.string.ui_active_approval_step, task.stepName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             if (
                 state.timeline.isEmpty() &&
                     state.tasks.isEmpty() &&
