@@ -111,4 +111,25 @@ internal class RequestsViewModel(
                 if (result is ApiResult.Failure) {
                     mutable.update { it.copy(loading = false, error = result.error) }
                     return@launch
+                }
+                val booking = (result as ApiResult.Success).value
+                mutable.update { it.copy(detail = booking) }
+                val history = repository.timeline(session, id)
+                val tasks =
+                    if (booking.status == "SUBMITTED" && permissions.hasAny("booking.approve"))
+                        repository.tasks(session, id)
+                    else ApiResult.Success(emptyList())
+                mutable.update {
+                    it.copy(
+                        loading = false,
+                        timeline = (history as? ApiResult.Success)?.value.orEmpty(),
+                        tasks = (tasks as? ApiResult.Success)?.value.orEmpty(),
+                        error =
+                            (history as? ApiResult.Failure)?.error
+                                ?: (tasks as? ApiResult.Failure)?.error,
+                    )
+                }
+            }
+    }
+
 }
