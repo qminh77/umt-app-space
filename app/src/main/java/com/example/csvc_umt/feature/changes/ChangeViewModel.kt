@@ -46,3 +46,46 @@ internal class ChangeViewModel(
     private var lastIntent: Pair<String, JsonObject>? = null
     private var key = ""
 
+    init {
+        reload()
+    }
+
+    fun reload() {
+        if (state.value.writing) return
+        read?.cancel()
+        optionsRead?.cancel()
+        mutable.update {
+            it.copy(
+                busy = true,
+                error = null,
+                selected = null,
+                context = null,
+                canEditTarget = false,
+                rows = emptyList(),
+            )
+        }
+        read =
+            viewModelScope.launch {
+                val id = state.value.booking.id
+                val detail = bookings.detail(session, id)
+                if (detail is ApiResult.Failure) {
+                    fail(detail)
+                    return@launch
+                }
+                val current = (detail as ApiResult.Success).value
+                val changes = repo.list(session, id)
+                if (changes is ApiResult.Failure) {
+                    fail(changes)
+                    return@launch
+                }
+                mutable.update {
+                    it.copy(
+                        booking = current,
+                        rows = (changes as ApiResult.Success).value,
+                        busy = false,
+                    )
+                }
+                if (current.status == "APPROVED" && policy.hasAny("booking.edit")) options("")
+            }
+    }
+
