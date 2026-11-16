@@ -145,3 +145,40 @@ internal fun FormFields(
             "DATE",
             "DATETIME" -> {
                 val local = runCatching { Instant.parse(raw).atZone(campusZone) }.getOrNull()
+                val date =
+                    local?.toLocalDate()
+                        ?: runCatching { LocalDate.parse(raw) }.getOrNull()
+                        ?: LocalDate.now(campusZone)
+                val time = local?.toLocalTime() ?: LocalTime.NOON
+                Text(label + if (raw.isNotBlank()) " · $raw" else "")
+                DateControl(R.string.rooms_date, date) {
+                    update(
+                        JsonPrimitive(
+                            if (field.type == "DATE") it.toString()
+                            else it.atTime(time).atZone(campusZone).toInstant().toString()
+                        )
+                    )
+                }
+                if (field.type == "DATETIME")
+                    TimeControl(R.string.rooms_start, time) {
+                        update(
+                            JsonPrimitive(date.atTime(it).atZone(campusZone).toInstant().toString())
+                        )
+                    }
+            }
+            else ->
+                OutlinedTextField(
+                    raw,
+                    { text ->
+                        if (text.isEmpty()) update(null)
+                        else if (field.maxLength == null || text.length <= field.maxLength)
+                            update(JsonPrimitive(text))
+                    },
+                    Modifier.fillMaxWidth(),
+                    label = { Text(label) },
+                    singleLine = field.type != "TEXTAREA",
+                )
+        }
+    }
+}
+
