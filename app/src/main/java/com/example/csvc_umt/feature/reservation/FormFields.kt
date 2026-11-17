@@ -182,3 +182,42 @@ internal fun FormFields(
     }
 }
 
+@Composable
+private fun FileField(
+    label: String,
+    id: String,
+    upload: suspend (Uri) -> ApiResult<Attachment>,
+    change: (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val latestChange by rememberUpdatedState(change)
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<ApiError?>(null) }
+    var name by remember { mutableStateOf("") }
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null)
+                scope.launch {
+                    busy = true
+                    error = null
+                    try {
+                        when (val result = upload(uri)) {
+                            is ApiResult.Success -> {
+                                name = result.value.name
+                                latestChange(result.value.id)
+                            }
+                            is ApiResult.Failure -> error = result.error
+                        }
+                    } finally {
+                        busy = false
+                    }
+                }
+        }
+    Text(label)
+    if (id.isNotEmpty()) Text(name.ifEmpty { stringResource(R.string.reserve_uploaded) })
+    error?.let { Text(stringResource(errorMessage(it))) }
+    OutlinedButton({ picker.launch(arrayOf("*/*")) }, enabled = !busy) {
+        Text(stringResource(R.string.reserve_file))
+    }
+    if (busy) LinearProgressIndicator()
+}
