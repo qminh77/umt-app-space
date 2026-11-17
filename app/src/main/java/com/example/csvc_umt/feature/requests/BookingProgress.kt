@@ -23,6 +23,9 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            if (state.tasks.isNotEmpty() && !state.writing && !state.loading) {
+                DecisionButtons(onDecision = onDecision)
+            }
             if (
                 state.timeline.isEmpty() &&
                     state.tasks.isEmpty() &&
