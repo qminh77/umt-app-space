@@ -46,6 +46,12 @@ internal class BookingRepository(
             api.list(session, query)
         }
 
+    suspend fun detail(session: Session, id: String) =
+        account.authorized(session, true) { api.detail(session, id) }
+
+    suspend fun timeline(session: Session, id: String) =
+        account.authorized(session, true) { api.timeline(session, id).items }
+
     suspend fun tasks(session: Session, id: String) =
         account.authorized(session, true) { api.tasks(session, id) }
 
