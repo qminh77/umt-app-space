@@ -89,3 +89,43 @@ internal class ChangeViewModel(
             }
     }
 
+    fun options(query: String) {
+        optionsRead?.cancel()
+        optionsRead =
+            viewModelScope.launch {
+                when (val result = repo.options(session, state.value.booking.id, query)) {
+                    is ApiResult.Success ->
+                        mutable.update { it.copy(options = result.value, canEditTarget = true) }
+                    is ApiResult.Failure ->
+                        mutable.update {
+                            it.copy(
+                                options = emptyList(),
+                                canEditTarget = false,
+                                error = result.error,
+                            )
+                        }
+                }
+            }
+    }
+
+    fun loadForm() {
+        if (state.value.purpose != null) return
+        viewModelScope.launch {
+            when (val result = forms.purposes(session, state.value.booking.id)) {
+                is ApiResult.Success ->
+                    mutable.update { it.copy(purpose = result.value.singleOrNull()) }
+                is ApiResult.Failure -> fail(result)
+            }
+        }
+    }
+
+    suspend fun upload(uri: android.net.Uri): ApiResult<Attachment> {
+        if (!policy.hasAny("booking.create")) return ApiResult.Failure(ApiError.FORBIDDEN)
+        mutable.update { it.copy(uploads = it.uploads + 1) }
+        return try {
+            forms.upload(session, uri)
+        } finally {
+            mutable.update { it.copy(uploads = it.uploads - 1) }
+        }
+    }
+
