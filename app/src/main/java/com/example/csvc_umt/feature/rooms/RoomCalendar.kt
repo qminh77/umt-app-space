@@ -1,0 +1,74 @@
+package com.example.csvc_umt.feature.rooms
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.csvc_umt.R
+import com.example.csvc_umt.core.ui.*
+import com.example.csvc_umt.feature.rooms.data.*
+import java.time.*
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.temporal.TemporalAdjusters
+
+@Composable
+internal fun RoomCalendar(
+    state: RoomsState,
+    model: RoomsViewModel,
+    showBooking: ((String) -> Unit)?,
+    reserve: (Room, TimeRange?) -> Unit,
+) {
+    var selectedEvent by remember(state.date, state.mode) { mutableStateOf<CalendarEvent?>(null) }
+    val canView = model.policy.hasAny("calendar.view")
+    var filtersOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(filtersOpen) { if (filtersOpen) model.loadCalendarTypes() }
+    val today = LocalDate.now(campusZone)
+    val events =
+        remember(state.events, state.date, state.mode) {
+            val byDay = state.events.groupBy { campusDay(it.startAt) }
+            if (state.mode == CalendarMode.MONTH) {
+                val startOfDay = state.date.atStartOfDay(campusZone).toInstant()
+                val endOfDay = state.date.plusDays(1).atStartOfDay(campusZone).toInstant()
+                val dayEvents =
+                    state.events.filter {
+                        Instant.parse(it.startAt) < endOfDay && Instant.parse(it.endAt) > startOfDay
+                    }
+                mapOf(state.date to dayEvents).filterValues { it.isNotEmpty() }
+            } else byDay.toSortedMap()
+        }
+    LazyColumn(
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { PageHeading(stringResource(R.string.rooms_calendar), model::back) }
+        state.room?.let { room -> item { SupportingText(room.displayName) } }
+        item {
+            ContentSection {
+                if (canView) {
+                    val labels =
+                        listOf(
+                            R.string.rooms_day,
+                            R.string.rooms_week,
+                            R.string.rooms_month,
+                            R.string.rooms_agenda,
+                        )
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        CalendarMode.entries.forEachIndexed { index, mode ->
+                            SegmentedButton(
+                                mode == state.mode,
+                                { model.calendar(state.room, state.date, mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index, 4),
+                                icon = {},
+                                label = {
+                                    Text(
+                                        stringResource(labels[index]),
