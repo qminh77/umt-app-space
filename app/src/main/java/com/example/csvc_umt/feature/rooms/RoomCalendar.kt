@@ -72,3 +72,40 @@ internal fun RoomCalendar(
                                 label = {
                                     Text(
                                         stringResource(labels[index]),
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+                if (canView) {
+                    TextButton({ filtersOpen = !filtersOpen }) {
+                        Text(
+                            stringResource(
+                                if (filtersOpen) R.string.ui_collapse
+                                else R.string.ui_calendar_filters
+                            )
+                        )
+                    }
+                    if (filtersOpen) CalendarFilters(state, model)
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    IconButton({
+                        model.calendar(state.room, moveDate(state.date, state.mode, -1))
+                    }) {
+                        UiIcon(R.drawable.ic_back, stringResource(R.string.request_previous))
+                    }
+                    DateControl(R.string.rooms_date, state.date) { model.calendar(state.room, it) }
+                    IconButton({
+                        model.calendar(state.room, moveDate(state.date, state.mode, 1))
+                    }) {
+                        UiIcon(R.drawable.ic_arrow, stringResource(R.string.request_next))
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton({ model.calendar(state.room, today) }) {
