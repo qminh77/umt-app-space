@@ -132,4 +132,9 @@ internal class RequestsViewModel(
             }
     }
 
+    fun canEdit(booking: Booking) =
+        permissions.hasAny("booking.edit") &&
+            booking.requesterId == userId &&
+            booking.status == "CHANGES_REQUESTED"
+
 }
