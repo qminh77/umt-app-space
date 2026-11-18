@@ -54,6 +54,13 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DecisionButtons(enabled: Boolean = true, onDecision: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Button({ onDecision("APPROVE") }, enabled = enabled, shape = MaterialTheme.shapes.medium) {
+            Text(stringResource(R.string.request_approve))
+        }
 @Composable
 private fun timelineLabel(action: String): String {
     val label =
