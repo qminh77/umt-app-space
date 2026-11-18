@@ -129,3 +129,55 @@ internal class ChangeViewModel(
         }
     }
 
+    fun send(payload: JsonObject, previous: ChangeRequest?) {
+        val s = state.value
+        if (
+            s.writing ||
+                s.busy ||
+                s.uploads > 0 ||
+                !s.canEditTarget ||
+                s.booking.status != "APPROVED"
+        )
+            return
+        if (
+            previous != null &&
+                (previous.requestedBy != userId ||
+                    previous.status != "CHANGES_REQUESTED" ||
+                    previous.operation != null)
+        )
+            return
+        val body = buildJsonObject {
+            payload.forEach { (k, v) -> put(k, v) }
+            put("expectedBookingVersion", s.booking.version)
+            previous?.let { put("version", it.version) }
+        }
+        mutate("send/" + (previous?.id ?: s.booking.id), body) {
+            repo.send(session, s.booking.id, it, previous)
+        }
+    }
+
+    private fun mutate(
+        target: String,
+        body: JsonObject,
+        send: suspend (JsonObject) -> ApiResult<Unit>,
+    ) {
+        if (lastIntent != (target to body)) {
+            key = UUID.randomUUID().toString()
+            lastIntent = target to body
+        }
+        mutable.update { it.copy(writing = true, error = null, submitted = false) }
+        viewModelScope.launch {
+            val result = send(JsonObject(body + ("idempotencyKey" to JsonPrimitive(key))))
+            mutable.update { it.copy(writing = false, submitted = result is ApiResult.Success) }
+            if (result is ApiResult.Failure) fail(result)
+            else {
+                lastIntent = null
+                reload()
+            }
+        }
+    }
+
+    private fun fail(result: ApiResult.Failure) {
+        mutable.update { it.copy(busy = false, error = result.error) }
+    }
+}
