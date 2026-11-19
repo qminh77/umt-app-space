@@ -64,4 +64,6 @@ internal interface BookingApi {
     @GET("bookings/{id}/decision-tasks")
     suspend fun tasks(@Tag session: Session, @Path("id") id: String): List<DecisionTask>
 
+    @POST("bookings/{id}/cancel")
+    suspend fun cancel(@Tag session: Session, @Path("id") id: String, @Body body: Cancellation)
 }
