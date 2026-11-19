@@ -1,8 +1,8 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Ui" />
     <style name="Ui.Text">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:includeFontPadding">false</item>
     </style>
@@ -42,23 +42,31 @@
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/danger</item>
     </style>
-    <style name="Ui.Badge" parent="Ui.Text.eyebrow">
+    <style
+        name="Ui.Badge"
+        parent="Ui.Text.eyebrow">
         <item name="android:textSize">10sp</item>
         <item name="android:letterSpacing">0.08</item>
     </style>
-    <style name="Ui.ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
+    <style
+        name="Ui.ToolbarTitle"
+        parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textSize">20sp</item>
     </style>
-    <style name="Ui.Card" parent="Widget.Material3.CardView.Outlined">
+    <style
+        name="Ui.Card"
+        parent="Widget.Material3.CardView.Outlined">
         <item name="cardCornerRadius">@dimen/card_radius</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">1dp</item>
         <item name="strokeColor">@color/line</item>
         <item name="cardBackgroundColor">@color/surface</item>
     </style>
-    <style name="Ui.Button" parent="Widget.Material3.Button">
+    <style
+        name="Ui.Button"
+        parent="Widget.Material3.Button">
         <item name="android:minHeight">54dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -71,7 +79,9 @@
         <item name="backgroundTint">@color/primary</item>
         <item name="android:textColor">@color/surface</item>
     </style>
-    <style name="Ui.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+    <style
+        name="Ui.Button.Outline"
+        parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">52dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -84,7 +94,9 @@
         <item name="android:paddingTop">12dp</item>
         <item name="android:paddingBottom">12dp</item>
     </style>
-    <style name="Ui.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style
+        name="Ui.Field"
+        parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">14dp</item>
         <item name="boxCornerRadiusTopEnd">14dp</item>
         <item name="boxCornerRadiusBottomStart">14dp</item>
@@ -92,15 +104,20 @@
         <item name="boxStrokeColor">@color/outline</item>
         <item name="boxBackgroundColor">@color/field_surface</item>
         <item name="hintTextColor">@color/muted</item>
+        <item name="android:textColorHint">@color/muted</item>
     </style>
-    <style name="Ui.Chip" parent="Widget.Material3.Chip.Filter">
+    <style
+        name="Ui.Chip"
+        parent="Widget.Material3.Chip.Filter">
         <item name="android:minHeight">48dp</item>
         <item name="chipMinTouchTargetSize">48dp</item>
         <item name="ensureMinTouchTargetSize">true</item>
         <item name="android:textColor">@color/ink</item>
         <item name="chipStrokeColor">@color/outline</item>
     </style>
-    <style name="Ui.NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+    <style
+        name="Ui.NavigationIndicator"
+        parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/accent_surface</item>
     </style>
 </resources>

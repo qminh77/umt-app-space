@@ -1,16 +1,113 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/state_validation_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <com.google.android.material.textfield.TextInputLayout android:id="@+id/state_validation_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Field" android:hint="@string/state_validation_field_1_label">
-                <com.google.android.material.textfield.TextInputEditText android:id="@+id/state_validation_field_1_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="text" android:textSize="15sp" android:textColor="@color/ink" android:importantForAutofill="no" android:maxLength="100" android:imeOptions="actionNext" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/state_validation_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/state_validation_1"
+                style="@style/Ui.Field"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                android:hint="@string/state_validation_field_1_label">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/state_validation_field_1_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:inputType="text"
+                    android:textSize="15sp"
+                    android:textColor="@color/ink"
+                    android:importantForAutofill="no"
+                    android:maxLength="100"
+                    android:imeOptions="actionNext" />
             </com.google.android.material.textfield.TextInputLayout>
-            <TextView android:id="@+id/state_validation_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/state_validation_1" android:layout_marginTop="4dp" style="@style/Ui.Text.error" android:text="@string/state_validation_text_2" />
-            <com.google.android.material.textfield.TextInputLayout android:id="@+id/state_validation_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/state_validation_2" android:layout_marginTop="14dp" style="@style/Ui.Field" android:hint="@string/state_validation_field_3_label">
-                <com.google.android.material.textfield.TextInputEditText android:id="@+id/state_validation_field_3_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="text" android:text="@string/state_validation_field_3_value" android:textSize="15sp" android:textColor="@color/ink" android:importantForAutofill="no" android:maxLength="100" android:imeOptions="actionNext" />
+
+            <TextView
+                android:id="@+id/state_validation_2"
+                style="@style/Ui.Text.error"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/state_validation_1"
+                android:layout_marginTop="4dp"
+                android:text="@string/state_validation_text_2" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/state_validation_3"
+                style="@style/Ui.Field"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/state_validation_2"
+                android:layout_marginTop="14dp"
+                android:hint="@string/state_validation_field_3_label">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/state_validation_field_3_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:inputType="text"
+                    android:text="@string/state_validation_field_3_value"
+                    android:textSize="15sp"
+                    android:textColor="@color/ink"
+                    android:importantForAutofill="no"
+                    android:maxLength="100"
+                    android:imeOptions="actionNext" />
             </com.google.android.material.textfield.TextInputLayout>
-            <TextView android:id="@+id/state_validation_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/state_validation_3" android:layout_marginTop="4dp" style="@style/Ui.Text.error" android:text="@string/state_validation_text_4" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/state_validation_5" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/state_validation_4" android:layout_marginTop="12dp" style="@style/Ui.Button" android:text="@string/state_validation_button_5" android:tag="nav:booking_form" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <TextView
+                android:id="@+id/state_validation_4"
+                style="@style/Ui.Text.error"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/state_validation_3"
+                android:layout_marginTop="4dp"
+                android:text="@string/state_validation_text_4" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/state_validation_5"
+                style="@style/Ui.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/state_validation_4"
+                android:layout_marginTop="12dp"
+                android:text="@string/state_validation_button_5"
+                android:tag="nav:booking_form"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

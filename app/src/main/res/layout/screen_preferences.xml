@@ -1,17 +1,124 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/preferences_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <TextView android:id="@+id/preferences_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Text.section" android:text="@string/preferences_text_1" />
-            <com.google.android.material.chip.ChipGroup android:id="@+id/preferences_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/preferences_1" android:layout_marginTop="12dp" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="4dp">
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/preferences_chips_2_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/preferences_chips_2_0_label" android:checkable="true" android:checked="true" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/preferences_chips_2_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/preferences_chips_2_1_label" android:checkable="true" android:checked="false" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/preferences_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/preferences_1"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                android:text="@string/preferences_text_1" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/preferences_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/preferences_1"
+                android:layout_marginTop="12dp"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/preferences_chips_2_0"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/preferences_chips_2_0_label"
+                    android:checkable="true"
+                    android:checked="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/preferences_chips_2_1"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/preferences_chips_2_1_label"
+                    android:checkable="true"
+                    android:checked="false" />
             </com.google.android.material.chip.ChipGroup>
-            <TextView android:id="@+id/preferences_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/preferences_2" android:layout_marginTop="24dp" style="@style/Ui.Text.section" android:text="@string/preferences_text_3" />
-            <com.google.android.material.chip.ChipGroup android:id="@+id/preferences_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/preferences_3" android:layout_marginTop="12dp" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="4dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0">
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/preferences_chips_4_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/preferences_chips_4_0_label" android:checkable="true" android:checked="true" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/preferences_chips_4_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/preferences_chips_4_1_label" android:checkable="true" android:checked="false" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/preferences_chips_4_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/preferences_chips_4_2_label" android:checkable="true" android:checked="false" />
+
+            <TextView
+                android:id="@+id/preferences_3"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/preferences_2"
+                android:layout_marginTop="24dp"
+                android:text="@string/preferences_text_3" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/preferences_4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/preferences_3"
+                android:layout_marginTop="12dp"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/preferences_chips_4_0"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/preferences_chips_4_0_label"
+                    android:checkable="true"
+                    android:checked="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/preferences_chips_4_1"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/preferences_chips_4_1_label"
+                    android:checkable="true"
+                    android:checked="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/preferences_chips_4_2"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/preferences_chips_4_2_label"
+                    android:checkable="true"
+                    android:checked="false" />
             </com.google.android.material.chip.ChipGroup>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
