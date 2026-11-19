@@ -109,3 +109,41 @@ internal fun RoomCalendar(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton({ model.calendar(state.room, today) }) {
+                        Text(stringResource(R.string.rooms_today))
+                    }
+                    if (
+                        state.room != null &&
+                            state.mode != CalendarMode.DAY &&
+                            model.policy.hasAny("booking.create")
+                    ) {
+                        TextButton({ model.calendar(state.room, state.date, CalendarMode.DAY) }) {
+                            Text(stringResource(R.string.rooms_slots))
+                        }
+                    }
+                }
+                if (state.mode == CalendarMode.WEEK || state.mode == CalendarMode.MONTH) {
+                    DateGrid(state) { day ->
+                        model.calendar(
+                            state.room,
+                            day,
+                            if (state.mode == CalendarMode.WEEK) CalendarMode.DAY else state.mode,
+                        )
+                    }
+                }
+            }
+        }
+        if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        state.error?.let { error -> item { FailurePanel(error) { model.calendar(state.room) } } }
+        for ((date, rows) in events) {
+            item(key = "date-$date") { SectionHeading(formattedDate(date)) }
+            items(rows, key = CalendarEvent::id) { event ->
+                ListRow({ selectedEvent = event }) {
+                    Text(
+                        event.title?.takeIf(String::isNotBlank)
+                            ?: stringResource(R.string.rooms_busy),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    SupportingText(rangeLabel(event.startAt, event.endAt))
+                    event.resourceName
+                        ?.takeUnless { it == state.room?.displayName }
+                        ?.let { SupportingText(it) }
