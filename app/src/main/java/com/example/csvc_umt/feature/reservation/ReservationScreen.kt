@@ -122,3 +122,28 @@ internal fun ReservationScreen(
                         Text(it, style = MaterialTheme.typography.bodyMedium)
                     }
                     SupportingText(rangeLabel(range.startAt, range.endAt))
+                }
+                if (d.review) {
+                    ContentSection {
+                        InfoLine(stringResource(R.string.reserve_select_purpose), purpose.name)
+                        InfoLine(stringResource(R.string.request_participants), d.participants)
+                        state.organizations
+                            .find { it.id == d.orgId }
+                            ?.let { InfoLine(stringResource(R.string.reserve_org), it.name) }
+                        if (d.detail.isNotBlank())
+                            InfoLine(stringResource(R.string.request_purpose), d.detail)
+                        if (d.frequency != null) {
+                            InfoLine(
+                                stringResource(R.string.reserve_repeat),
+                                stringResource(
+                                    when (d.frequency) {
+                                        "DAILY" -> R.string.reserve_daily
+                                        "MONTHLY" -> R.string.reserve_monthly
+                                        else -> R.string.reserve_weekly
+                                    }
+                                ),
+                            )
+                            if (d.count.isNotEmpty())
+                                InfoLine(stringResource(R.string.reserve_occurrences), d.count)
+                            d.until?.let {
+                                InfoLine(stringResource(R.string.reserve_until), it.toString())
