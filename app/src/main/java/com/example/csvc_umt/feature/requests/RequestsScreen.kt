@@ -195,3 +195,29 @@ internal fun RequestsScreen(
                                         state.status == status,
                                         { model.list(search = query, page = 1, status = status) },
                                         label = { Text(stringResource(label)) },
+                                        enabled = !state.writing,
+                                    )
+                                }
+                            }
+                        }
+                        if (
+                            state.items.any {
+                                if (state.queue) it.status == "SUBMITTED" else model.canCancel(it)
+                            }
+                        ) {
+                            FilterChip(
+                                selecting,
+                                {
+                                    selecting = !selecting
+                                    if (!selecting) model.clearSelection()
+                                },
+                                label = { Text(stringResource(R.string.ui_select_multiple)) },
+                                enabled = !state.writing,
+                            )
+                        }
+                    }
+                }
+            if (state.loading || state.writing)
+                item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            state.error?.let { error ->
+                item { FailurePanel(error) { state.detailId?.let(model::open) ?: model.list() } }
