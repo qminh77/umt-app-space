@@ -1,61 +1,560 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/calendar_week_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <TextView android:id="@+id/calendar_week_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_text_1" />
-            <com.google.android.material.chip.ChipGroup android:id="@+id/calendar_week_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_1" android:layout_marginTop="12dp" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="4dp">
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/calendar_week_chips_2_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/calendar_week_chips_2_0_label" android:checkable="true" android:checked="false" android:tag="nav:calendar" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/calendar_week_chips_2_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/calendar_week_chips_2_1_label" android:checkable="true" android:checked="true" android:tag="nav:calendar_week" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/calendar_week_chips_2_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/calendar_week_chips_2_2_label" android:checkable="true" android:checked="false" android:tag="nav:calendar_month" />
-                <com.google.android.material.chip.Chip style="@style/Ui.Chip" android:id="@+id/calendar_week_chips_2_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/calendar_week_chips_2_3_label" android:checkable="true" android:checked="false" android:tag="nav:calendar_list" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/calendar_week_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/calendar_week_1"
+                style="@style/Ui.Text.caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                android:text="@string/calendar_week_text_1" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/calendar_week_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_1"
+                android:layout_marginTop="12dp"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/calendar_week_chips_2_0"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/calendar_week_chips_2_0_label"
+                    android:checkable="true"
+                    android:checked="false"
+                    android:tag="nav:calendar" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/calendar_week_chips_2_1"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/calendar_week_chips_2_1_label"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:tag="nav:calendar_week" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/calendar_week_chips_2_2"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/calendar_week_chips_2_2_label"
+                    android:checkable="true"
+                    android:checked="false"
+                    android:tag="nav:calendar_month" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/calendar_week_chips_2_3"
+                    style="@style/Ui.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/calendar_week_chips_2_3_label"
+                    android:checkable="true"
+                    android:checked="false"
+                    android:tag="nav:calendar_list" />
             </com.google.android.material.chip.ChipGroup>
-            <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/calendar_week_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_2" android:layout_marginTop="16dp">
-                <TextView android:id="@+id/calendar_week_grid_0_0" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_0_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_1" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_1" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_1_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_0" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_2" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_2" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_2_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_1" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_3" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_3" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_3_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_2" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_4" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_4" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_4_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_3" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_5" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_5" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_5_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_4" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_6" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_0_6" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_0_6_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_5" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_0" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_0_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_1" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_0" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_1" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_1_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_0" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_2" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_1" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_2" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_2_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_1" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_3" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_2" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_3" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_3_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_2" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_4" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_3" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_4" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_4_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:background="@drawable/bg_selected_day" android:textColor="@color/surface" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_3" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_5" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_4" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_5" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_5_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_4" app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_6" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_5" app:layout_constraintHorizontal_weight="1" />
-                <TextView android:id="@+id/calendar_week_grid_1_6" android:layout_width="0dp" android:layout_height="48dp" style="@style/Ui.Text.caption" android:text="@string/calendar_week_grid_1_6_text" android:gravity="center" android:fontFamily="sans-serif-medium" android:textColor="@color/ink" app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_5" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_6" app:layout_constraintHorizontal_weight="1" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/calendar_week_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_2"
+                android:layout_marginTop="16dp">
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_0"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_0_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_1"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_1"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_1_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_0"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_2"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_2"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_2_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_1"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_3"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_3"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_3_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_2"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_4"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_4"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_4_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_3"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_5"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_5"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_5_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_4"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_0_6"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_0_6"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_0_6_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_0_5"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_0"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_0_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_1"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_0"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_1"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_1_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_0"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_2"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_1"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_2"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_2_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_1"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_3"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_2"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_3"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_3_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_2"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_4"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_3"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_4"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_4_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/bg_selected_day"
+                    android:textColor="@color/surface"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_3"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_5"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_4"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_5"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_5_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_4"
+                    app:layout_constraintEnd_toStartOf="@+id/calendar_week_grid_1_6"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_5"
+                    app:layout_constraintHorizontal_weight="1" />
+
+                <TextView
+                    android:id="@+id/calendar_week_grid_1_6"
+                    style="@style/Ui.Text.caption"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:text="@string/calendar_week_grid_1_6_text"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink"
+                    app:layout_constraintStart_toEndOf="@id/calendar_week_grid_1_5"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/calendar_week_grid_0_6"
+                    app:layout_constraintHorizontal_weight="1" />
             </androidx.constraintlayout.widget.ConstraintLayout>
-            <TextView android:id="@+id/calendar_week_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_3" android:layout_marginTop="24dp" style="@style/Ui.Text.section" android:text="@string/calendar_week_text_4" />
-            <com.google.android.material.card.MaterialCardView android:id="@+id/calendar_week_5" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_4" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface" android:tag="nav:calendar_event" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/calendar_week_card_5_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/calendar_week_card_5_badge" />
-                    <TextView android:id="@+id/calendar_week_card_5_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_5_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/calendar_week_card_5_text_2" />
-                    <TextView android:id="@+id/calendar_week_card_5_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_5_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/calendar_week_card_5_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <TextView
+                android:id="@+id/calendar_week_4"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_3"
+                android:layout_marginTop="24dp"
+                android:text="@string/calendar_week_text_4" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/calendar_week_5"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_4"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface"
+                android:tag="nav:calendar_event"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/calendar_week_card_5_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/calendar_week_card_5_badge" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_5_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_5_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/calendar_week_card_5_text_2" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_5_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_5_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/calendar_week_card_5_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:id="@+id/calendar_week_6" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_5" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface" android:tag="nav:calendar_event" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/calendar_week_card_6_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/calendar_week_card_6_badge" />
-                    <TextView android:id="@+id/calendar_week_card_6_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_6_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/calendar_week_card_6_text_2" />
-                    <TextView android:id="@+id/calendar_week_card_6_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_6_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/calendar_week_card_6_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/calendar_week_6"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_5"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface"
+                android:tag="nav:calendar_event"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/calendar_week_card_6_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/calendar_week_card_6_badge" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_6_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_6_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/calendar_week_card_6_text_2" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_6_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_6_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/calendar_week_card_6_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:id="@+id/calendar_week_7" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_6" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/accent_surface" android:tag="nav:calendar_event" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/calendar_week_card_7_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/calendar_week_card_7_badge" />
-                    <TextView android:id="@+id/calendar_week_card_7_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_7_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/calendar_week_card_7_text_2" />
-                    <TextView android:id="@+id/calendar_week_card_7_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_7_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/calendar_week_card_7_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/calendar_week_7"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_6"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/accent_surface"
+                android:tag="nav:calendar_event"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/calendar_week_card_7_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/calendar_week_card_7_badge" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_7_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_7_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/calendar_week_card_7_text_2" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_7_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_7_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/calendar_week_card_7_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <TextView android:id="@+id/calendar_week_8" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_7" android:layout_marginTop="24dp" style="@style/Ui.Text.section" android:text="@string/calendar_week_text_8" />
-            <com.google.android.material.card.MaterialCardView android:id="@+id/calendar_week_9" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_8" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface" android:tag="nav:calendar_event" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/calendar_week_card_9_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/calendar_week_card_9_badge" />
-                    <TextView android:id="@+id/calendar_week_card_9_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_9_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/calendar_week_card_9_text_2" />
-                    <TextView android:id="@+id/calendar_week_card_9_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_card_9_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/calendar_week_card_9_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <TextView
+                android:id="@+id/calendar_week_8"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_7"
+                android:layout_marginTop="24dp"
+                android:text="@string/calendar_week_text_8" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/calendar_week_9"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_8"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface"
+                android:tag="nav:calendar_event"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/calendar_week_card_9_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/calendar_week_card_9_badge" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_9_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_9_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/calendar_week_card_9_text_2" />
+
+                    <TextView
+                        android:id="@+id/calendar_week_card_9_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/calendar_week_card_9_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/calendar_week_card_9_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/calendar_week_10" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/calendar_week_9" android:layout_marginTop="12dp" style="@style/Ui.Button" android:text="@string/calendar_week_button_10" android:tag="nav:availability" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/calendar_week_10"
+                style="@style/Ui.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/calendar_week_9"
+                android:layout_marginTop="12dp"
+                android:text="@string/calendar_week_button_10"
+                android:tag="nav:availability"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

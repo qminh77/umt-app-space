@@ -1,39 +1,278 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/recurrence_preview_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@+id/recurrence_preview_footer" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <com.google.android.material.card.MaterialCardView android:id="@+id/recurrence_preview_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/recurrence_preview_card_1_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/recurrence_preview_card_1_badge" />
-                    <TextView android:id="@+id/recurrence_preview_card_1_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_1_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/recurrence_preview_card_1_text_2" />
-                    <TextView android:id="@+id/recurrence_preview_card_1_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_1_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/recurrence_preview_card_1_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/recurrence_preview_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/recurrence_preview_footer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/recurrence_preview_1"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                app:cardBackgroundColor="@color/surface">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_1_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/recurrence_preview_card_1_badge" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_1_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_1_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/recurrence_preview_card_1_text_2" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_1_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_1_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/recurrence_preview_card_1_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:id="@+id/recurrence_preview_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_1" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/recurrence_preview_card_2_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/recurrence_preview_card_2_badge" />
-                    <TextView android:id="@+id/recurrence_preview_card_2_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_2_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/recurrence_preview_card_2_text_2" />
-                    <TextView android:id="@+id/recurrence_preview_card_2_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_2_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/recurrence_preview_card_2_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/recurrence_preview_2"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recurrence_preview_1"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_2_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/recurrence_preview_card_2_badge" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_2_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_2_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/recurrence_preview_card_2_text_2" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_2_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_2_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/recurrence_preview_card_2_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:id="@+id/recurrence_preview_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_2" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/warning_surface">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/recurrence_preview_card_3_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/recurrence_preview_card_3_badge" />
-                    <TextView android:id="@+id/recurrence_preview_card_3_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_3_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/recurrence_preview_card_3_text_2" />
-                    <TextView android:id="@+id/recurrence_preview_card_3_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_3_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/recurrence_preview_card_3_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/recurrence_preview_3"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recurrence_preview_2"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/warning_surface">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_3_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/recurrence_preview_card_3_badge" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_3_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_3_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/recurrence_preview_card_3_text_2" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_3_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_3_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/recurrence_preview_card_3_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:id="@+id/recurrence_preview_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_3" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/surface">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/recurrence_preview_card_4_1" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Badge" app:layout_constraintHorizontal_bias="0" android:text="@string/recurrence_preview_card_4_badge" />
-                    <TextView android:id="@+id/recurrence_preview_card_4_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_4_1" android:layout_marginTop="10dp" style="@style/Ui.Text.title" android:text="@string/recurrence_preview_card_4_text_2" />
-                    <TextView android:id="@+id/recurrence_preview_card_4_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_4_2" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/recurrence_preview_card_4_text_3" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/recurrence_preview_4"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recurrence_preview_3"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_4_1"
+                        style="@style/Ui.Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        app:layout_constraintHorizontal_bias="0"
+                        android:text="@string/recurrence_preview_card_4_badge" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_4_2"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_4_1"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/recurrence_preview_card_4_text_2" />
+
+                    <TextView
+                        android:id="@+id/recurrence_preview_card_4_3"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/recurrence_preview_card_4_2"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/recurrence_preview_card_4_text_3"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/recurrence_preview_5" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/recurrence_preview_4" android:layout_marginTop="12dp" style="@style/Ui.Button.Outline" android:text="@string/recurrence_preview_button_5" android:tag="nav:state_conflict" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/recurrence_preview_5"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recurrence_preview_4"
+                android:layout_marginTop="12dp"
+                android:text="@string/recurrence_preview_button_5"
+                android:tag="nav:state_conflict"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
-    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/recurrence_preview_footer" android:layout_width="0dp" android:layout_height="wrap_content" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="8dp" android:paddingBottom="12dp" android:background="@color/surface" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <com.google.android.material.button.MaterialButton android:id="@+id/recurrence_preview_footer_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Button" android:text="@string/recurrence_preview_footer_button_1" android:tag="nav:booking_form" app:layout_constraintBottom_toBottomOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@id/recurrence_preview_footer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        android:background="@color/surface"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/recurrence_preview_footer_1"
+            style="@style/Ui.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="0dp"
+            android:text="@string/recurrence_preview_footer_button_1"
+            android:tag="nav:booking_form"
+            app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

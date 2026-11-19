@@ -14,10 +14,6 @@ import com.example.csvc_umt.ui.UiScreen
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
-/**
- * Opens static XML previews only. Buttons navigate between sample screens;
- * no login, validation, upload, persistence, or booking operation is performed.
- */
 class MainActivity : AppCompatActivity() {
     private lateinit var screenHost: ConstraintLayout
     private lateinit var toolbar: MaterialToolbar
@@ -43,7 +39,9 @@ class MainActivity : AppCompatActivity() {
         // Debug-only entry point for rendering each XML screen during visual QA.
         val previewScreen = if (BuildConfig.DEBUG) {
             intent.getStringExtra(EXTRA_PREVIEW_SCREEN)?.let(UiScreen::fromRoute)
-        } else null
+        } else {
+            null
+        }
         showScreen(previewScreen ?: restoredScreen)
     }
 
@@ -61,13 +59,20 @@ class MainActivity : AppCompatActivity() {
             showScreen(screen)
             true
         }
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { goBack() }
-        })
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    goBack()
+                }
+            },
+        )
     }
 
     private fun openScreen(screen: UiScreen) {
-        if (screen == currentScreen) return
+        if (screen == currentScreen) {
+            return
+        }
         history.add(currentScreen)
         showScreen(screen)
     }
@@ -88,7 +93,11 @@ class MainActivity : AppCompatActivity() {
         bottomNavigation.visibility = if (screen.tab == null) View.GONE else View.VISIBLE
         screen.tab?.let { bottomNavigation.menu.findItem(it).isChecked = true }
         val isMainTab = screen in MAIN_TABS
-        toolbar.navigationIcon = if (isMainTab) null else AppCompatResources.getDrawable(this, R.drawable.ic_back)
+        toolbar.navigationIcon = if (isMainTab) {
+            null
+        } else {
+            AppCompatResources.getDrawable(this, R.drawable.ic_back)
+        }
         toolbar.navigationContentDescription = getString(R.string.back)
     }
 
@@ -96,10 +105,14 @@ class MainActivity : AppCompatActivity() {
         val tag = view.tag as? String
         if (tag != null && tag.startsWith(NAVIGATION_PREFIX)) {
             val target = UiScreen.fromRoute(tag.removePrefix(NAVIGATION_PREFIX))
-            if (target != null) view.setOnClickListener { openScreen(target) }
+            if (target != null) {
+                view.setOnClickListener { openScreen(target) }
+            }
         }
         if (view is ViewGroup) {
-            for (index in 0 until view.childCount) bindPreviewLinks(view.getChildAt(index))
+            for (index in 0 until view.childCount) {
+                bindPreviewLinks(view.getChildAt(index))
+            }
         }
     }
 
@@ -108,7 +121,9 @@ class MainActivity : AppCompatActivity() {
             showScreen(history.removeAt(history.lastIndex))
         } else if (currentScreen != UiScreen.HOME) {
             showScreen(UiScreen.HOME)
-        } else finish()
+        } else {
+            finish()
+        }
     }
 
     private fun applyWindowInsets() {
@@ -131,6 +146,11 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_SCREEN = "preview_screen"
         private const val STATE_HISTORY = "preview_history"
         private const val NAVIGATION_PREFIX = "nav:"
-        private val MAIN_TABS = setOf(UiScreen.HOME, UiScreen.ROOMS, UiScreen.BOOKINGS, UiScreen.ACCOUNT)
+        private val MAIN_TABS = setOf(
+            UiScreen.HOME,
+            UiScreen.ROOMS,
+            UiScreen.BOOKINGS,
+            UiScreen.ACCOUNT,
+        )
     }
 }
