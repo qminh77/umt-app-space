@@ -1,0 +1,31 @@
+<resources>
+  <string name="nav_requests">My requests</string>
+  <string name="home_title">UMT Space</string>
+  <string name="home_description">Find rooms, check schedules and manage your bookings.</string>
+  <string name="quick_access">Quick access</string>
+  <string name="config_title">Server configuration required</string>
+  <string name="config_description">Contact the deployment administrator to configure the server address.</string>
+  <string name="signed_out_title">Signed out</string>
+  <string name="signed_out_description">Open Account to sign in with your CSVC account.</string>
+  <string name="loading_title">Checking access</string>
+  <string name="loading_description">Please wait.</string>
+  <string name="ready_title">Signed in</string>
+  <string name="ready_description">Available sections reflect your current permissions.</string>
+  <string name="error_title">Unable to check access</string>
+  <string name="error_unauthorized">Your session has expired. Sign in again.</string>
+  <string name="error_forbidden">You do not have access to this item.</string>
+  <string name="error_not_found">The item is missing or is no longer accessible.</string>
+  <string name="error_conflict">The record has changed. Reload it before continuing.</string>
+  <string name="error_rate_limited">Too many requests. Please try again later.</string>
+  <string name="error_invalid_request">Check the information and try again.</string>
+  <string name="error_invalid_response">The server returned an invalid response.</string>
+  <string name="error_server">The server is unavailable. Try again later.</string>
+  <string name="error_network">Check your connection and try again.</string>
+  <string name="retry">Retry</string>
+  <string name="reload_permissions">Refresh permissions</string>
+  <string name="access_denied_title">Access denied</string>
+  <string name="rooms_description">Rooms and schedules available to your account.</string>
+  <string name="requests_description">Track your booking requests.</string>
+  <string name="account_description">Account details and access.</string>
+  <string name="feature_pending">Features will be available in a later version.</string>
+</resources>
