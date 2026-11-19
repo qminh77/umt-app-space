@@ -61,6 +61,14 @@ internal fun DecisionButtons(enabled: Boolean = true, onDecision: (String) -> Un
         Button({ onDecision("APPROVE") }, enabled = enabled, shape = MaterialTheme.shapes.medium) {
             Text(stringResource(R.string.request_approve))
         }
+        for (action in listOf("REQUEST_CHANGES", "REJECT")) {
+            TextButton({ onDecision(action) }, enabled = enabled) {
+                Text(stringResource(decisionLabel(action)))
+            }
+        }
+    }
+}
+
 @Composable
 private fun timelineLabel(action: String): String {
     val label =
