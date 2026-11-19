@@ -137,4 +137,9 @@ internal class RequestsViewModel(
             booking.requesterId == userId &&
             booking.status == "CHANGES_REQUESTED"
 
+    fun canCancel(booking: Booking) =
+        permissions.hasAny("booking.cancel") &&
+            booking.requesterId == userId &&
+            booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")
+
 }
