@@ -1,60 +1,663 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/catalog_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <TextView android:id="@+id/catalog_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Text.section" android:text="@string/catalog_text_1" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_1" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_2" android:tag="nav:login" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_2" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_3" android:tag="nav:home" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_3" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_4" android:tag="nav:rooms" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_5" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_4" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_5" android:tag="nav:room_filters" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_6" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_5" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_6" android:tag="nav:room_results" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_7" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_6" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_7" android:tag="nav:room_detail" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_8" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_7" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_8" android:tag="nav:room_gallery" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_9" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_8" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_9" android:tag="nav:calendar" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_10" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_9" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_10" android:tag="nav:calendar_week" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_11" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_10" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_11" android:tag="nav:calendar_month" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_12" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_11" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_12" android:tag="nav:calendar_list" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_13" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_12" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_13" android:tag="nav:calendar_event" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_14" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_13" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_14" android:tag="nav:availability" />
-            <TextView android:id="@+id/catalog_15" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_14" android:layout_marginTop="26dp" style="@style/Ui.Text.section" android:text="@string/catalog_text_15" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_16" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_15" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_16" android:tag="nav:booking_form" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_17" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_16" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_17" android:tag="nav:attachment" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_18" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_17" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_18" android:tag="nav:booking_review" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_19" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_18" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_19" android:tag="nav:booking_success" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_20" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_19" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_20" android:tag="nav:bookings" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_21" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_20" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_21" android:tag="nav:booking_detail" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_22" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_21" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_22" android:tag="nav:booking_detail_pending" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_23" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_22" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_23" android:tag="nav:booking_timeline" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_24" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_23" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_24" android:tag="nav:booking_edit" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_25" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_24" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_25" android:tag="nav:booking_cancel" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_26" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_25" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_26" android:tag="nav:booking_cancelled" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_27" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_26" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_27" android:tag="nav:booking_change" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_28" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_27" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_28" android:tag="nav:booking_urgent" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_29" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_28" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_29" android:tag="nav:change_review" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_30" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_29" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_30" android:tag="nav:change_success" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_31" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_30" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_31" android:tag="nav:recurrence" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_32" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_31" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_32" android:tag="nav:recurrence_preview" />
-            <TextView android:id="@+id/catalog_33" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_32" android:layout_marginTop="26dp" style="@style/Ui.Text.section" android:text="@string/catalog_text_33" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_34" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_33" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_34" android:tag="nav:approvals" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_35" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_34" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_35" android:tag="nav:approval_detail" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_36" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_35" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_36" android:tag="nav:approval_decision" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_37" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_36" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_37" android:tag="nav:approval_success" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_38" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_37" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_38" android:tag="nav:bulk_bookings" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_39" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_38" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_39" android:tag="nav:bulk_result" />
-            <TextView android:id="@+id/catalog_40" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_39" android:layout_marginTop="26dp" style="@style/Ui.Text.section" android:text="@string/catalog_text_40" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_41" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_40" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_41" android:tag="nav:account" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_42" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_41" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_42" android:tag="nav:profile" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_43" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_42" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_43" android:tag="nav:password" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_44" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_43" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_44" android:tag="nav:preferences" />
-            <TextView android:id="@+id/catalog_45" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_44" android:layout_marginTop="26dp" style="@style/Ui.Text.section" android:text="@string/catalog_text_45" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_46" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_45" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_46" android:tag="nav:state_loading" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_47" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_46" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_47" android:tag="nav:state_empty" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_48" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_47" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_48" android:tag="nav:state_error" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_49" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_48" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_49" android:tag="nav:state_forbidden" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_50" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_49" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_50" android:tag="nav:state_expired" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_51" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_50" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_51" android:tag="nav:state_not_found" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_52" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_51" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_52" android:tag="nav:state_conflict" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/catalog_53" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/catalog_52" android:layout_marginTop="6dp" style="@style/Ui.Button.Outline" android:text="@string/catalog_button_53" android:tag="nav:state_validation" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/catalog_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/catalog_1"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                android:text="@string/catalog_text_1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_2"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_1"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_2"
+                android:tag="nav:login" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_3"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_2"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_3"
+                android:tag="nav:home" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_4"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_3"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_4"
+                android:tag="nav:rooms" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_5"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_4"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_5"
+                android:tag="nav:room_filters" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_6"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_5"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_6"
+                android:tag="nav:room_results" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_7"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_6"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_7"
+                android:tag="nav:room_detail" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_8"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_7"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_8"
+                android:tag="nav:room_gallery" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_9"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_8"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_9"
+                android:tag="nav:calendar" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_10"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_9"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_10"
+                android:tag="nav:calendar_week" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_11"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_10"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_11"
+                android:tag="nav:calendar_month" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_12"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_11"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_12"
+                android:tag="nav:calendar_list" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_13"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_12"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_13"
+                android:tag="nav:calendar_event" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_14"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_13"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_14"
+                android:tag="nav:availability" />
+
+            <TextView
+                android:id="@+id/catalog_15"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_14"
+                android:layout_marginTop="26dp"
+                android:text="@string/catalog_text_15" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_16"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_15"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_16"
+                android:tag="nav:booking_form" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_17"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_16"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_17"
+                android:tag="nav:attachment" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_18"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_17"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_18"
+                android:tag="nav:booking_review" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_19"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_18"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_19"
+                android:tag="nav:booking_success" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_20"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_19"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_20"
+                android:tag="nav:bookings" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_21"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_20"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_21"
+                android:tag="nav:booking_detail" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_22"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_21"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_22"
+                android:tag="nav:booking_detail_pending" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_23"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_22"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_23"
+                android:tag="nav:booking_timeline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_24"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_23"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_24"
+                android:tag="nav:booking_edit" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_25"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_24"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_25"
+                android:tag="nav:booking_cancel" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_26"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_25"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_26"
+                android:tag="nav:booking_cancelled" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_27"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_26"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_27"
+                android:tag="nav:booking_change" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_28"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_27"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_28"
+                android:tag="nav:booking_urgent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_29"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_28"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_29"
+                android:tag="nav:change_review" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_30"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_29"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_30"
+                android:tag="nav:change_success" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_31"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_30"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_31"
+                android:tag="nav:recurrence" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_32"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_31"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_32"
+                android:tag="nav:recurrence_preview" />
+
+            <TextView
+                android:id="@+id/catalog_33"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_32"
+                android:layout_marginTop="26dp"
+                android:text="@string/catalog_text_33" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_34"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_33"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_34"
+                android:tag="nav:approvals" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_35"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_34"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_35"
+                android:tag="nav:approval_detail" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_36"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_35"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_36"
+                android:tag="nav:approval_decision" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_37"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_36"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_37"
+                android:tag="nav:approval_success" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_38"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_37"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_38"
+                android:tag="nav:bulk_bookings" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_39"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_38"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_39"
+                android:tag="nav:bulk_result" />
+
+            <TextView
+                android:id="@+id/catalog_40"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_39"
+                android:layout_marginTop="26dp"
+                android:text="@string/catalog_text_40" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_41"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_40"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_41"
+                android:tag="nav:account" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_42"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_41"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_42"
+                android:tag="nav:profile" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_43"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_42"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_43"
+                android:tag="nav:password" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_44"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_43"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_44"
+                android:tag="nav:preferences" />
+
+            <TextView
+                android:id="@+id/catalog_45"
+                style="@style/Ui.Text.section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_44"
+                android:layout_marginTop="26dp"
+                android:text="@string/catalog_text_45" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_46"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_45"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_46"
+                android:tag="nav:state_loading" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_47"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_46"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_47"
+                android:tag="nav:state_empty" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_48"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_47"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_48"
+                android:tag="nav:state_error" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_49"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_48"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_49"
+                android:tag="nav:state_forbidden" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_50"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_49"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_50"
+                android:tag="nav:state_expired" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_51"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_50"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_51"
+                android:tag="nav:state_not_found" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_52"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_51"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_52"
+                android:tag="nav:state_conflict" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_53"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/catalog_52"
+                android:layout_marginTop="6dp"
+                android:text="@string/catalog_button_53"
+                android:tag="nav:state_validation"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

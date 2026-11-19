@@ -1,16 +1,110 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.core.widget.NestedScrollView android:id="@+id/approval_success_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:clipToPadding="false" android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin" android:paddingTop="16dp" android:paddingBottom="28dp" android:overScrollMode="never" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
-            <ImageView android:id="@+id/approval_success_1" android:layout_width="0dp" android:layout_height="145dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" android:src="@drawable/illustration_success" android:scaleType="fitXY" android:importantForAccessibility="no" android:background="@drawable/bg_illustration" android:clipToOutline="true" />
-            <com.google.android.material.card.MaterialCardView android:id="@+id/approval_success_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/approval_success_1" android:layout_marginTop="12dp" style="@style/Ui.Card" app:cardBackgroundColor="@color/accent_surface">
-                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
-                    <TextView android:id="@+id/approval_success_card_2_1" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="0dp" style="@style/Ui.Text.title" android:text="@string/approval_success_card_2_text_1" />
-                    <TextView android:id="@+id/approval_success_card_2_2" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/approval_success_card_2_1" android:layout_marginTop="6dp" style="@style/Ui.Text.body" android:text="@string/approval_success_card_2_text_2" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.Csvcumt">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/approval_success_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp">
+            <ImageView
+                android:id="@+id/approval_success_1"
+                android:layout_width="0dp"
+                android:layout_height="145dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="0dp"
+                android:src="@drawable/illustration_success"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"
+                android:background="@drawable/bg_illustration"
+                android:clipToOutline="true" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/approval_success_2"
+                style="@style/Ui.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/approval_success_1"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/accent_surface">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/approval_success_card_2_1"
+                        style="@style/Ui.Text.title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/approval_success_card_2_text_1" />
+
+                    <TextView
+                        android:id="@+id/approval_success_card_2_2"
+                        style="@style/Ui.Text.body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/approval_success_card_2_1"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/approval_success_card_2_text_2"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintVertical_bias="0" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/approval_success_3" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/approval_success_2" android:layout_marginTop="12dp" style="@style/Ui.Button" android:text="@string/approval_success_button_3" android:tag="nav:approvals" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/approval_success_4" android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/approval_success_3" android:layout_marginTop="12dp" style="@style/Ui.Button.Outline" android:text="@string/approval_success_button_4" android:tag="nav:booking_detail" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintVertical_bias="0" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/approval_success_3"
+                style="@style/Ui.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/approval_success_2"
+                android:layout_marginTop="12dp"
+                android:text="@string/approval_success_button_3"
+                android:tag="nav:approvals" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/approval_success_4"
+                style="@style/Ui.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/approval_success_3"
+                android:layout_marginTop="12dp"
+                android:text="@string/approval_success_button_4"
+                android:tag="nav:booking_detail"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>
