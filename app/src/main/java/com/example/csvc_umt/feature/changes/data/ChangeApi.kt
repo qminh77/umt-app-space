@@ -29,3 +29,43 @@ internal data class ChangeRequest(
 
 @Serializable internal data class ChangeOptions(val items: List<Room>)
 
+@Serializable
+internal data class ChangeContext(
+    val decisionTasks: List<DecisionTask>,
+    val workflow: ChangeWorkflow? = null,
+    val unavailableReason: String? = null,
+    val before: BeforeChange? = null,
+)
+
+@Serializable
+internal data class BeforeChange(
+    val resourceName: String? = null,
+    val startAt: String? = null,
+    val endAt: String? = null,
+    val purpose: String? = null,
+    val participants: Int? = null,
+)
+
+@Serializable internal data class ChangeWorkflow(val tasks: List<ChangeStep> = emptyList())
+
+@Serializable
+internal data class ChangeStep(val taskId: String, val allowRequestChanges: Boolean = true)
+
+internal interface ChangeApi {
+    @GET("bookings/{id}/amendments")
+    suspend fun amendments(@Tag s: Session, @Path("id") id: String): List<ChangeRequest>
+
+    @GET("bookings/{id}/amendment-resources")
+    suspend fun options(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @Query("search") search: String?,
+    ): ChangeOptions
+
+    @POST("bookings/{id}/amendments")
+    suspend fun amend(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject)
+
+    @POST("bookings/amendments/{requestId}/resubmit")
+    suspend fun resubmit(@Tag s: Session, @Path("requestId") id: String, @Body body: JsonObject)
+
+}
