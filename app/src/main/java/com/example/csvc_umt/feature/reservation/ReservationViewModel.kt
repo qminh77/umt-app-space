@@ -1,0 +1,42 @@
+package com.example.csvc_umt.feature.reservation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.session.Session
+import com.example.csvc_umt.feature.reservation.data.*
+import com.example.csvc_umt.feature.rooms.data.*
+import java.util.UUID
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+
+internal data class ReservationState(
+    val purposes: List<Purpose> = emptyList(),
+    val organizations: List<Lookup> = emptyList(),
+    val busy: Boolean = true,
+    val uploads: Int = 0,
+    val error: ApiError? = null,
+    val receipt: Receipt? = null,
+    val conflict: Boolean = false,
+    val conflictReasons: List<String> = emptyList(),
+    val alternatives: List<Room> = emptyList(),
+    val alternativeTimes: List<TimeRange> = emptyList(),
+    val policyError: String? = null,
+    val savedVersion: Version? = null,
+)
+
+internal class ReservationViewModel(
+    private val repo: ReservationRepository,
+    private val rooms: RoomsRepository,
+    private val session: Session,
+    target: EditorTarget,
+) : ViewModel() {
+    val editing = target.booking
+    val draft = ReservationDraft(target)
+    private val mutable = MutableStateFlow(ReservationState())
+    val state = mutable.asStateFlow()
+    private var lastBody: JsonObject? = null
+    private var lastKey = ""
+    private var savedBody: JsonObject? = null
+
