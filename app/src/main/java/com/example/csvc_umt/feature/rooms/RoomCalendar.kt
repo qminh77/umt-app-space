@@ -147,3 +147,73 @@ internal fun RoomCalendar(
                     event.resourceName
                         ?.takeUnless { it == state.room?.displayName }
                         ?.let { SupportingText(it) }
+                }
+            }
+        }
+        if (state.cursor != null)
+            item {
+                TextButton({ model.calendar(state.room, more = true) }) {
+                    Text(stringResource(R.string.rooms_more))
+                }
+            }
+        if (state.slots.isNotEmpty()) item { SectionHeading(stringResource(R.string.rooms_slots)) }
+        items(state.slots, key = Slot::startAt) { slot ->
+            val free = slot.status == "FREE"
+            val colors = MaterialTheme.colorScheme
+            val label =
+                slot.eventTitle?.takeIf(String::isNotBlank)
+                    ?: stringResource(if (free) R.string.rooms_free else R.string.rooms_busy)
+            ContentSection {
+                Text(
+                    rangeLabel(slot.startAt, slot.endAt),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                StatusLabel(
+                    label,
+                    if (free) colors.primaryContainer else colors.surfaceVariant,
+                    if (free) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                )
+                if (free && Instant.parse(slot.startAt) > Instant.now()) {
+                    state.room?.let { room ->
+                        PrimaryAction(stringResource(R.string.ui_book_slot)) {
+                            reserve(room, TimeRange(slot.startAt, slot.endAt))
+                        }
+                    }
+                }
+            }
+        }
+        if (!state.loading && state.error == null && events.isEmpty() && state.slots.isEmpty())
+            item { EmptyPanel(stringResource(R.string.ui_no_schedule)) }
+    }
+    selectedEvent?.let { event ->
+        AlertDialog(
+            { selectedEvent = null },
+            title = { Text(event.title ?: stringResource(R.string.rooms_busy)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SupportingText(rangeLabel(event.startAt, event.endAt))
+                    event.resourceName?.let { SupportingText(it) }
+                    event.description?.takeIf(String::isNotBlank)?.let { Text(it) }
+                    event.typeName?.let { InfoLine(stringResource(R.string.ui_event_type), it) }
+                    event.status?.let {
+                        InfoLine(stringResource(R.string.request_status), eventStatus(it))
+                    }
+                    if (showBooking != null && event.bookingId != null) {
+                        TextButton({
+                            selectedEvent = null
+                            showBooking(requireNotNull(event.bookingId))
+                        }) {
+                            Text(stringResource(R.string.ui_view_booking))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton({ selectedEvent = null }) {
+                    Text(stringResource(R.string.request_dismiss))
+                }
+            },
+        )
+    }
+}
+
