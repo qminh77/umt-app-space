@@ -221,3 +221,29 @@ internal fun RequestsScreen(
                 item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             state.error?.let { error ->
                 item { FailurePanel(error) { state.detailId?.let(model::open) ?: model.list() } }
+            }
+            if (state.results.isNotEmpty())
+                item {
+                    ContentSection {
+                        SectionHeading(stringResource(R.string.ui_action_results))
+                        for ((code, result) in state.results) {
+                            InfoLine(
+                                code,
+                                stringResource(
+                                    if (result is ApiResult.Failure) errorMessage(result.error)
+                                    else R.string.request_completed
+                                ),
+                            )
+                        }
+                    }
+                }
+            if (!detail) {
+                if (!state.loading && state.error == null && state.items.isEmpty())
+                    item { EmptyPanel(stringResource(R.string.request_empty)) }
+                items(state.items, key = { it.id }) { row ->
+                    val canSelect =
+                        selecting &&
+                            (if (state.queue) row.status == "SUBMITTED" else model.canCancel(row))
+                    BookingRow(
+                        row,
+                        if (canSelect) row.id in state.selected else null,
