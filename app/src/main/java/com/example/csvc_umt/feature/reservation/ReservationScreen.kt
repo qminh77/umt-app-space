@@ -147,3 +147,53 @@ internal fun ReservationScreen(
                                 InfoLine(stringResource(R.string.reserve_occurrences), d.count)
                             d.until?.let {
                                 InfoLine(stringResource(R.string.reserve_until), it.toString())
+                            }
+                        }
+                    }
+                    val answers = editableValues(purpose.fields, d.fields)
+                    if (answers.isNotEmpty())
+                        ContentSection {
+                            SectionHeading(stringResource(R.string.ui_reservation_answers))
+                            ReviewAnswers(
+                                purpose.fields,
+                                answers,
+                                mapOf(d.room.id to d.room.displayName, user.id to user.name) +
+                                    listOfNotNull(
+                                            d.room.locationId?.let {
+                                                it to (d.room.locationName ?: it)
+                                            }
+                                        )
+                                        .toMap(),
+                            )
+                        }
+                    if (state.conflict)
+                        ContentSection {
+                            Text(
+                                stringResource(R.string.reserve_conflict),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            for (code in state.conflictReasons) {
+                                val reason =
+                                    when (code) {
+                                        "RESOURCE_BOOKED" -> R.string.ui_conflict_booked
+                                        "RESOURCE_CLOSED" -> R.string.ui_conflict_closed
+                                        "RESOURCE_UNAVAILABLE",
+                                        "SPACE_STATUS_UNAVAILABLE" ->
+                                            R.string.ui_conflict_unavailable
+                                        else -> null
+                                    }
+                                reason?.let { SupportingText(stringResource(it)) }
+                            }
+                            if (state.alternatives.isNotEmpty())
+                                SectionHeading(stringResource(R.string.ui_alternatives))
+                            for (room in state.alternatives) {
+                                TextButton(
+                                    {
+                                        d.room = room
+                                        d.review = false
+                                    },
+                                    Modifier.fillMaxWidth(),
+                                ) {
+                                    SupportingText(room.displayName)
+                                }
