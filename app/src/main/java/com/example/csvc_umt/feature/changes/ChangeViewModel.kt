@@ -129,6 +129,17 @@ internal class ChangeViewModel(
         }
     }
 
+    fun select(request: ChangeRequest) {
+        if (state.value.writing) return
+        read?.cancel()
+        mutable.update {
+            it.copy(
+                selected = request,
+                context = null,
+                busy = true,
+                error = null,
+                submitted = false,
+            )
     fun send(payload: JsonObject, previous: ChangeRequest?) {
         val s = state.value
         if (
