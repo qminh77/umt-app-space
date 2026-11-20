@@ -85,3 +85,33 @@ internal fun RoomGallery(state: RoomsState, model: RoomsViewModel) {
                             remember(selected.id) {
                                 mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
                             }
+                        BoxWithConstraints(Modifier.fillMaxWidth().height(260.dp).clipToBounds()) {
+                            val zoom = rememberTransformableState { change, pan, _ ->
+                                scale = (scale * change).coerceIn(1f, 4f)
+                                val limitX = constraints.maxWidth * (scale - 1f) / 2f
+                                val limitY = constraints.maxHeight * (scale - 1f) / 2f
+                                offset =
+                                    androidx.compose.ui.geometry.Offset(
+                                        (offset.x + pan.x).coerceIn(-limitX, limitX),
+                                        (offset.y + pan.y).coerceIn(-limitY, limitY),
+                                    )
+                            }
+                            Preview(
+                                Modifier.fillMaxSize().transformable(zoom).graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                    translationX = offset.x
+                                    translationY = offset.y
+                                }
+                            )
+                        }
+                    } else Preview(Modifier.fillMaxWidth().height(220.dp))
+                    PageControls(index + 1, photos.size, true) { index = it - 1 }
+                    state.photoError?.let { FailurePanel(it) { model.showPhoto(selected) } }
+                }
+            },
+            confirmButton = {
+                TextButton({ expanded = false }) { Text(stringResource(R.string.request_dismiss)) }
+            },
+        )
+}
