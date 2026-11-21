@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="reserve_create">Tạo yêu cầu đặt phòng</string>
+  <string name="reserve_edit">Bổ sung và gửi lại</string>
+  <string name="reserve_select_purpose">Chọn loại yêu cầu</string>
+  <string name="reserve_org">Đơn vị tổ chức</string>
+  <string name="reserve_review">Xem lại yêu cầu</string>
+  <string name="reserve_send">Gửi yêu cầu</string>
+  <string name="reserve_done">Đã gửi yêu cầu %1$s</string>
+  <string name="reserve_count">Số lượt đặt thành công: %1$d</string>
+  <string name="reserve_conflict">Khung giờ đã có lịch. Hãy đổi giờ hoặc chọn phòng thay thế.</string>
+  <string name="reserve_policy">Yêu cầu chưa phù hợp với chính sách đặt phòng (%1$s).</string>
+  <string name="reserve_repeat">Lặp lại</string>
+  <string name="reserve_daily">Hằng ngày</string>
+  <string name="reserve_weekly">Hằng tuần</string>
+  <string name="reserve_monthly">Hằng tháng</string>
+  <string name="reserve_interval">Khoảng cách giữa các lần lặp</string>
+  <string name="reserve_occurrences">Số lần đặt</string>
+  <string name="reserve_file">Chọn tệp</string>
+  <string name="reserve_uploaded">Đã đính kèm</string>
+  <string name="reserve_add_row">Thêm dòng</string>
+  <string name="reserve_remove_row">Bỏ dòng</string>
+  <string name="reserve_required">Vui lòng điền các trường bắt buộc và kiểm tra thời gian.</string>
+  <string name="reserve_empty_purpose">Hiện chưa có loại yêu cầu khả dụng.</string>
+  <string name="reserve_yes">Có</string>
+  <string name="reserve_no">Không</string>
+<string name="reserve_weekdays">Các thứ lặp lại</string>
+<string name="reserve_until">Lặp đến ngày</string>
+</resources>

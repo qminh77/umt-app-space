@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="rooms_browse">Browse rooms</string>
+  <string name="rooms_find_free">Find available rooms</string>
+  <string name="rooms_location">Location</string>
+  <string name="rooms_type">Room type</string>
+  <string name="rooms_all">All</string>
+  <string name="rooms_date">Date</string>
+  <string name="rooms_start">Start</string>
+  <string name="rooms_end">End</string>
+  <string name="rooms_equipment">Required equipment</string>
+  <string name="rooms_size">Minimum capacity</string>
+  <string name="rooms_calendar">Room calendar</string>
+  <string name="rooms_details">Room details</string>
+  <string name="rooms_assets">Room equipment</string>
+  <string name="rooms_images">Room photos</string>
+  <string name="rooms_empty">No results in this view.</string>
+  <string name="rooms_reserve">Book this room</string>
+  <string name="rooms_today">Today</string>
+  <string name="rooms_day">Day</string>
+  <string name="rooms_week">Week</string>
+  <string name="rooms_month">Month</string>
+  <string name="rooms_agenda">Agenda</string>
+  <string name="rooms_slots">Daily time slots</string>
+  <string name="rooms_more">Show more</string>
+  <string name="rooms_free">Available</string>
+  <string name="rooms_busy">Occupied</string>
+  <string name="rooms_invalid_time">End time must be after start time.</string>
+  <string name="rooms_view_image">View photo</string>
+</resources>

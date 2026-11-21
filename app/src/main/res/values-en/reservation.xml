@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="reserve_create">New room booking</string>
+  <string name="reserve_edit">Edit and resubmit</string>
+  <string name="reserve_select_purpose">Choose a booking purpose</string>
+  <string name="reserve_org">Organizing unit</string>
+  <string name="reserve_review">Review request</string>
+  <string name="reserve_send">Submit request</string>
+  <string name="reserve_done">Booking %1$s submitted</string>
+  <string name="reserve_count">Bookings created: %1$d</string>
+  <string name="reserve_conflict">Time conflict. Change the time or choose another room.</string>
+  <string name="reserve_policy">The booking does not meet the current policy (%1$s).</string>
+  <string name="reserve_repeat">Repeat</string>
+  <string name="reserve_daily">Daily</string>
+  <string name="reserve_weekly">Weekly</string>
+  <string name="reserve_monthly">Monthly</string>
+  <string name="reserve_interval">Repeat interval</string>
+  <string name="reserve_occurrences">Number of occurrences</string>
+  <string name="reserve_file">Choose file</string>
+  <string name="reserve_uploaded">Attached</string>
+  <string name="reserve_add_row">Add row</string>
+  <string name="reserve_remove_row">Remove row</string>
+  <string name="reserve_required">Complete the required fields and check the time.</string>
+  <string name="reserve_empty_purpose">No available booking purpose.</string>
+  <string name="reserve_yes">Yes</string>
+  <string name="reserve_no">No</string>
+<string name="reserve_weekdays">Repeat on weekdays</string>
+<string name="reserve_until">Repeat until</string>
+</resources>

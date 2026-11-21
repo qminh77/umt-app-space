@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="request_mine">Đặt phòng của tôi</string>
+  <string name="request_queue">Chờ xử lý</string>
+  <string name="request_search">Tìm theo mã, phòng hoặc mục đích</string>
+  <string name="request_search_button">Tìm kiếm</string>
+  <string name="request_refresh">Tải lại</string>
+  <string name="request_back">Quay lại</string>
+  <string name="request_empty">Không có yêu cầu phù hợp.</string>
+  <string name="request_previous">Trang trước</string>
+  <string name="request_next">Trang sau</string>
+  <string name="request_page">Trang %1$d / %2$d</string>
+  <string name="request_timeline">Tiến trình xử lý</string>
+  <string name="request_decision">Quyết định</string>
+  <string name="request_approve">Phê duyệt</string>
+  <string name="request_reject">Từ chối</string>
+  <string name="request_return">Yêu cầu bổ sung</string>
+  <string name="request_cancel">Hủy đặt phòng</string>
+  <string name="request_reason">Lý do hoặc nhận xét</string>
+  <string name="request_confirm">Xác nhận</string>
+  <string name="request_dismiss">Đóng</string>
+  <string name="request_select">Chọn</string>
+  <string name="request_bulk">Xử lý các yêu cầu đã chọn (%1$d)</string>
+  <string name="request_completed">Đã xử lý</string>
+  <string name="request_room">Phòng</string>
+  <string name="request_time">Thời gian</string>
+  <string name="request_participants">Số người</string>
+  <string name="request_purpose">Mục đích</string>
+  <string name="request_status">Trạng thái</string>
+  <string name="request_no_tasks">Hiện bạn chưa có bước duyệt trên yêu cầu này.</string>
+  <string name="status_submitted">Chờ duyệt</string>
+  <string name="status_approved">Đã duyệt</string>
+  <string name="status_rejected">Đã từ chối</string>
+  <string name="status_cancelled">Đã hủy</string>
+  <string name="status_changes_requested">Cần bổ sung</string>
+  <string name="status_completed">Đã hoàn tất</string>
+  <string name="status_draft">Nháp</string>
+</resources>
