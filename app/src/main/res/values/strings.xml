@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- Vietnamese text in the original XML screen mockups. Shared launcher labels have English resources. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">UMT Space</string>
     <string name="nav_home">Trang chủ</string>
     <string name="nav_rooms">Phòng</string>

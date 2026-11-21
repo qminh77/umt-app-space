@@ -1,0 +1,14 @@
+<resources>
+  <string name="auth_login_id">Username or email</string>
+  <string name="auth_password">Password</string>
+  <string name="auth_sign_in">Sign in</string>
+  <string name="auth_sign_out">Sign out</string>
+  <string name="auth_old_password">Current password</string>
+  <string name="auth_new_password">New password</string>
+  <string name="auth_confirm_password">Confirm new password</string>
+  <string name="auth_change_password">Change password</string>
+  <string name="session_retry_action">Your session was refreshed. Review and confirm the action again.</string>
+<string name="language">Language</string>
+<string name="language_device">Device default</string>
+<string name="home_today">Today’s bookings</string>
+</resources>

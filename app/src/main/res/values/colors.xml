@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1769AA</color>
-    <color name="primary_dark">#12558A</color>
-    <color name="ink">#202B36</color>
-    <color name="muted">#657180</color>
-    <color name="background">#FAFBFC</color>
+    <color name="primary">#0078D4</color>
+    <color name="primary_dark">#005A9E</color>
+    <color name="ink">#242424</color>
+    <color name="muted">#616161</color>
+    <color name="background">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
-    <color name="accent_surface">#F1F5F9</color>
-    <color name="line">#E2E6EB</color>
+    <color name="accent_surface">#E1EFFD</color>
+    <color name="line">#E1E1E1</color>
     <color name="warning_surface">#F5F6F8</color>
     <color name="warning">#6B7280</color>
     <color name="danger">#AF3E32</color>
-    <color name="nav_unselected">#77818D</color>
-    <color name="outline">#D5DBE3</color>
+    <color name="nav_unselected">#616161</color>
+    <color name="outline">#D1D1D1</color>
     <color name="field_surface">#FFFFFF</color>
 </resources>
