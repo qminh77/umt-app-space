@@ -140,6 +140,17 @@ internal class ChangeViewModel(
                 error = null,
                 submitted = false,
             )
+        }
+        read =
+            viewModelScope.launch {
+                when (val result = repo.context(session, state.value.booking.id, request)) {
+                    is ApiResult.Failure -> fail(result)
+                    is ApiResult.Success ->
+                        mutable.update { it.copy(context = result.value, busy = false) }
+                }
+            }
+    }
+
     fun send(payload: JsonObject, previous: ChangeRequest?) {
         val s = state.value
         if (
