@@ -40,3 +40,28 @@ internal class ReservationViewModel(
     private var lastKey = ""
     private var savedBody: JsonObject? = null
 
+    init {
+        load()
+    }
+
+    fun load() {
+        mutable.value = ReservationState()
+        viewModelScope.launch {
+            when (val result = repo.purposes(session, editing?.id)) {
+                is ApiResult.Failure -> fail(result)
+                is ApiResult.Success ->
+                    mutable.update { it.copy(purposes = result.value, busy = false) }
+            }
+        }
+    }
+
+    fun organizations() {
+        if (state.value.organizations.isNotEmpty()) return
+        viewModelScope.launch {
+            when (val result = repo.organizations(session)) {
+                is ApiResult.Failure -> mutable.update { it.copy(error = result.error) }
+                is ApiResult.Success -> mutable.update { it.copy(organizations = result.value) }
+            }
+        }
+    }
+
