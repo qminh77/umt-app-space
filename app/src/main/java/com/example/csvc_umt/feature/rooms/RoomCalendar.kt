@@ -217,3 +217,42 @@ internal fun RoomCalendar(
     }
 }
 
+@Composable
+private fun DateGrid(state: RoomsState, select: (LocalDate) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val month = state.mode == CalendarMode.MONTH
+    val first = if (month) state.date.withDayOfMonth(1) else state.date
+    val monday = first.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val count = if (month) (first.lengthOfMonth() + first.dayOfWeek.value + 5) / 7 else 1
+    val active =
+        remember(state.events) { state.events.mapTo(hashSetOf()) { campusDay(it.startAt) } }
+    Row(Modifier.fillMaxWidth()) {
+        for (day in DayOfWeek.values()) {
+            Text(
+                day.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
+    repeat(count) { week ->
+        Row(Modifier.fillMaxWidth()) {
+            repeat(7) { offset ->
+                val date = monday.plusDays((week * 7 + offset).toLong())
+                if (month && date.month != first.month) Spacer(Modifier.weight(1f))
+                else {
+                    val label = formattedDate(date)
+                    val isSelected = date == state.date
+                    Surface(
+                        onClick = { select(date) },
+                        modifier =
+                            Modifier.weight(1f).heightIn(min = 48.dp).semantics {
+                                contentDescription = label
+                            },
+                        color =
+                            if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surface,
+                        contentColor =
+                            if (isSelected) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurface,
