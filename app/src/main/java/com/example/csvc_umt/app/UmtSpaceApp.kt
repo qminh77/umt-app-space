@@ -1,0 +1,62 @@
+package com.example.csvc_umt.app
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.csvc_umt.R
+import com.example.csvc_umt.core.navigation.Destination
+import com.example.csvc_umt.core.ui.Appearance
+import com.example.csvc_umt.core.ui.ScreenContent
+import com.example.csvc_umt.feature.account.AccountScreen
+import com.example.csvc_umt.feature.home.HomeScreen
+
+@Composable
+internal fun UmtSpaceApp(
+    viewModel: AppViewModel,
+    container: AppContainer,
+    account: com.example.csvc_umt.feature.account.AccountViewModel,
+    appearance: Appearance = Appearance.SYSTEM,
+    setAppearance: (Appearance) -> Unit = {},
+) {
+    val loadedState by viewModel.state.collectAsStateWithLifecycle()
+    val accountState by account.state.collectAsStateWithLifecycle()
+    val session by container.sessions.session.collectAsStateWithLifecycle()
+    // Never show a previous account's permissions while the collector catches up.
+    val state =
+        if (loadedState.generation == session.generation) loadedState
+        else AppState(session.generation, AccessStatus.LOADING)
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(session, lifecycle) {
+        if (!session.isSignedIn) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            if (viewModel.state.value.status == AccessStatus.READY) viewModel.retry()
+            while (true) {
+                kotlinx.coroutines.delay(60_000)
+                viewModel.retry()
+            }
+        }
+    }
