@@ -1,0 +1,14 @@
+<resources>
+    <string name="auth_login_id">Tên đăng nhập hoặc email</string>
+    <string name="auth_password">Mật khẩu</string>
+    <string name="auth_sign_in">Đăng nhập</string>
+    <string name="auth_sign_out">Đăng xuất</string>
+    <string name="auth_old_password">Mật khẩu hiện tại</string>
+    <string name="auth_new_password">Mật khẩu mới</string>
+    <string name="auth_confirm_password">Nhập lại mật khẩu mới</string>
+    <string name="auth_change_password">Đổi mật khẩu</string>
+    <string name="session_retry_action">Đã làm mới phiên. Vui lòng kiểm tra và xác nhận lại thao tác.</string>
+<string name="language">Ngôn ngữ</string>
+<string name="language_device">Theo thiết bị</string>
+<string name="home_today">Lịch đặt phòng hôm nay</string>
+</resources>
