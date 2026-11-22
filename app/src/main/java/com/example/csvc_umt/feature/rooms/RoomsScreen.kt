@@ -32,3 +32,36 @@ internal fun RoomsScreen(
     var filterOpen by rememberSaveable { mutableStateOf(!model.policy.hasAny("resource.view")) }
     BackHandler(state.stage != RoomStage.CATALOG, onBack = model::back)
 
+    if (state.stage == RoomStage.CALENDAR) {
+        RoomCalendar(state, model, showBooking, reserve)
+        return
+    }
+    val room = state.room
+    Column(Modifier.fillMaxSize()) {
+        if (state.stage == RoomStage.DETAIL && room != null) {
+            val canBook =
+                model.policy.hasAny("booking.create") &&
+                    (if (state.filter.slot != null) room.isAvailable == true
+                    else room.status == "ACTIVE")
+            LazyColumn(
+                Modifier.weight(1f),
+                state = detailScroll,
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                item { PageHeading(stringResource(R.string.rooms_details), model::back) }
+                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                state.error?.let { error -> item { FailurePanel(error) { model.open(room) } } }
+                if (model.policy.hasAny("calendar.view", "booking.create"))
+                    item {
+                        TextButton(
+                            { model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY) },
+                            Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+            }
+            if (canBook)
+                ActionBar {
+                    PrimaryAction(stringResource(R.string.rooms_reserve)) {
