@@ -60,3 +60,66 @@ internal fun UmtSpaceApp(
             }
         }
     }
+    androidx.compose.runtime.key(session.generation, state.permissions) {
+        var requestedBooking by remember { mutableStateOf<String?>(null) }
+        UmtSpaceNavigation(
+            state,
+            { AccountScreen(state, account, viewModel::retry, appearance, setAppearance) },
+            roomsContent = { open ->
+                BookingTab(
+                    true,
+                    state,
+                    container,
+                    session,
+                    account,
+                    showBooking =
+                        if (state.permissions.hasAny("booking.view"))
+                            ({
+                                requestedBooking = it
+                                open(Destination.REQUESTS)
+                            })
+                        else null,
+                )
+            },
+            requestsContent = { open ->
+                BookingTab(
+                    false,
+                    state,
+                    container,
+                    session,
+                    account,
+                    requestedBooking = requestedBooking,
+                    consumedBooking = { requestedBooking = null },
+                    findRoom =
+                        if (
+                            Destination.ROOMS.isAvailable(true, state.permissions) &&
+                                state.permissions.hasAny("booking.create")
+                        )
+                            ({ open(Destination.ROOMS) })
+                        else null,
+                )
+            },
+            today = { open ->
+                val user = accountState.profile
+                if (
+                    state.status == AccessStatus.READY &&
+                        state.permissions.hasAny("booking.view") &&
+                        user != null &&
+                        accountState.generation == session.generation
+                ) {
+                    com.example.csvc_umt.feature.home.TodayBookings(
+                        requireNotNull(container.bookings),
+                        session,
+                        user.id,
+                        onBooking = { id ->
+                            requestedBooking = id
+                            open(Destination.REQUESTS)
+                        },
+                    )
+                }
+            },
+            onRetry = viewModel::retry,
+        )
+    }
+}
+
