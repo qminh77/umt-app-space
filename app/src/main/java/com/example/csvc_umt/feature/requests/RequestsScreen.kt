@@ -273,3 +273,29 @@ internal fun RequestsScreen(
     decision?.let { action ->
         var reason by remember(action) { mutableStateOf("") }
         val required = action != "APPROVE" || state.tasks.any { it.override }
+        AlertDialog(
+            onDismissRequest = { decision = null },
+            title = { Text(stringResource(decisionLabel(action))) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.detail?.let { Text(it.code ?: it.id) }
+                    if (state.detail == null)
+                        Text(stringResource(R.string.ui_selected_count, state.selected.size))
+                    OutlinedTextField(
+                        reason,
+                        { if (it.length <= 500) reason = it },
+                        Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.request_reason)) },
+                        minLines = 2,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    {
+                        decision = null
+                        model.applyDecision(action, reason)
+                    },
+                    enabled =
+                        !state.writing &&
+                            (reason.trim().length >= 2 || (!required && reason.isBlank())),
