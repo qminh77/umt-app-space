@@ -55,6 +55,9 @@ internal interface ChangeApi {
     @GET("bookings/{id}/amendments")
     suspend fun amendments(@Tag s: Session, @Path("id") id: String): List<ChangeRequest>
 
+    @GET("bookings/{id}/interventions")
+    suspend fun interventions(@Tag s: Session, @Path("id") id: String): List<ChangeRequest>
+
     @GET("bookings/{id}/amendment-resources")
     suspend fun options(
         @Tag s: Session,
@@ -64,6 +67,9 @@ internal interface ChangeApi {
 
     @POST("bookings/{id}/amendments")
     suspend fun amend(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject)
+
+    @POST("bookings/{id}/interventions")
+    suspend fun intervene(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject)
 
     @POST("bookings/amendments/{requestId}/resubmit")
     suspend fun resubmit(@Tag s: Session, @Path("requestId") id: String, @Body body: JsonObject)

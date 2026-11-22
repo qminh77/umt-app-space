@@ -8,6 +8,13 @@ internal class ChangeRepository(
     private val api: ChangeApi,
     private val account: AccountRepository,
 ) {
+    suspend fun list(s: Session, id: String) =
+        account.authorized(s, true) {
+            (api.amendments(s, id) + api.interventions(s, id)).sortedByDescending(
+                ChangeRequest::createdAt
+            )
+        }
+
     suspend fun options(s: Session, id: String, query: String) =
         account.authorized(s, true) { api.options(s, id, query.ifBlank { null }).items }
 
@@ -15,6 +22,7 @@ internal class ChangeRepository(
         account.authorized(s, false) {
             when {
                 previous != null -> api.resubmit(s, previous.id, body)
+                "operation" in body -> api.intervene(s, id, body)
                 else -> api.amend(s, id, body)
             }
         }
