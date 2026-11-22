@@ -1,0 +1,209 @@
+package com.example.csvc_umt
+
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.session.*
+import com.example.csvc_umt.feature.account.data.*
+import com.example.csvc_umt.feature.requests.data.*
+import com.example.csvc_umt.feature.reservation.*
+import com.example.csvc_umt.feature.reservation.data.*
+import com.example.csvc_umt.feature.rooms.data.*
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.*
+
+class BookingContractTest {
+    private val server = MockWebServer()
+    private val sessions = SessionStore()
+    private val vault =
+        object : RefreshTokenStore {
+            var value: String? = "refresh-test"
+
+            override fun read() = value
+
+            override fun write(value: String) {
+                this.value = value
+            }
+
+            override fun clear() {
+                value = null
+            }
+        }
+    private lateinit var account: AccountRepository
+    private lateinit var bookings: BookingRepository
+    private lateinit var rooms: RoomsRepository
+    private val row =
+        Booking("b", 7, "SUBMITTED", "self", "room", "2026-11-18T00:00:00Z", "2026-11-18T01:00:00Z")
+    private val session
+        get() = sessions.session.value
+
+    @Before
+    fun setup() {
+        server.start()
+        sessions.begin("access-test")
+        val url = server.url("/api/v1/")
+        val retrofit = createRetrofit(url, createHttpClient(url, sessions))
+        account = AccountRepository(retrofit.create(AccountApi::class.java), sessions, vault)
+        bookings = BookingRepository(retrofit.create(BookingApi::class.java), account)
+        rooms = RoomsRepository(retrofit.create(RoomsApi::class.java), account)
+    }
+
+    @After
+    fun close() {
+        server.shutdown()
+    }
+
+    private fun reply(body: String, code: Int = 200) {
+        server.enqueue(MockResponse().setResponseCode(code).setBody(body))
+    }
+
+    @Test
+    fun decisionRequiresAssignedTaskAndCurrentRecordVersion() = runBlocking {
+        reply("[]")
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.FORBIDDEN),
+            bookings.decide(session, row, "APPROVE", ""),
+        )
+        Assert.assertEquals(1, server.requestCount)
+        Assert.assertEquals("/api/v1/bookings/b/decision-tasks", server.takeRequest().path)
+        reply("""[{"taskId":"task-1","stepName":"Review","override":true}]""")
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.INVALID_REQUEST),
+            bookings.decide(session, row, "APPROVE", ""),
+        )
+        reply("""[{"taskId":"task-1","stepName":"Review"}]""")
+        reply("{}", 409)
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.CONFLICT),
+            bookings.decide(session, row, "REJECT", "Overlap"),
+        )
+        repeat(2) { server.takeRequest() }
+        val write = server.takeRequest()
+        Assert.assertEquals("POST", write.method)
+        Assert.assertEquals("/api/v1/bookings/b/decision", write.path)
+        Assert.assertEquals(
+            """{"version":7,"action":"REJECT","comment":"Overlap"}""",
+            write.body.readUtf8(),
+        )
+        Assert.assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun staleWriteRotatesWithoutReplayingAndRejectedRefreshExpiresSession() = runBlocking {
+        reply("{}", 401)
+        reply("""{"accessToken":"rotated-access","refreshToken":"rotated-refresh"}""")
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.RETRY_ACTION),
+            bookings.cancel(session, row, "Changed time"),
+        )
+        Assert.assertEquals("rotated-refresh", vault.read())
+        Assert.assertEquals(2, server.requestCount)
+        Assert.assertEquals("/api/v1/bookings/b/cancel", server.takeRequest().path)
+        val refresh = server.takeRequest()
+        Assert.assertEquals("/api/v1/auth/mobile/refresh", refresh.path)
+        Assert.assertNull(refresh.getHeader("Authorization"))
+        reply("{}", 401)
+        reply("{}", 401)
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.UNAUTHORIZED),
+            bookings.detail(session, row.id),
+        )
+        Assert.assertFalse(session.isSignedIn)
+        Assert.assertNull(vault.read())
+    }
+
+    @Test
+    fun homeAndQueueUseDistinctScopedQueries() = runBlocking {
+        val page = """{"items":[],"totalPages":1,"page":1}"""
+        reply(page)
+        bookings.list(session, "self", false, "", 1, day = LocalDate.of(2026, 11, 18))
+        val mine = server.takeRequest().requestUrl!!
+        Assert.assertEquals("self", mine.queryParameter("requesterId"))
+        Assert.assertEquals("2026-11-17T17:00:00Z", mine.queryParameter("from"))
+        Assert.assertEquals("2026-11-18T17:00:00Z", mine.queryParameter("to"))
+        reply(page)
+        bookings.list(session, "self", true, "", 1)
+        val approval = server.takeRequest().requestUrl!!
+        Assert.assertEquals("SUBMITTED", approval.queryParameter("status"))
+        Assert.assertNull(approval.queryParameter("requesterId"))
+        Assert.assertNull(approval.queryParameter("attention"))
+        reply(page)
+        bookings.list(session, "self", true, "", 1, attention = true)
+        Assert.assertEquals("true", server.takeRequest().requestUrl!!.queryParameter("attention"))
+    }
+
+    @Test
+    fun availabilityAndAlternativeRoomsUseTheBookingCalendarContract() = runBlocking {
+        val range = TimeRange(row.startAt, row.endAt)
+        reply("""{"resources":[{"id":"available","isAvailable":true}],"totalPages":2}""")
+        val result =
+            rooms.rooms(session, RoomFilter("lab", "building", "kind", range, 20, "projector"), 2)
+        Assert.assertEquals(true, (result as ApiResult.Success).value.items.single().isAvailable)
+        val url = server.takeRequest().requestUrl!!
+        Assert.assertEquals("/api/v1/calendar/availability", url.encodedPath)
+        Assert.assertEquals("kind", url.queryParameter("resourceTypeId"))
+        Assert.assertEquals("projector", url.queryParameter("featureKeyword"))
+        Assert.assertEquals("20", url.queryParameter("participants"))
+        Assert.assertEquals("2", url.queryParameter("page"))
+        reply("""{"available":false,"hasConflict":true,"conflicts":[{"code":"RESOURCE_CLOSED"}]}""")
+        val conflict = (rooms.check(session, "room", range) as ApiResult.Success).value
+        Assert.assertTrue(conflict.hasConflict)
+        Assert.assertEquals(ConflictReason("RESOURCE_CLOSED"), conflict.conflicts.single())
+        Assert.assertEquals("/api/v1/calendar/conflicts/check", server.takeRequest().path)
+        reply("""{"alternativeRooms":[{"id":"alternative"}]}""")
+        Assert.assertEquals(
+            "alternative",
+            (rooms.alternatives(session, "room", range) as ApiResult.Success)
+                .value
+                .alternativeRooms
+                .single()
+                .id,
+        )
+        Assert.assertEquals("/api/v1/calendar/alternatives", server.takeRequest().path)
+    }
+
+    @Test
+    fun calendarFiltersAndRoomClosureReadUseScopedEndpoints() = runBlocking {
+        val range = TimeRange(row.startAt, row.endAt)
+        reply("""{"items":[],"nextCursor":null}""")
+        rooms.events(
+            session,
+            range,
+            null,
+            null,
+            CalendarFilter(locationId = "campus", typeId = "meeting", status = "ACTIVE"),
+        )
+        val query = server.takeRequest().requestUrl!!
+        Assert.assertEquals("/api/v1/calendar-events", query.encodedPath)
+        Assert.assertEquals("campus", query.queryParameter("locationId"))
+        Assert.assertEquals("meeting", query.queryParameter("typeId"))
+        Assert.assertEquals("ACTIVE", query.queryParameter("status"))
+        reply(
+            """{"items":[{"id":"closure","startsAt":"2026-11-18T00:00:00Z","endsAt":"2026-11-18T01:00:00Z","status":"ACTIVE","reason":"Maintenance"}],"totalPages":2}"""
+        )
+        val closures = rooms.closures(session, "room", 2) as ApiResult.Success
+        Assert.assertEquals("Maintenance", closures.value.items.single().reason)
+        val closureQuery = server.takeRequest().requestUrl!!
+        Assert.assertEquals("/api/v1/resources/room/closures", closureQuery.encodedPath)
+        Assert.assertEquals("2", closureQuery.queryParameter("page"))
+        Assert.assertNotNull(closureQuery.queryParameter("fromAt"))
+    }
+
+    @Test
+    fun formSubmissionPreservesNumericTypesAndExcludesServerOnlyAnswers() {
+        val fields =
+            listOf(
+                FormField("count", "NUMBER", "Count", required = true, min = 1.0, max = 8.0),
+                FormField("secret", "TEXT", "Secret", readOnly = true),
+            )
+        val input = buildJsonObject {
+            put("count", "3.5")
+            put("secret", "masked")
+        }
+        Assert.assertTrue(validFields(fields, input))
+        Assert.assertEquals("""{"count":3.5}""", editableValues(fields, input).toString())
+        Assert.assertFalse(validFields(fields, buildJsonObject { put("count", "9") }))
+    }
+}
