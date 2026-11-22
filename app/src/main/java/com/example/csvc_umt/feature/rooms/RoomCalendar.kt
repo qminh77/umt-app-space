@@ -256,3 +256,43 @@ private fun DateGrid(state: RoomsState, select: (LocalDate) -> Unit) {
                         contentColor =
                             if (isSelected) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurface,
+                        shape = MaterialTheme.shapes.small,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                date.dayOfMonth.toString() + if (date in active) "•" else "",
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun moveDate(date: LocalDate, mode: CalendarMode, delta: Long): LocalDate =
+    when (mode) {
+        CalendarMode.DAY -> date.plusDays(delta)
+        CalendarMode.WEEK,
+        CalendarMode.AGENDA -> date.plusWeeks(delta)
+        CalendarMode.MONTH -> date.plusMonths(delta)
+    }
+
+@Composable
+private fun formattedDate(date: LocalDate): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+        .withLocale(LocalConfiguration.current.locales[0])
+        .format(date)
+
+private fun campusDay(iso: String) = Instant.parse(iso).atZone(campusZone).toLocalDate()
+
+internal fun rangeLabel(start: String, end: String): String {
+    val from = Instant.parse(start).atZone(campusZone)
+    val to = Instant.parse(end).atZone(campusZone)
+    val dateAndTime = DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm")
+    val time = DateTimeFormatter.ofPattern("HH:mm")
+    return dateAndTime.format(from) +
+        " – " +
+        if (from.toLocalDate() == to.toLocalDate()) time.format(to) else dateAndTime.format(to)
+}
