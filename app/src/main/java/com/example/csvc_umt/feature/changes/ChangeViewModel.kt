@@ -178,6 +178,16 @@ internal class ChangeViewModel(
         }
     }
 
+    fun decide(task: DecisionTask, action: String, comment: String) {
+        val s = state.value
+        val request = s.selected ?: return
+        if (
+            s.writing ||
+                s.busy ||
+                !policy.hasAny("booking.approve") ||
+                task !in s.context?.decisionTasks.orEmpty()
+        )
+            return
     private fun mutate(
         target: String,
         body: JsonObject,
