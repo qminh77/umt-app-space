@@ -65,3 +65,25 @@ internal class ReservationViewModel(
         }
     }
 
+    suspend fun upload(uri: android.net.Uri): ApiResult<Attachment> {
+        mutable.update { it.copy(uploads = it.uploads + 1) }
+        return try {
+            repo.upload(session, uri)
+        } finally {
+            mutable.update { it.copy(uploads = it.uploads - 1) }
+        }
+    }
+
+    fun clearPreflight() {
+        mutable.update {
+            it.copy(
+                error = null,
+                policyError = null,
+                conflict = false,
+                conflictReasons = emptyList(),
+                alternatives = emptyList(),
+                alternativeTimes = emptyList(),
+            )
+        }
+    }
+
