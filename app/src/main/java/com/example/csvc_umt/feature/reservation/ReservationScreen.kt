@@ -246,3 +246,53 @@ internal fun ReservationScreen(
                             TimeControl(R.string.rooms_end, d.end, Modifier.weight(1f)) {
                                 d.end = it
                             }
+                        }
+                        if (d.validation && !validRange)
+                            Text(
+                                stringResource(R.string.ui_time_error),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                    }
+                    ContentSection {
+                        SectionHeading(stringResource(R.string.ui_reservation_use))
+                        if (model.editing == null)
+                            ChoiceMenu(
+                                stringResource(R.string.reserve_select_purpose) +
+                                    " · " +
+                                    purpose.name,
+                                state.purposes,
+                                Purpose::name,
+                                d::choose,
+                            )
+                        else Text(purpose.name)
+                        OutlinedTextField(
+                            d.participants,
+                            { if (it.length <= 9 && it.all(Char::isDigit)) d.participants = it },
+                            Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            isError = d.validation && !validPeople,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            supportingText =
+                                if (capacity != null)
+                                    ({ Text(stringResource(R.string.ui_room_seats, capacity)) })
+                                else null,
+                            label = { Text(stringResource(R.string.request_participants)) },
+                        )
+                        OutlinedTextField(
+                            d.detail,
+                            { if (it.length <= 500) d.detail = it },
+                            Modifier.fillMaxWidth(),
+                            isError = d.validation && !validPurpose,
+                            minLines = 2,
+                            label = { Text(stringResource(R.string.request_purpose)) },
+                        )
+                        if (purpose.settings.requireOrg && model.editing == null) {
+                            ChoiceMenu(
+                                stringResource(R.string.reserve_org) +
+                                    " · " +
+                                    state.organizations.find { it.id == d.orgId }?.name.orEmpty(),
+                                state.organizations,
+                                Lookup::name,
+                            ) {
+                                d.orgId = it.id
+                            }
