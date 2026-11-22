@@ -10,3 +10,26 @@ import com.example.csvc_umt.R
 import com.example.csvc_umt.core.ui.*
 import java.time.DayOfWeek
 
+@Composable
+internal fun RecurrenceControls(d: ReservationDraft) {
+    ContentSection {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            SectionHeading(stringResource(R.string.reserve_repeat))
+            Switch(d.frequency != null, { d.frequency = if (it) "WEEKLY" else null })
+        }
+        if (d.frequency != null) {
+            val choices =
+                mapOf(
+                    "DAILY" to stringResource(R.string.reserve_daily),
+                    "WEEKLY" to stringResource(R.string.reserve_weekly),
+                    "MONTHLY" to stringResource(R.string.reserve_monthly),
+                )
+            ChoiceMenu(
+                choices.getValue(requireNotNull(d.frequency)),
+                choices.keys.toList(),
+                choices::getValue,
+            ) {
+                d.frequency = it
+            }
+            if (d.frequency == "WEEKLY") {
+                val dayNames =
