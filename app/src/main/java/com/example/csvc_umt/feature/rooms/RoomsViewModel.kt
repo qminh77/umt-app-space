@@ -235,6 +235,50 @@ internal class RoomsViewModel(
             }
     }
 
+    fun calendar(
+        room: Room?,
+        date: LocalDate = state.value.date,
+        mode: CalendarMode = state.value.mode,
+        more: Boolean = false,
+        filter: CalendarFilter = state.value.calendarFilter,
+    ) {
+        if (!(policy.hasAny("calendar.view") || (room != null && policy.hasAny("booking.create"))))
+            return
+        val current = state.value
+        if (
+            !more &&
+                mode == CalendarMode.MONTH &&
+                current.stage == RoomStage.CALENDAR &&
+                current.mode == mode &&
+                current.room?.id == room?.id &&
+                current.calendarFilter == filter &&
+                !current.loading &&
+                current.error == null &&
+                YearMonth.from(current.date) == YearMonth.from(date)
+        ) {
+            mutable.update { it.copy(date = date) }
+            return
+        }
+        val cursor = if (more) state.value.cursor ?: return else null
+        loadJob?.cancel()
+        mutable.update {
+            it.copy(
+                stage = RoomStage.CALENDAR,
+                calendarFilter = filter,
+                room = room,
+                date = date,
+                mode = mode,
+                events = if (more) it.events else emptyList(),
+                slots = if (more) it.slots else emptyList(),
+                cursor = null,
+                loading = true,
+                error = null,
+            )
+        }
+        val from =
+            when (mode) {
+                CalendarMode.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                CalendarMode.MONTH -> date.withDayOfMonth(1)
     fun back() {
         closureJob?.cancel()
         val current = state.value
