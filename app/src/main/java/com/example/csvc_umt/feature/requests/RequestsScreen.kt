@@ -299,3 +299,30 @@ internal fun RequestsScreen(
                     enabled =
                         !state.writing &&
                             (reason.trim().length >= 2 || (!required && reason.isBlank())),
+                ) {
+                    Text(stringResource(R.string.request_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton({ decision = null }) { Text(stringResource(R.string.request_dismiss)) }
+            },
+        )
+    }
+}
+
+internal fun decisionLabel(action: String) =
+    when (action) {
+        "APPROVE" -> R.string.request_approve
+        "REJECT" -> R.string.request_reject
+        "REQUEST_CHANGES" -> R.string.request_return
+        else -> R.string.request_cancel
+    }
+
+internal fun localTime(iso: String): String =
+    try {
+        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+            .withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))
+            .format(java.time.Instant.parse(iso))
+    } catch (_: java.time.DateTimeException) {
+        iso
+    }
