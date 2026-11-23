@@ -188,6 +188,17 @@ internal class ChangeViewModel(
                 task !in s.context?.decisionTasks.orEmpty()
         )
             return
+        if (action !in listOf("APPROVE", "REJECT", "REQUEST_CHANGES")) return
+        if ((task.override || action != "APPROVE") && comment.trim().length < 2) return
+        val body = buildJsonObject {
+            put("workflowTaskId", task.taskId)
+            put("version", request.version)
+            put("action", action)
+            if (comment.isNotBlank()) put("comment", comment.trim())
+        }
+        mutate("decide/" + request.id, body) { repo.decide(session, request, it) }
+    }
+
     private fun mutate(
         target: String,
         body: JsonObject,
