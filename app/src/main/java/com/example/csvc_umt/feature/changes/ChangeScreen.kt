@@ -1,0 +1,68 @@
+package com.example.csvc_umt.feature.changes
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.csvc_umt.R
+import com.example.csvc_umt.core.ui.*
+import com.example.csvc_umt.feature.changes.data.*
+import com.example.csvc_umt.feature.requests.BookingStatus
+import com.example.csvc_umt.feature.requests.localTime
+import com.example.csvc_umt.feature.reservation.*
+import com.example.csvc_umt.feature.reservation.data.Option
+import com.example.csvc_umt.feature.rooms.campusZone
+import com.example.csvc_umt.feature.rooms.data.Room
+import com.example.csvc_umt.feature.rooms.displayName
+import com.example.csvc_umt.feature.rooms.rangeLabel
+import java.time.*
+import kotlinx.serialization.json.*
+
+@Composable
+internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
+    val state by model.state.collectAsStateWithLifecycle()
+    var edit by remember { mutableStateOf(false) }
+    val request = state.selected
+    val back = {
+        if (!state.writing) {
+            if (edit) edit = false else if (request != null) model.reload() else close()
+        }
+    }
+    BackHandler(onBack = back)
+    LaunchedEffect(state.submitted) { if (state.submitted) edit = false }
+    LazyColumn(
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            PageHeading(
+                stringResource(if (edit) R.string.change_amend else R.string.change_history),
+                if (state.writing) null else back,
+            )
+            if (state.busy || state.writing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            state.error?.let { error ->
+                FailurePanel(error) {
+                    edit = false
+                    model.reload()
+                }
+            }
+            if (state.submitted)
+                ContentSection { SupportingText(stringResource(R.string.change_sent)) }
+        }
+        item {
+            ContentSection {
+                BookingStatus(state.booking.status)
+                Text(
+                    state.booking.resourceName ?: state.booking.code ?: state.booking.id,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                SupportingText(rangeLabel(state.booking.startAt, state.booking.endAt))
+            }
+        }
+        if (edit)
