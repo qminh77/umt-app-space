@@ -33,3 +33,21 @@ internal fun RecurrenceControls(d: ReservationDraft) {
             }
             if (d.frequency == "WEEKLY") {
                 val dayNames =
+                    DayOfWeek.values().associate { day ->
+                        day.value % 7 to
+                            day.getDisplayName(
+                                java.time.format.TextStyle.FULL,
+                                LocalConfiguration.current.locales[0],
+                            )
+                    }
+                ChoiceMenu(
+                    stringResource(R.string.reserve_weekdays) +
+                        " · " +
+                        d.days.joinToString { dayNames.getValue(it) },
+                    dayNames.keys.toList(),
+                    { (if (it in d.days) "✓ " else "") + dayNames.getValue(it) },
+                ) {
+                    d.days = if (it in d.days) d.days - it else d.days + it
+                }
+            }
+            FilterChip(
