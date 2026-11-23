@@ -123,3 +123,59 @@ internal fun UmtSpaceApp(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun UmtSpaceNavigation(
+    state: AppState,
+    accountContent: @Composable () -> Unit,
+    roomsContent: @Composable ((Destination) -> Unit) -> Unit,
+    requestsContent: @Composable ((Destination) -> Unit) -> Unit,
+    today: @Composable ((Destination) -> Unit) -> Unit = {},
+    onRetry: () -> Unit,
+) {
+    val navController = rememberNavController()
+    val entry by navController.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val destinations =
+        Destination.entries.filter {
+            it.isAvailable(state.status == AccessStatus.READY, state.permissions)
+        }
+    val open: (Destination) -> Unit = { destination ->
+        if (destination in destinations) {
+            navController.navigate(destination.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+    LaunchedEffect(route, destinations) {
+        if (route != null && destinations.none { it.route == route }) {
+            navController.navigate(Destination.HOME.route) {
+                popUpTo(navController.graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+    Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
+        bottomBar = {
+            if (!WindowInsets.isImeVisible)
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 1.dp,
+                ) {
+                    for (destination in destinations) {
+                        NavigationBarItem(
+                            modifier = Modifier.testTag("nav_${destination.route}"),
+                            selected = route == destination.route,
+                            colors =
+                                NavigationBarItemDefaults.colors(
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            onClick = { open(destination) },
+                            icon = {
+                                Icon(painterResource(destination.icon()), contentDescription = null)
+                            },
