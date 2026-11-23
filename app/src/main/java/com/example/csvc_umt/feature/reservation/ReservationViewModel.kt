@@ -87,3 +87,36 @@ internal class ReservationViewModel(
         }
     }
 
+    fun send(
+        room: Room,
+        range: TimeRange,
+        purpose: Purpose,
+        participants: Int,
+        detail: String,
+        orgId: String?,
+        form: JsonObject,
+        recurrence: JsonObject?,
+        locale: String,
+    ) {
+        if (
+            state.value.busy ||
+                state.value.uploads > 0 ||
+                state.value.receipt != null ||
+                purpose !in state.value.purposes
+        )
+            return
+        val previous = savedBody
+        val body = buildJsonObject {
+            put("resourceId", room.id)
+            put("startAt", range.startAt)
+            put("endAt", range.endAt)
+            put("participants", participants)
+            if (detail.isNotBlank() || editing != null) put("purpose", detail.trim())
+            if (form.isNotEmpty() || editing != null) put("formData", form)
+            if (editing == null) {
+                put("bookingPurposeKey", purpose.key)
+                put("locale", locale)
+                if (orgId != null && purpose.settings.requireOrg) put("orgId", orgId)
+                if (recurrence != null) put("recurrence", recurrence)
+            }
+        }
