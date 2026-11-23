@@ -120,6 +120,11 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                     }
                     ContentSection {
                         SectionHeading(stringResource(R.string.change_after))
+                        val payload = request.payload
+                        val segments = payload?.get("segments") as? JsonArray
+                        for (segment in segments.orEmpty().filterIsInstance<JsonObject>()) {
+                            val start = (segment["startAt"] as? JsonPrimitive)?.contentOrNull
+                            val end = (segment["endAt"] as? JsonPrimitive)?.contentOrNull
                         request.proposedResourceName?.let {
                             InfoLine(stringResource(R.string.nav_rooms), it)
                         }
