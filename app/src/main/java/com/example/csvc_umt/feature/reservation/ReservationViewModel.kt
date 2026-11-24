@@ -120,3 +120,36 @@ internal class ReservationViewModel(
                 if (recurrence != null) put("recurrence", recurrence)
             }
         }
+        val retryCreate = editing == null && lastBody == body && lastKey.isNotEmpty()
+        mutable.update {
+            it.copy(
+                busy = true,
+                error = null,
+                policyError = null,
+                conflict = false,
+                conflictReasons = emptyList(),
+                alternatives = emptyList(),
+                alternativeTimes = emptyList(),
+            )
+        }
+        viewModelScope.launch {
+            // Replaying an identical create must reach the server idempotency ledger even if its
+            // own slot is now busy.
+            if (!retryCreate && editing == null) {
+                val policy =
+                    repo.policy(
+                        session,
+                        buildJsonObject {
+                            put("purposeKey", purpose.key)
+                            put("startAt", range.startAt)
+                            put("endAt", range.endAt)
+                            put("participants", participants)
+                            recurrence?.get("count")?.let { put("recurrenceCount", it) }
+                        },
+                    )
+                if (policy is ApiResult.Failure) {
+                    fail(policy)
+                    return@launch
+                }
+                val violation = (policy as ApiResult.Success).value.violation
+                if (violation != null) {
