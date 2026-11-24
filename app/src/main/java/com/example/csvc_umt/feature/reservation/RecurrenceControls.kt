@@ -51,3 +51,21 @@ internal fun RecurrenceControls(d: ReservationDraft) {
                 }
             }
             FilterChip(
+                d.until != null,
+                { d.until = if (d.until == null) d.endDate else null },
+                { Text(stringResource(R.string.reserve_until)) },
+            )
+            d.until?.let { DateControl(R.string.reserve_until, it) { value -> d.until = value } }
+            OutlinedTextField(
+                d.interval,
+                { if (it.length <= 3 && it.all(Char::isDigit)) d.interval = it },
+                label = { Text(stringResource(R.string.reserve_interval)) },
+            )
+            OutlinedTextField(
+                d.count,
+                { if (it.length <= 3 && it.all(Char::isDigit)) d.count = it },
+                label = { Text(stringResource(R.string.reserve_occurrences)) },
+            )
+        }
+    }
+}
