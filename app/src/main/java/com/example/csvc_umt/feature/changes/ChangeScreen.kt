@@ -125,6 +125,12 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                         for (segment in segments.orEmpty().filterIsInstance<JsonObject>()) {
                             val start = (segment["startAt"] as? JsonPrimitive)?.contentOrNull
                             val end = (segment["endAt"] as? JsonPrimitive)?.contentOrNull
+                            if (start != null && end != null) SupportingText(rangeLabel(start, end))
+                        }
+                        val replacements = payload?.get("replacements") as? JsonArray
+                        for (replacement in replacements.orEmpty().filterIsInstance<JsonObject>()) {
+                            val from =
+                                (replacement["fromResourceId"] as? JsonPrimitive)?.contentOrNull
                         request.proposedResourceName?.let {
                             InfoLine(stringResource(R.string.nav_rooms), it)
                         }
