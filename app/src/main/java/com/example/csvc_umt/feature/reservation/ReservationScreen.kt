@@ -346,3 +346,53 @@ internal fun ReservationScreen(
             ActionBar {
                 val enabled = !state.busy && state.uploads == 0
                 if (d.review) {
+                    TextButton(back, Modifier.fillMaxWidth(), enabled = enabled) {
+                        Text(stringResource(R.string.ui_edit_request))
+                    }
+                    PrimaryAction(
+                        stringResource(R.string.reserve_send),
+                        enabled && !state.conflict,
+                    ) {
+                        val recurrence =
+                            d.frequency?.let {
+                                buildJsonObject {
+                                    put("frequency", it)
+                                    put("interval", d.interval.toInt())
+                                    d.count.toIntOrNull()?.let { put("count", it) }
+                                    d.until?.let { put("untilDate", it.toString()) }
+                                    if (it == "WEEKLY" && d.days.isNotEmpty())
+                                        put(
+                                            "daysOfWeek",
+                                            JsonArray(d.days.sorted().map(::JsonPrimitive)),
+                                        )
+                                }
+                            }
+                        model.send(
+                            d.room,
+                            range,
+                            purpose,
+                            d.participants.toInt(),
+                            d.detail,
+                            d.orgId,
+                            editableValues(purpose.fields, d.fields),
+                            recurrence,
+                            locale,
+                        )
+                    }
+                } else
+                    PrimaryAction(stringResource(R.string.reserve_review), enabled) {
+                        val valid =
+                            validRange &&
+                                validPeople &&
+                                validPurpose &&
+                                validOrg &&
+                                validRecurrence &&
+                                validFields(purpose.fields, d.fields)
+                        d.validation = !valid
+                        d.review = valid
+                        if (valid) model.clearPreflight()
+                    }
+            }
+    }
+}
+
