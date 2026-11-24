@@ -279,6 +279,51 @@ internal class RoomsViewModel(
             when (mode) {
                 CalendarMode.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                 CalendarMode.MONTH -> date.withDayOfMonth(1)
+                else -> date
+            }
+        val to =
+            when (mode) {
+                CalendarMode.DAY -> from.plusDays(1)
+                CalendarMode.WEEK,
+                CalendarMode.AGENDA -> from.plusWeeks(1)
+                CalendarMode.MONTH -> from.plusMonths(1)
+            }
+        val range =
+            TimeRange(
+                from.atStartOfDay(campusZone).toInstant().toString(),
+                to.atStartOfDay(campusZone).toInstant().toString(),
+            )
+        loadJob =
+            viewModelScope.launch {
+                val events =
+                    if (policy.hasAny("calendar.view"))
+                        repo.events(session, range, room?.id, cursor, filter)
+                    else null
+                val slots =
+                    if (
+                        !more &&
+                            room != null &&
+                            mode == CalendarMode.DAY &&
+                            policy.hasAny("booking.create")
+                    )
+                        repo.slots(session, room.id, date.toString())
+                    else null
+                mutable.update {
+                    it.copy(
+                        loading = false,
+                        events =
+                            (it.events + (events as? ApiResult.Success)?.value?.items.orEmpty())
+                                .distinctBy(CalendarEvent::id),
+                        cursor = (events as? ApiResult.Success)?.value?.nextCursor,
+                        slots = (slots as? ApiResult.Success)?.value ?: it.slots,
+                        error =
+                            (events as? ApiResult.Failure)?.error
+                                ?: (slots as? ApiResult.Failure)?.error,
+                    )
+                }
+            }
+    }
+
     fun back() {
         closureJob?.cancel()
         val current = state.value
