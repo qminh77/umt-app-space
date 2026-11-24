@@ -66,3 +66,37 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
             }
         }
         if (edit)
+            item { key(request?.id, state.booking.version) { ChangeEditor(model, state, request) } }
+        else if (request == null) {
+            if (state.canEditTarget && state.booking.status == "APPROVED")
+                item { PrimaryAction(stringResource(R.string.change_amend)) { edit = true } }
+            items(state.rows, key = ChangeRequest::id) { row ->
+                ListRow({ model.select(row) }) {
+                    Text(
+                        stringResource(changeLabel(row.operation)),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    SupportingText(row.code)
+                    Text(row.reason, style = MaterialTheme.typography.bodyMedium)
+                    BookingStatus(row.status)
+                }
+            }
+            if (state.rows.isEmpty() && !state.busy && state.error == null)
+                item { EmptyPanel(stringResource(R.string.request_empty)) }
+        } else
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ContentSection {
+                        BookingStatus(request.status)
+                        Text(
+                            stringResource(changeLabel(request.operation)),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        Text(request.code, style = MaterialTheme.typography.labelMedium)
+                        Text(request.reason)
+                    }
+                    ContentSection {
+                        SectionHeading(stringResource(R.string.change_after))
+                        request.proposedResourceName?.let {
+                            InfoLine(stringResource(R.string.nav_rooms), it)
+                        }
