@@ -65,6 +65,13 @@ internal interface ChangeApi {
         @Query("search") search: String?,
     ): ChangeOptions
 
+    @GET("bookings/{id}/change-requests/{requestId}/context")
+    suspend fun context(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @Path("requestId") requestId: String,
+    ): ChangeContext
+
     @POST("bookings/{id}/amendments")
     suspend fun amend(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject)
 
