@@ -81,4 +81,11 @@ internal interface ChangeApi {
     @POST("bookings/amendments/{requestId}/resubmit")
     suspend fun resubmit(@Tag s: Session, @Path("requestId") id: String, @Body body: JsonObject)
 
+    @POST("bookings/amendments/{requestId}/decision")
+    suspend fun decideAmendment(
+        @Tag s: Session,
+        @Path("requestId") id: String,
+        @Body body: JsonObject,
+    )
+
 }
