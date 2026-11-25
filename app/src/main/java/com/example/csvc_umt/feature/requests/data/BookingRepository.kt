@@ -1,0 +1,83 @@
+package com.example.csvc_umt.feature.requests.data
+
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.session.Session
+import com.example.csvc_umt.feature.account.data.AccountRepository
+
+internal enum class BookingPeriod {
+    ALL,
+    UPCOMING,
+    PAST,
+}
+
+internal class BookingRepository(
+    private val api: BookingApi,
+    private val account: AccountRepository,
+) {
+    suspend fun list(
+        session: Session,
+        userId: String,
+        queue: Boolean,
+        search: String,
+        page: Int,
+        status: String? = null,
+        day: java.time.LocalDate? = null,
+        attention: Boolean = false,
+        period: BookingPeriod = BookingPeriod.ALL,
+    ) =
+        account.authorized(session, true) {
+            val query = PageQuery(page).parameters().toMutableMap()
+            if (!queue) query["requesterId"] = userId
+            else if (attention) query["attention"] = "true" else query["status"] = "SUBMITTED"
+            if (search.isNotBlank()) query["search"] = search.trim()
+            status?.let { query["status"] = it }
+            day?.let {
+                val zone = com.example.csvc_umt.feature.rooms.campusZone
+                query["from"] = it.atStartOfDay(zone).toInstant().toString()
+                query["to"] = it.plusDays(1).atStartOfDay(zone).toInstant().toString()
+            }
+            if (day == null && !queue) {
+                when (period) {
+                    BookingPeriod.UPCOMING -> query["from"] = java.time.Instant.now().toString()
+                    BookingPeriod.PAST -> query["to"] = java.time.Instant.now().toString()
+                    BookingPeriod.ALL -> Unit
+                }
+            }
+            api.list(session, query)
+        }
+
+    suspend fun detail(session: Session, id: String) =
+        account.authorized(session, true) { api.detail(session, id) }
+
+    suspend fun timeline(session: Session, id: String) =
+        account.authorized(session, true) { api.timeline(session, id).items }
+
+    suspend fun tasks(session: Session, id: String) =
+        account.authorized(session, true) { api.tasks(session, id) }
+
+    suspend fun cancel(session: Session, booking: Booking, reason: String) =
+        account.authorized(session, false) {
+            api.cancel(session, booking.id, Cancellation(booking.version, reason.trim()))
+        }
+
+    suspend fun decide(
+        session: Session,
+        booking: Booking,
+        action: String,
+        comment: String,
+    ): ApiResult<Unit> {
+        val tasks = tasks(session, booking.id)
+        if (tasks is ApiResult.Failure) return tasks
+        val available = (tasks as ApiResult.Success).value
+        if (available.isEmpty()) return ApiResult.Failure(ApiError.FORBIDDEN)
+        if ((action != "APPROVE" || available.any { it.override }) && comment.trim().length < 2)
+            return ApiResult.Failure(ApiError.INVALID_REQUEST)
+        return account.authorized(session, false) {
+            api.decide(
+                session,
+                booking.id,
+                Decision(booking.version, action, comment.trim().ifEmpty { null }),
+            )
+        }
+    }
+}
