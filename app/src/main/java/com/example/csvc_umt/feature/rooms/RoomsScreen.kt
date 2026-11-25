@@ -123,3 +123,28 @@ internal fun RoomsScreen(
                                 }
                             }
                             state.filter.slot?.let {
+                                SupportingText(rangeLabel(it.startAt, it.endAt))
+                            }
+                            if (filterOpen)
+                                RoomFilters(model, state) { filter ->
+                                    model.search(filter)
+                                    filterOpen = false
+                                }
+                        }
+                    }
+                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                state.error?.let { error ->
+                    item { FailurePanel(error) { model.search(state.filter, state.page) } }
+                }
+                if (showResults) {
+                    item {
+                        SectionHeading(
+                            stringResource(
+                                if (state.filter.slot == null) R.string.ui_room_catalog
+                                else R.string.ui_room_results
+                            )
+                        )
+                    }
+                    if (!state.loading && state.rooms.isEmpty() && state.error == null)
+                        item {
+                            EmptyPanel(stringResource(R.string.rooms_empty)) {
