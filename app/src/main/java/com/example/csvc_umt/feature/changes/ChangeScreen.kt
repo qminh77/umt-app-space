@@ -131,6 +131,17 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                         for (replacement in replacements.orEmpty().filterIsInstance<JsonObject>()) {
                             val from =
                                 (replacement["fromResourceId"] as? JsonPrimitive)?.contentOrNull
+                            val to = (replacement["toResourceId"] as? JsonPrimitive)?.contentOrNull
+                            val names =
+                                listOfNotNull(from, to).map { id ->
+                                    if (id == state.booking.resourceId)
+                                        state.booking.resourceName ?: id
+                                    else state.options.find { it.id == id }?.displayName ?: id
+                                }
+                            SupportingText(names.joinToString(" → "))
+                        }
+                        if (request.operation == "EMERGENCY_CANCEL")
+                            Text(stringResource(R.string.change_emergency))
                         request.proposedResourceName?.let {
                             InfoLine(stringResource(R.string.nav_rooms), it)
                         }
