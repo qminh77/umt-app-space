@@ -182,6 +182,9 @@ internal interface RoomsApi {
     @GET("calendar/availability")
     suspend fun available(@Tag s: Session, @QueryMap query: Map<String, String>): Availability
 
+    @GET("calendar-events")
+    suspend fun events(@Tag s: Session, @QueryMap query: Map<String, String>): EventPage
+
     @GET("calendar/day-slots")
     suspend fun slots(
         @Tag s: Session,
