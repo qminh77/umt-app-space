@@ -153,3 +153,36 @@ internal class ReservationViewModel(
                 }
                 val violation = (policy as ApiResult.Success).value.violation
                 if (violation != null) {
+                    mutable.update { it.copy(busy = false, policyError = violation.code) }
+                    return@launch
+                }
+            }
+            val result =
+                if (editing == null) {
+                    if (lastBody != body) {
+                        lastBody = body
+                        lastKey = UUID.randomUUID().toString()
+                    }
+                    repo.create(session, lastKey, body)
+                } else {
+                    val version = state.value.savedVersion
+                    if (version == null || body != savedBody) {
+                        val baseline =
+                            previous
+                                ?: buildJsonObject {
+                                    put("resourceId", editing.resourceId)
+                                    put(
+                                        "startAt",
+                                        java.time.Instant.parse(editing.startAt).toString(),
+                                    )
+                                    put("endAt", java.time.Instant.parse(editing.endAt).toString())
+                                    put("participants", editing.participants)
+                                    put("purpose", editing.purpose.orEmpty())
+                                    put(
+                                        "formData",
+                                        editableValues(
+                                            purpose.fields,
+                                            editing.formData ?: JsonObject(emptyMap()),
+                                        ),
+                                    )
+                                }
