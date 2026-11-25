@@ -100,3 +100,38 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                         request.proposedResourceName?.let {
                             InfoLine(stringResource(R.string.nav_rooms), it)
                         }
+                        request.proposedStartAt?.let {
+                            InfoLine(stringResource(R.string.rooms_start), localTime(it))
+                        }
+                        request.proposedEndAt?.let {
+                            InfoLine(stringResource(R.string.rooms_end), localTime(it))
+                        }
+                        request.proposedParticipants?.let {
+                            InfoLine(stringResource(R.string.request_participants), it.toString())
+                        }
+                        request.proposedPurpose?.let {
+                            InfoLine(stringResource(R.string.request_purpose), it)
+                        }
+                    }
+                    val context = state.context
+                    context?.unavailableReason?.let { Text(it) }
+                    if (
+                        state.canEditTarget &&
+                            request.requestedBy == model.userId &&
+                            request.operation == null &&
+                            request.status == "CHANGES_REQUESTED"
+                    )
+                        Button({ edit = true }) { Text(stringResource(R.string.change_edit)) }
+                }
+            }
+    }
+}
+
+private fun changeLabel(operation: String?) =
+    when (operation) {
+        "EMERGENCY_CANCEL" -> R.string.change_emergency
+        "REPLACE_RESOURCE" -> R.string.change_replace
+        "SPLIT" -> R.string.change_split
+        else -> R.string.change_amend
+    }
+
