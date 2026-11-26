@@ -21,3 +21,30 @@ import com.example.csvc_umt.feature.requests.data.Booking
 import com.example.csvc_umt.feature.requests.data.BookingPeriod
 import com.example.csvc_umt.feature.rooms.rangeLabel
 
+private val statusLabels =
+    mapOf(
+        "DRAFT" to R.string.status_draft,
+        "SUBMITTED" to R.string.status_submitted,
+        "CHANGES_REQUESTED" to R.string.status_changes_requested,
+        "APPROVED" to R.string.status_approved,
+        "COMPLETED" to R.string.status_completed,
+        "REJECTED" to R.string.status_rejected,
+        "CANCELLED" to R.string.status_cancelled,
+    )
+
+@Composable
+internal fun BookingStatus(status: String) {
+    val colors = MaterialTheme.colorScheme
+    val (background, foreground) =
+        when (status) {
+            "APPROVED",
+            "COMPLETED" -> colors.primaryContainer to colors.onPrimaryContainer
+            "SUBMITTED",
+            "CHANGES_REQUESTED" -> colors.tertiaryContainer to colors.onTertiaryContainer
+            "REJECTED",
+            "CANCELLED" -> colors.errorContainer to colors.onErrorContainer
+            else -> colors.surfaceVariant to colors.onSurfaceVariant
+        }
+    StatusLabel(statusLabels[status]?.let { stringResource(it) } ?: status, background, foreground)
+}
+
