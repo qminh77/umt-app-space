@@ -18,6 +18,9 @@ internal class ChangeRepository(
     suspend fun options(s: Session, id: String, query: String) =
         account.authorized(s, true) { api.options(s, id, query.ifBlank { null }).items }
 
+    suspend fun context(s: Session, id: String, request: ChangeRequest) =
+        account.authorized(s, true) { api.context(s, id, request.id) }
+
     suspend fun send(s: Session, id: String, body: JsonObject, previous: ChangeRequest?) =
         account.authorized(s, false) {
             when {
@@ -27,4 +30,8 @@ internal class ChangeRepository(
             }
         }
 
+    suspend fun decide(s: Session, request: ChangeRequest, body: JsonObject) =
+        account.authorized(s, false) {
+            api.decideAmendment(s, request.id, body)
+        }
 }
