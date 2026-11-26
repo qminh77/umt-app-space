@@ -425,3 +425,18 @@ private fun ReviewAnswers(
                                     if (field.type == "DATE")
                                         LocalDate.parse(value.content)
                                             .format(
+                                                java.time.format.DateTimeFormatter.ofPattern(
+                                                    "dd/MM/yyyy"
+                                                )
+                                            )
+                                    else
+                                        com.example.csvc_umt.feature.requests.localTime(
+                                            value.content
+                                        )
+                                }
+                                .getOrDefault(value.content)
+                        else -> value.content
+                    }
+                InfoLine(field.label, text)
+            }
+            is JsonObject -> {
