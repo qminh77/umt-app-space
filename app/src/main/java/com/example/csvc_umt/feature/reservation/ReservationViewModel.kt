@@ -186,3 +186,36 @@ internal class ReservationViewModel(
                                         ),
                                     )
                                 }
+                        val patch = buildJsonObject {
+                            body.forEach { (key, value) ->
+                                if (value != baseline[key]) put(key, value)
+                            }
+                            put("version", version?.version ?: editing.version)
+                        }
+                        val changed =
+                            if (patch.size == 1)
+                                ApiResult.Success(version ?: Version(editing.version))
+                            else repo.update(session, editing.id, patch)
+                        if (changed is ApiResult.Failure) {
+                            fail(changed)
+                            return@launch
+                        }
+                        savedBody = body
+                        mutable.update {
+                            it.copy(savedVersion = (changed as ApiResult.Success).value)
+                        }
+                    }
+                    repo.submit(session, editing.id, requireNotNull(state.value.savedVersion))
+                }
+            when (result) {
+                is ApiResult.Failure -> fail(result)
+                is ApiResult.Success ->
+                    mutable.update { it.copy(busy = false, receipt = result.value) }
+            }
+        }
+    }
+
+    private fun fail(result: ApiResult.Failure) {
+        mutable.update { it.copy(busy = false, error = result.error) }
+    }
+}
