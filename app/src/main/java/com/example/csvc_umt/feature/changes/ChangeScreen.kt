@@ -135,3 +135,49 @@ private fun changeLabel(operation: String?) =
         else -> R.string.change_amend
     }
 
+@Composable
+private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: ChangeRequest?) {
+    var pending by remember { mutableStateOf<JsonObject?>(null) }
+    val booking = state.booking
+    val oldStart = Instant.parse(previous?.proposedStartAt ?: booking.startAt).atZone(campusZone)
+    val oldEnd = Instant.parse(previous?.proposedEndAt ?: booking.endAt).atZone(campusZone)
+    var start by remember { mutableStateOf(oldStart) }
+    var end by remember { mutableStateOf(oldEnd) }
+    var split by remember {
+        mutableStateOf(oldStart.plusMinutes(Duration.between(oldStart, oldEnd).toMinutes() / 2))
+    }
+    var answers by remember {
+        mutableStateOf(previous?.proposedFormData ?: booking.formData ?: JsonObject(emptyMap()))
+    }
+    var operation by remember { mutableStateOf("AMEND") }
+    var reason by remember { mutableStateOf(previous?.reason.orEmpty()) }
+    var purpose by remember {
+        mutableStateOf(previous?.proposedPurpose ?: booking.purpose.orEmpty())
+    }
+    var people by remember {
+        mutableStateOf(
+            (previous?.proposedParticipants ?: booking.participants)?.toString().orEmpty()
+        )
+    }
+    var room by remember { mutableStateOf(previous?.proposedResourceId ?: booking.resourceId) }
+    var query by remember { mutableStateOf("") }
+    val modes =
+        listOf("AMEND", "EMERGENCY_CANCEL", "REPLACE_RESOURCE", "SPLIT").associateWith {
+            stringResource(changeLabel(it))
+        }
+    ContentSection {
+        if (previous == null)
+            ChoiceMenu(modes.getValue(operation), modes.keys.toList(), modes::getValue) {
+                operation = it
+            }
+        if (operation == "REPLACE_RESOURCE" || operation == "AMEND") {
+            OutlinedTextField(
+                query,
+                { if (it.length <= 120) query = it },
+                label = { Text(stringResource(R.string.rooms_browse)) },
+            )
+            TextButton({ model.options(query) }) {
+                Text(stringResource(R.string.request_search_button))
+            }
+            val choices =
+                if (operation == "REPLACE_RESOURCE")
