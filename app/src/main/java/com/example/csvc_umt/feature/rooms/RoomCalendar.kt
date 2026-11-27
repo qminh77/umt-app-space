@@ -218,6 +218,33 @@ internal fun RoomCalendar(
 }
 
 @Composable
+private fun CalendarFilters(state: RoomsState, model: RoomsViewModel) {
+    val filter = state.calendarFilter
+    val all = stringResource(R.string.rooms_all)
+    fun update(value: CalendarFilter) {
+        model.calendar(state.room, filter = value)
+    }
+    if (state.room == null && state.rooms.isNotEmpty()) {
+        ChoiceMenu(
+            stringResource(R.string.nav_rooms) + " · " + (filter.room?.displayName ?: all),
+            listOf(null) + state.rooms,
+            { it?.displayName ?: all },
+        ) {
+            update(filter.copy(room = it, locationId = if (it == null) filter.locationId else null))
+        }
+    }
+    if (state.room == null && filter.room == null && state.locations.isNotEmpty()) {
+        val location = state.locations.find { it.id == filter.locationId }
+        ChoiceMenu(
+            stringResource(R.string.rooms_location) + " · " + (location?.name ?: all),
+            listOf(null) + state.locations,
+            { it?.name ?: all },
+        ) {
+            update(filter.copy(locationId = it?.id))
+        }
+    }
+    if (state.eventTypes.isNotEmpty()) {
+        val type = state.eventTypes.find { it.id == filter.typeId }
 private fun DateGrid(state: RoomsState, select: (LocalDate) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val month = state.mode == CalendarMode.MONTH
