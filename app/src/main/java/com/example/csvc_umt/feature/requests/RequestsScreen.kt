@@ -48,3 +48,24 @@ internal fun BookingStatus(status: String) {
     StatusLabel(statusLabels[status]?.let { stringResource(it) } ?: status, background, foreground)
 }
 
+@Composable
+internal fun BookingRow(
+    booking: Booking,
+    selected: Boolean? = null,
+    toggle: (() -> Unit)? = null,
+    open: () -> Unit,
+) {
+    val purpose = booking.purpose?.takeIf(String::isNotBlank)
+    ListRow(open, selected = selected == true) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    purpose ?: booking.resourceName ?: booking.code ?: booking.id,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                val identity =
+                    listOfNotNull(
