@@ -136,6 +136,26 @@ internal class ReservationViewModel(
             // Replaying an identical create must reach the server idempotency ledger even if its
             // own slot is now busy.
             if (!retryCreate && editing == null) {
+                when (val check = rooms.check(session, room.id, range)) {
+                    is ApiResult.Failure -> {
+                        fail(check)
+                        return@launch
+                    }
+                    is ApiResult.Success ->
+                        if (check.value.hasConflict) {
+                            mutable.update {
+                                it.copy(
+                                    busy = false,
+                                    conflict = true,
+                                    conflictReasons =
+                                        check.value.conflicts
+                                            .map { reason -> reason.code }
+                                            .distinct(),
+                                )
+                            }
+                            return@launch
+                        }
+                }
                 val policy =
                     repo.policy(
                         session,
