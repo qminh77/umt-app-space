@@ -181,3 +181,50 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
             }
             val choices =
                 if (operation == "REPLACE_RESOURCE")
+                    state.options.filter { it.id != booking.resourceId }
+                else state.options
+            ChoiceMenu(
+                stringResource(R.string.change_options) +
+                    " · " +
+                    (choices.find { it.id == room }?.name ?: booking.resourceName.orEmpty()),
+                choices,
+                { r: Room -> r.name ?: r.code ?: r.id },
+            ) {
+                room = it.id
+            }
+        }
+        if (operation == "AMEND") {
+            LaunchedEffect(booking.id) { model.loadForm() }
+            val form = state.purpose
+            if (form != null) {
+                val selectedRoom = state.options.find { it.id == room }
+                val pickers =
+                    mapOf(
+                        "PICKER_RESOURCE" to
+                            listOf(
+                                Option(room, selectedRoom?.name ?: booking.resourceName ?: room)
+                            ),
+                        "PICKER_LOCATION" to
+                            listOfNotNull(
+                                selectedRoom?.locationId?.let {
+                                    Option(it, selectedRoom.locationName ?: it)
+                                }
+                            ),
+                        "PICKER_USER" to listOf(Option(model.userId, model.userId)),
+                    )
+                FormFields(form.fields, answers, pickers, model::upload) { answers = it }
+            }
+            DateControl(R.string.rooms_start, start.toLocalDate()) {
+                start = it.atTime(start.toLocalTime()).atZone(campusZone)
+            }
+            TimeControl(R.string.rooms_start, start.toLocalTime()) {
+                start = start.toLocalDate().atTime(it).atZone(campusZone)
+            }
+            DateControl(R.string.rooms_end, end.toLocalDate()) {
+                end = it.atTime(end.toLocalTime()).atZone(campusZone)
+            }
+            TimeControl(R.string.rooms_end, end.toLocalTime()) {
+                end = end.toLocalDate().atTime(it).atZone(campusZone)
+            }
+            OutlinedTextField(
+                purpose,
