@@ -301,6 +301,16 @@ internal fun RequestsScreen(
                                 TextButton({ changes(booking) }) {
                                     Text(stringResource(R.string.change_history))
                                 }
+                                if (model.canCancel(booking))
+                                    TextButton(
+                                        { decision = "CANCEL" },
+                                        colors =
+                                            ButtonDefaults.textButtonColors(
+                                                contentColor = MaterialTheme.colorScheme.error
+                                            ),
+                                    ) {
+                                        Text(stringResource(R.string.request_cancel))
+                                    }
                             }
                         }
                 }
