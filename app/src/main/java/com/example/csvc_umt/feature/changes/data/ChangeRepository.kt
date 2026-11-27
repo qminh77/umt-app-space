@@ -32,6 +32,7 @@ internal class ChangeRepository(
 
     suspend fun decide(s: Session, request: ChangeRequest, body: JsonObject) =
         account.authorized(s, false) {
-            api.decideAmendment(s, request.id, body)
+            if (request.operation != null) api.decideIntervention(s, request.id, body)
+            else api.decideAmendment(s, request.id, body)
         }
 }

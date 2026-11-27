@@ -88,4 +88,10 @@ internal interface ChangeApi {
         @Body body: JsonObject,
     )
 
+    @POST("bookings/interventions/{requestId}/decision")
+    suspend fun decideIntervention(
+        @Tag s: Session,
+        @Path("requestId") id: String,
+        @Body body: JsonObject,
+    )
 }
