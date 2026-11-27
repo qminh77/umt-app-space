@@ -170,3 +170,32 @@ internal fun RoomsScreen(
 internal val Room.displayName
     get() = name?.takeIf(String::isNotBlank) ?: code ?: id
 
+@Composable
+private fun RoomRow(room: Room, state: RoomsState, open: () -> Unit) {
+    val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
+    val capacity = room.capacity?.let { stringResource(R.string.ui_room_seats, it) }
+    ListRow(open) {
+        Text(room.displayName, style = MaterialTheme.typography.titleMedium)
+        val details =
+            listOfNotNull(
+                room.code?.takeIf { it != room.displayName },
+                location,
+                room.typeName,
+                capacity,
+            )
+        if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
+        RoomAvailability(room)
+    }
+}
+
+@Composable
+private fun roomStatus(status: String): String =
+    when (status) {
+        "ACTIVE",
+        "OPERATING" -> stringResource(R.string.ui_active_status)
+        "INACTIVE",
+        "CLOSED" -> stringResource(R.string.ui_room_closed)
+        "MAINTENANCE" -> stringResource(R.string.ui_room_maintenance)
+        else -> status
+    }
+
