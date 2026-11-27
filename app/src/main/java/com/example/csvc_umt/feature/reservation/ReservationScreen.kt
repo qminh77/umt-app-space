@@ -440,3 +440,18 @@ private fun ReviewAnswers(
                 InfoLine(field.label, text)
             }
             is JsonObject -> {
+                Text(field.label, style = MaterialTheme.typography.titleSmall)
+                ReviewAnswers(field.children, value, names)
+            }
+            is JsonArray -> {
+                Text(field.label, style = MaterialTheme.typography.titleSmall)
+                for (row in value.filterIsInstance<JsonObject>()) ReviewAnswers(
+                    field.children,
+                    row,
+                    names,
+                )
+            }
+            null -> Unit
+        }
+    }
+}
