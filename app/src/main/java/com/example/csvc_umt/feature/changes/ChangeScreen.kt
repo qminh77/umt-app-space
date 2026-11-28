@@ -95,6 +95,17 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                         Text(request.code, style = MaterialTheme.typography.labelMedium)
                         Text(request.reason)
                     }
+                    state.context?.before?.let { before ->
+                        ContentSection {
+                            SectionHeading(stringResource(R.string.change_before))
+                            before.resourceName?.let {
+                                InfoLine(stringResource(R.string.nav_rooms), it)
+                            }
+                            before.startAt?.let {
+                                InfoLine(stringResource(R.string.rooms_start), localTime(it))
+                            }
+                            before.endAt?.let {
+                                InfoLine(stringResource(R.string.rooms_end), localTime(it))
                     ContentSection {
                         SectionHeading(stringResource(R.string.change_after))
                         request.proposedResourceName?.let {
