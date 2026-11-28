@@ -69,3 +69,24 @@ internal fun BookingRow(
                 )
                 val identity =
                     listOfNotNull(
+                            booking.resourceName?.takeIf { purpose != null },
+                            booking.code?.takeIf { purpose != null || booking.resourceName != null },
+                        )
+                        .joinToString(" · ")
+                if (identity.isNotEmpty()) SupportingText(identity)
+                SupportingText(rangeLabel(booking.startAt, booking.endAt))
+                BookingStatus(booking.status)
+                OccurrenceLabel(booking)
+                if (booking.pendingChangeRequest) {
+                    Text(
+                        stringResource(R.string.ui_change_pending),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+            if (selected != null && toggle != null) Checkbox(selected, { toggle() })
+        }
+    }
+}
+
