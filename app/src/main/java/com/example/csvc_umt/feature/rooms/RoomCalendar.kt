@@ -245,6 +245,34 @@ private fun CalendarFilters(state: RoomsState, model: RoomsViewModel) {
     }
     if (state.eventTypes.isNotEmpty()) {
         val type = state.eventTypes.find { it.id == filter.typeId }
+        ChoiceMenu(
+            stringResource(R.string.ui_event_type) + " · " + (type?.name ?: all),
+            listOf(null) + state.eventTypes,
+            { it?.name ?: all },
+        ) {
+            update(filter.copy(typeId = it?.id))
+        }
+    }
+    val statuses = listOf("ACTIVE", "CANCELLED", "COMPLETED").associateWith { eventStatus(it) }
+    ChoiceMenu(
+        stringResource(R.string.request_status) + " · " + (statuses[filter.status] ?: all),
+        listOf(null) + statuses.keys,
+        { statuses[it] ?: all },
+    ) {
+        update(filter.copy(status = it))
+    }
+}
+
+@Composable
+private fun eventStatus(status: String): String =
+    when (status) {
+        "ACTIVE" -> stringResource(R.string.ui_active_status)
+        "CANCELLED" -> stringResource(R.string.status_cancelled)
+        "COMPLETED" -> stringResource(R.string.status_completed)
+        else -> status
+    }
+
+@Composable
 private fun DateGrid(state: RoomsState, select: (LocalDate) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val month = state.mode == CalendarMode.MONTH
