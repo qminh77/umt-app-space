@@ -52,6 +52,33 @@ internal fun RoomsScreen(
                 item { PageHeading(stringResource(R.string.rooms_details), model::back) }
                 if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 state.error?.let { error -> item { FailurePanel(error) { model.open(room) } } }
+                item {
+                    ContentSection {
+                        RoomAvailability(room)
+                        Text(room.displayName, style = MaterialTheme.typography.titleLarge)
+                        val location =
+                            room.locationName
+                                ?: state.locations.find { it.id == room.locationId }?.name
+                        listOfNotNull(
+                                room.code?.takeIf { it != room.displayName },
+                                location,
+                                room.typeName,
+                            )
+                            .takeIf { it.isNotEmpty() }
+                            ?.let { Text(it.joinToString(" · ")) }
+                        val capacity = state.space?.usableCapacity ?: room.capacity
+                        capacity?.let { SupportingText(stringResource(R.string.ui_room_seats, it)) }
+                        state.space?.areaSqm?.let {
+                            InfoLine(stringResource(R.string.ui_room_area), "$it m²")
+                        }
+                        room.orgName?.let { InfoLine(stringResource(R.string.ui_managing_org), it) }
+                        val operatingStatus = state.space?.operatingStatus ?: room.status
+                        operatingStatus?.let {
+                            InfoLine(stringResource(R.string.request_status), roomStatus(it))
+                        }
+                        (state.space?.functionName ?: room.functionName)?.let { Text(it) }
+                    }
+                }
                 if (model.policy.hasAny("calendar.view", "booking.create"))
                     item {
                         TextButton(
