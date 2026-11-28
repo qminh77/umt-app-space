@@ -143,6 +143,7 @@ internal class ReservationViewModel(
                     }
                     is ApiResult.Success ->
                         if (check.value.hasConflict) {
+                            val alternatives = rooms.alternatives(session, room.id, range)
                             mutable.update {
                                 it.copy(
                                     busy = false,
@@ -151,6 +152,17 @@ internal class ReservationViewModel(
                                         check.value.conflicts
                                             .map { reason -> reason.code }
                                             .distinct(),
+                                    alternatives =
+                                        (alternatives as? ApiResult.Success)
+                                            ?.value
+                                            ?.alternativeRooms
+                                            .orEmpty(),
+                                    alternativeTimes =
+                                        (alternatives as? ApiResult.Success)
+                                            ?.value
+                                            ?.alternativeTimeSlots
+                                            .orEmpty(),
+                                    error = (alternatives as? ApiResult.Failure)?.error,
                                 )
                             }
                             return@launch
