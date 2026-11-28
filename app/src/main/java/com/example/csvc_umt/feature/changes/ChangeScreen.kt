@@ -228,3 +228,49 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
             }
             OutlinedTextField(
                 purpose,
+                { if (it.length <= 500) purpose = it },
+                label = { Text(stringResource(R.string.request_purpose)) },
+            )
+            OutlinedTextField(
+                people,
+                { if (it.length <= 9 && it.all(Char::isDigit)) people = it },
+                label = { Text(stringResource(R.string.request_participants)) },
+            )
+        }
+        OutlinedTextField(
+            reason,
+            { if (it.length <= 2000) reason = it },
+            Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.change_reason)) },
+        )
+    }
+    val valid =
+        when (operation) {
+            "AMEND" ->
+                state.purpose?.let { validFields(it.fields, answers) } == true &&
+                    end > start &&
+                    (people.toIntOrNull() ?: 0) > 0 &&
+                    (purpose.isBlank() || purpose.trim().length >= 2)
+            else -> true
+        }
+    Button(
+        onClick = {
+            val body = buildJsonObject {
+                put("reason", reason.trim())
+                if (operation != "AMEND") put("operation", operation)
+                when (operation) {
+                    "AMEND" -> {
+                        put("startAt", start.toInstant().toString())
+                        put("endAt", end.toInstant().toString())
+                        put("resourceId", room)
+                        put("participants", people.toInt())
+                        if (purpose.isNotBlank()) put("purpose", purpose.trim())
+                        val fields = state.purpose?.fields.orEmpty()
+                        if (fields.isNotEmpty()) put("formData", editableValues(fields, answers))
+                    }
+                }
+            }
+            pending = body
+        },
+        enabled =
+            valid &&
