@@ -64,21 +64,41 @@ fun HomeScreen(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(156.dp),
             )
-        }
-        if (Destination.ROOMS in destinations) {
-            PrimaryAction(stringResource(R.string.ui_home_find)) { onOpen(Destination.ROOMS) }
-        }
-        if (state.status != AccessStatus.READY) {
-            StatePanel(state, onRetry)
-            if (state.status == AccessStatus.SIGNED_OUT) {
-                PrimaryAction(stringResource(R.string.auth_sign_in)) { onOpen(Destination.ACCOUNT) }
+            Column(
+                Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SectionHeading(stringResource(R.string.ui_home_spaces))
+                SupportingText(stringResource(R.string.ui_home_intro))
+                when {
+                    canFindRoom ->
+                        PrimaryAction(stringResource(R.string.ui_home_find), icon = R.drawable.ic_search) {
+                            onOpen(Destination.ROOMS)
+                        }
+                    canSignIn ->
+                        PrimaryAction(stringResource(R.string.auth_sign_in), icon = R.drawable.ic_account) {
+                            onOpen(Destination.ACCOUNT)
+                        }
+                }
             }
         }
+        if (state.status != AccessStatus.READY && !canSignIn) {
+            PanelCard { StatePanel(state, onRetry) }
+        }
         today()
-        SectionHeading(stringResource(R.string.quick_access))
         if (Destination.REQUESTS in destinations) {
-            ListRow({ onOpen(Destination.REQUESTS) }) {
-                Text(stringResource(R.string.request_mine))
+            DestinationCard(onClick = { onOpen(Destination.REQUESTS) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(R.drawable.ic_requests)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(
+                            stringResource(R.string.request_mine),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        SupportingText(stringResource(R.string.ui_home_track))
+                    }
+                    UiIcon(R.drawable.ic_arrow)
+                }
             }
         }
         ListRow({ onOpen(Destination.ACCOUNT) }) { Text(stringResource(R.string.nav_account)) }
