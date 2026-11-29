@@ -90,3 +90,30 @@ internal fun BookingRow(
     }
 }
 
+@Composable
+internal fun RequestsScreen(
+    model: RequestsViewModel,
+    canApprove: Boolean,
+    findRoom: (() -> Unit)? = null,
+    changes: (Booking) -> Unit,
+    edit: (Booking) -> Unit,
+) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val detail = state.detailId != null
+    var query by remember(state.queue) { mutableStateOf(state.query) }
+    var selecting by remember(state.queue, state.detailId) { mutableStateOf(false) }
+    var decision by remember(state.detailId, state.queue) { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
+    val back = { if (!state.writing) model.list() }
+    BackHandler(detail, onBack = back)
+    LaunchedEffect(
+        state.detailId,
+        state.page,
+        state.queue,
+        state.query,
+        state.status,
+        state.period,
+    ) {
+        listState.scrollToItem(0)
+    }
+
