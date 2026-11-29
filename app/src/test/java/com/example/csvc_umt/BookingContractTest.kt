@@ -173,6 +173,20 @@ class BookingContractTest {
         Assert.assertEquals("/api/v1/calendar/alternatives", server.takeRequest().path)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun bulkApprovalKeepsSuccessAndVersionConflictSeparate() = runBlocking {
+        val first = row.copy(id = "a", code = "FIRST")
+        val second = row.copy(id = "b", code = "SECOND", version = 11)
+        val page = apiJson.encodeToString(BookingPage(listOf(first, second), 1, 1))
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            reply(page)
+            val model =
+                RequestsViewModel(
+                    bookings,
+                    session,
+                    "reviewer",
     @Test
     fun calendarFiltersAndRoomClosureReadUseScopedEndpoints() = runBlocking {
         val range = TimeRange(row.startAt, row.endAt)
