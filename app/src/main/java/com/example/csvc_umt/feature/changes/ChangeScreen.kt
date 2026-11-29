@@ -274,3 +274,50 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
         },
         enabled =
             valid &&
+                state.uploads == 0 &&
+                reason.trim().length >= 2 &&
+                !state.writing &&
+                state.canEditTarget,
+    ) {
+        Text(stringResource(R.string.ui_change_review))
+    }
+    pending?.let { body ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.ui_change_review)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(modes.getValue(operation), style = MaterialTheme.typography.titleMedium)
+                    if (operation == "AMEND") {
+                        SupportingText(
+                            rangeLabel(start.toInstant().toString(), end.toInstant().toString())
+                        )
+                        InfoLine(stringResource(R.string.request_participants), people)
+                    }
+                    if (operation == "REPLACE_RESOURCE" || operation == "AMEND") {
+                        val name =
+                            state.options.find { it.id == room }?.displayName
+                                ?: booking.resourceName
+                                ?: room
+                        InfoLine(stringResource(R.string.nav_rooms), name)
+                    }
+                    InfoLine(stringResource(R.string.change_reason), reason.trim())
+                }
+            },
+            confirmButton = {
+                Button(
+                    {
+                        pending = null
+                        model.send(body, previous)
+                    },
+                    enabled = !state.writing,
+                ) {
+                    Text(stringResource(R.string.reserve_send))
+                }
+            },
+            dismissButton = {
+                TextButton({ pending = null }) { Text(stringResource(R.string.ui_edit_request)) }
+            },
+        )
+    }
+}
