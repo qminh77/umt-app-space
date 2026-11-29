@@ -54,6 +54,8 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
 
     suspend fun assets(s: Session, id: String) = account.authorized(s, true) { api.assets(s, id) }
 
+    suspend fun eventTypes(s: Session) = account.authorized(s, true) { api.eventTypes(s) }
+
     suspend fun closures(s: Session, id: String, page: Int) =
         account.authorized(s, true) {
             val query =
