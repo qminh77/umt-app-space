@@ -106,6 +106,18 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             }
                             before.endAt?.let {
                                 InfoLine(stringResource(R.string.rooms_end), localTime(it))
+                            }
+                            before.participants?.let {
+                                InfoLine(
+                                    stringResource(R.string.request_participants),
+                                    it.toString(),
+                                )
+                            }
+                            before.purpose?.let {
+                                InfoLine(stringResource(R.string.request_purpose), it)
+                            }
+                        }
+                    }
                     ContentSection {
                         SectionHeading(stringResource(R.string.change_after))
                         request.proposedResourceName?.let {
