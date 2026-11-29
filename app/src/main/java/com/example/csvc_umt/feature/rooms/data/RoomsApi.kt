@@ -154,6 +154,8 @@ internal interface RoomsApi {
         @QueryMap query: Map<String, String>,
     ): ClosurePage
 
+    @GET("event-types") suspend fun eventTypes(@Tag s: Session): List<Lookup>
+
     @GET("resources/{id}/assets")
     suspend fun assets(@Tag s: Session, @Path("id") id: String): List<Asset>
 

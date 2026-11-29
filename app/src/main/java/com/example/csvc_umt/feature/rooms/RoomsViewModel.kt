@@ -217,6 +217,22 @@ internal class RoomsViewModel(
             }
     }
 
+    fun loadCalendarTypes() {
+        if (
+            !policy.hasAll("calendar.view", "eventType.view") ||
+                state.value.eventTypes.isNotEmpty() ||
+                eventTypeJob?.isActive == true
+        )
+            return
+        eventTypeJob =
+            viewModelScope.launch {
+                when (val types = repo.eventTypes(session)) {
+                    is ApiResult.Success -> mutable.update { it.copy(eventTypes = types.value) }
+                    is ApiResult.Failure -> mutable.update { it.copy(lookupError = types.error) }
+                }
+            }
+    }
+
     fun showPhoto(photo: Photo) {
         val room = state.value.room ?: return
         if (photo !in state.value.photos) return
