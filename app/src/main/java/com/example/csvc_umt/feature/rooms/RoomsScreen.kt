@@ -180,12 +180,6 @@ internal fun RoomsScreen(
                                 var quickSearch by rememberSaveable(state.filter.search) {
                                     mutableStateOf(state.filter.search)
                                 }
-                            }
-                            if (!filterOpen && model.policy.hasAny("resource.view")) {
-                                var quickSearch by
-                                    rememberSaveable(state.filter.search) {
-                                        mutableStateOf(state.filter.search)
-                                    }
                                 SearchControl(
                                     quickSearch,
                                     { if (it.length <= 160) quickSearch = it },
@@ -194,16 +188,43 @@ internal fun RoomsScreen(
                                     model.search(state.filter.copy(search = quickSearch))
                                 }
                             }
-                            state.filter.slot?.let {
-                                SupportingText(rangeLabel(it.startAt, it.endAt))
+                            OutlinedButton(
+                                { filterOpen = !filterOpen },
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (filterOpen) R.string.ui_collapse
+                                        else R.string.ui_room_filters
+                                    )
+                                )
                             }
-                            if (filterOpen)
+                            state.filter.slot?.let {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    UiIcon(R.drawable.ic_clock)
+                                    SupportingText(rangeLabel(it.startAt, it.endAt))
+                                }
+                            }
+                            if (filterOpen) {
                                 RoomFilters(model, state) { filter ->
                                     model.search(filter)
                                     filterOpen = false
                                 }
+                            }
                         }
                     }
+                if (model.policy.hasAny("calendar.view")) {
+                    item {
+                        OutlinedButton(
+                            { model.calendar(null) },
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            UiIcon(R.drawable.ic_calendar)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+                }
                 if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 state.error?.let { error ->
                     item { FailurePanel(error) { model.search(state.filter, state.page) } }
