@@ -101,6 +101,5 @@ fun HomeScreen(
                 }
             }
         }
-        ListRow({ onOpen(Destination.ACCOUNT) }) { Text(stringResource(R.string.nav_account)) }
     }
 }
