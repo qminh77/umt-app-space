@@ -89,6 +89,35 @@ internal fun RoomsScreen(
                             Text(stringResource(R.string.rooms_calendar))
                         }
                     }
+                if (model.policy.hasAny("resource.view")) {
+                    item {
+                        SectionHeading(stringResource(R.string.ui_room_closures))
+                        if (state.loadingClosures) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        else if (state.closures == null && state.closureError == null) {
+                            TextButton({ model.loadClosures() }) {
+                                Text(stringResource(R.string.ui_load_closures))
+                            }
+                        }
+                        state.closureError?.let {
+                            FailurePanel(it) { model.loadClosures(state.closurePage) }
+                        }
+                    }
+                    val closures = state.closures
+                    if (closures != null) {
+                        if (closures.items.isEmpty())
+                            item { SupportingText(stringResource(R.string.ui_no_closures)) }
+                        items(closures.items, key = { "closure-" + it.id }) { closure ->
+                            ContentSection {
+                                Text(
+                                    rangeLabel(closure.startsAt, closure.endsAt),
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                SupportingText(
+                                    if (closure.status == "PENDING")
+                                        stringResource(R.string.status_submitted)
+                                    else stringResource(R.string.ui_room_closed)
+                                )
+                                closure.reason?.takeIf(String::isNotBlank)?.let { Text(it) }
             }
             if (canBook)
                 ActionBar {
