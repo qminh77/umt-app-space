@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.example.csvc_umt.R
 
 // Source palette: SRC-CSVC frontend/src/app/fluent-theme.ts and frontend/src/index.css.
-private val brand = Color(0xFF0078D4)
+private val brand = Color(0xFF005EA6)
 private val light =
     lightColorScheme(
         primary = brand,
@@ -25,17 +25,17 @@ private val light =
         onSecondaryContainer = Color(0xFF242424),
         tertiaryContainer = Color(0xFFFFF4CE),
         onTertiaryContainer = Color(0xFF654900),
-        background = Color.White,
+        background = Color(0xFFF4F7FB),
         onBackground = Color(0xFF242424),
         surface = Color.White,
         onSurface = Color(0xFF242424),
-        surfaceVariant = Color(0xFFF5F5F5),
+        surfaceVariant = Color(0xFFE9EFF6),
         surfaceContainerLow = Color(0xFFFAFAFA),
         surfaceContainer = Color(0xFFF5F5F5),
         surfaceContainerHighest = Color(0xFFEDEDED),
         onSurfaceVariant = Color(0xFF616161),
         outline = Color(0xFF8A8A8A),
-        outlineVariant = Color(0xFFE1E1E1),
+        outlineVariant = Color(0xFFD8E1EC),
         error = Color(0xFFB10E1C),
         errorContainer = Color(0xFFFDE7E9),
         onErrorContainer = Color(0xFF75151E),
@@ -55,9 +55,9 @@ private val dark =
         onSecondaryContainer = Color(0xFFF5F5F5),
         tertiaryContainer = Color(0xFF3B2F00),
         onTertiaryContainer = Color(0xFFFFE36E),
-        background = Color(0xFF202020),
+        background = Color(0xFF171C23),
         onBackground = Color(0xFFF5F5F5),
-        surface = Color(0xFF202020),
+        surface = Color(0xFF222933),
         onSurface = Color(0xFFF5F5F5),
         surfaceVariant = Color(0xFF333333),
         surfaceContainerLow = Color(0xFF242424),
@@ -123,10 +123,10 @@ fun UmtSpaceTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composab
         typography = typography,
         shapes =
             Shapes(
-                small = RoundedCornerShape(4.dp),
-                medium = RoundedCornerShape(6.dp),
-                large = RoundedCornerShape(8.dp),
-                extraLarge = RoundedCornerShape(12.dp),
+                small = RoundedCornerShape(8.dp),
+                medium = RoundedCornerShape(14.dp),
+                large = RoundedCornerShape(18.dp),
+                extraLarge = RoundedCornerShape(24.dp),
             ),
         content = content,
     )

@@ -3,7 +3,7 @@
     <string name="ui_clear">Xóa</string>
     <string name="ui_nav_bookings">Đặt phòng</string>
     <string name="ui_today_empty">Hôm nay bạn chưa có lịch đặt phòng.</string>
-    <string name="ui_home_find">Tìm không gian phù hợp</string>
+    <string name="ui_home_find">Tìm phòng</string>
     <string name="ui_select_multiple">Chọn nhiều yêu cầu</string>
     <string name="ui_request_detail">Chi tiết đặt phòng</string>
     <string name="ui_action_results">Kết quả xử lý</string>
@@ -69,4 +69,11 @@
     <string name="ui_all_dates">Mọi thời gian</string>
     <string name="ui_upcoming">Lịch sắp tới</string>
     <string name="ui_past">Đã qua</string>
+    <string name="ui_home_heading">Đặt phòng UMT</string>
+    <string name="ui_home_spaces">Không gian cho buổi học và họp nhóm</string>
+    <string name="ui_home_intro">Tìm phòng theo nhu cầu, xem giờ trống và gửi yêu cầu đặt phòng.</string>
+    <string name="ui_home_track">Xem lịch đã đặt và theo dõi phản hồi.</string>
+    <string name="ui_home_schedule">Lịch của bạn</string>
+    <string name="ui_room_intro">Chọn phòng để xem sức chứa, thiết bị và lịch sử dụng.</string>
+    <string name="ui_no_personal_bookings">Bạn chưa gửi yêu cầu đặt phòng nào. Chọn phòng để bắt đầu.</string>
 </resources>
