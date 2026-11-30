@@ -47,3 +47,28 @@ internal fun ReservationScreen(
         }
     }
     BackHandler(onBack = back)
+    val receipt = state.receipt
+    val scroll = rememberScrollState()
+    LaunchedEffect(d.review, receipt?.id) { scroll.scrollTo(0) }
+    val validRange = end > start && start > Instant.now()
+    val people = d.participants.toIntOrNull() ?: 0
+    val capacity = listOfNotNull(purpose?.settings?.maxParticipants, d.room.capacity).minOrNull()
+    val validPeople = people > 0 && (capacity == null || people <= capacity)
+    val validPurpose =
+        d.detail.trim().length >= 2 ||
+            (d.detail.isBlank() && purpose?.settings?.requirePurposeDetail == false)
+    val validOrg = purpose?.settings?.requireOrg != true || model.editing != null || d.orgId != null
+    val validRecurrence =
+        d.frequency == null ||
+            ((d.interval.toIntOrNull() ?: 0) in 1..104 &&
+                (d.until?.let { it >= d.date } ?: true) &&
+                ((d.count.isBlank() && d.until != null) ||
+                    (d.count.toIntOrNull() ?: 0) in
+                        1..minOf(104, purpose?.settings?.maxRecurrenceOccurrences ?: 0)))
+    val title =
+        when {
+            receipt != null -> R.string.ui_receipt_title
+            d.review -> R.string.reserve_review
+            model.editing == null -> R.string.reserve_create
+            else -> R.string.reserve_edit
+        }
