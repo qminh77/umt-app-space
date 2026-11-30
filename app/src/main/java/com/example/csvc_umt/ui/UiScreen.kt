@@ -4,8 +4,6 @@ import androidx.annotation.IdRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import com.example.csvc_umt.R
-
-/** UI preview destinations. No API, permission evaluation, or business state. */
 enum class UiScreen(
     val route: String,
     @param:LayoutRes val layout: Int,
