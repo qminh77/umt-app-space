@@ -145,6 +145,14 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             request.status == "CHANGES_REQUESTED"
                     )
                         Button({ edit = true }) { Text(stringResource(R.string.change_edit)) }
+                    if (model.policy.hasAny("booking.approve") && context != null)
+                        for (task in context.decisionTasks) key(task.taskId) {
+                            val step = context.workflow?.tasks?.find { it.taskId == task.taskId }
+                            if (step != null)
+                                ContentSection {
+                                    Text(
+                                        task.stepName,
+                                        style = MaterialTheme.typography.titleMedium,
                 }
             }
     }
