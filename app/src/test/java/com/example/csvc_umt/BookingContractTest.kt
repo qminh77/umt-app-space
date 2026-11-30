@@ -187,6 +187,21 @@ class BookingContractTest {
                     bookings,
                     session,
                     "reviewer",
+                    PermissionPolicy(
+                        listOf("booking.view", "booking.approve", "booking.center.view")
+                    ),
+                )
+            withTimeout(5_000) { model.state.first { !it.loading } }
+            reply(page)
+            model.list(queue = true)
+            val queue = withTimeout(5_000) { model.state.first { it.queue && !it.loading } }
+            for (booking in queue.items) model.select(booking)
+            val task = """[{"taskId":"step","stepName":"Review"}]"""
+            reply(task)
+            reply("{}")
+            reply(task)
+            reply("{}", 409)
+            reply(page)
     @Test
     fun calendarFiltersAndRoomClosureReadUseScopedEndpoints() = runBlocking {
         val range = TimeRange(row.startAt, row.endAt)
