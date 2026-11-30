@@ -117,3 +117,29 @@ internal fun RequestsScreen(
         listState.scrollToItem(0)
     }
 
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                PageHeading(
+                    stringResource(
+                        if (detail) R.string.ui_request_detail
+                        else if (state.queue) R.string.request_queue else R.string.request_mine
+                    ),
+                    back = if (detail) back else null,
+                )
+            }
+            if (!detail)
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (canApprove) {
+                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                                listOf(R.string.request_mine, R.string.request_queue)
+                                    .forEachIndexed { index, label ->
+                                        val queue = index == 1
+                                        SegmentedButton(
+                                            state.queue == queue,
