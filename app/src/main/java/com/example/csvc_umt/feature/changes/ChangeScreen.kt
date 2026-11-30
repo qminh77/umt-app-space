@@ -237,6 +237,15 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                 label = { Text(stringResource(R.string.request_participants)) },
             )
         }
+        if (operation == "SPLIT") {
+            Text(localTime(booking.startAt) + " – " + localTime(booking.endAt))
+            DateControl(R.string.change_split_at, split.toLocalDate()) {
+                split = it.atTime(split.toLocalTime()).atZone(campusZone)
+            }
+            TimeControl(R.string.change_split_at, split.toLocalTime()) {
+                split = split.toLocalDate().atTime(it).atZone(campusZone)
+            }
+        }
         OutlinedTextField(
             reason,
             { if (it.length <= 2000) reason = it },
@@ -246,6 +255,8 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
     }
     val valid =
         when (operation) {
+            "REPLACE_RESOURCE" -> room != booking.resourceId
+            "SPLIT" -> split > oldStart && split < oldEnd
             "AMEND" ->
                 state.purpose?.let { validFields(it.fields, answers) } == true &&
                     end > start &&
@@ -268,6 +279,24 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                         val fields = state.purpose?.fields.orEmpty()
                         if (fields.isNotEmpty()) put("formData", editableValues(fields, answers))
                     }
+                    "REPLACE_RESOURCE" ->
+                        putJsonArray("replacements") {
+                            addJsonObject {
+                                put("fromResourceId", booking.resourceId)
+                                put("toResourceId", room)
+                            }
+                        }
+                    "SPLIT" ->
+                        putJsonArray("segments") {
+                            addJsonObject {
+                                put("startAt", booking.startAt)
+                                put("endAt", split.toInstant().toString())
+                            }
+                            addJsonObject {
+                                put("startAt", split.toInstant().toString())
+                                put("endAt", booking.endAt)
+                            }
+                        }
                 }
             }
             pending = body
@@ -300,6 +329,12 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                                 ?: booking.resourceName
                                 ?: room
                         InfoLine(stringResource(R.string.nav_rooms), name)
+                    }
+                    if (operation == "SPLIT") {
+                        InfoLine(
+                            stringResource(R.string.change_split_at),
+                            localTime(split.toInstant().toString()),
+                        )
                     }
                     InfoLine(stringResource(R.string.change_reason), reason.trim())
                 }
