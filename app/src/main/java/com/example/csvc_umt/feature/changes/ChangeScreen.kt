@@ -153,6 +153,15 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                     Text(
                                         task.stepName,
                                         style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    var comment by remember { mutableStateOf("") }
+                                    var confirm by remember { mutableStateOf<String?>(null) }
+                                    OutlinedTextField(
+                                        comment,
+                                        { if (it.length <= 500) comment = it },
+                                        label = { Text(stringResource(R.string.request_reason)) },
+                                    )
+                                    for ((action, label) in
                 }
             }
     }
