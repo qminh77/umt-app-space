@@ -267,17 +267,30 @@ internal val Room.displayName
 private fun RoomRow(room: Room, state: RoomsState, open: () -> Unit) {
     val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
     val capacity = room.capacity?.let { stringResource(R.string.ui_room_seats, it) }
-    ListRow(open) {
-        Text(room.displayName, style = MaterialTheme.typography.titleMedium)
-        val details =
-            listOfNotNull(
-                room.code?.takeIf { it != room.displayName },
-                location,
-                room.typeName,
-                capacity,
-            )
-        if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
-        RoomAvailability(room)
+    DestinationCard(open) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconTile(R.drawable.ic_rooms)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(room.displayName, style = MaterialTheme.typography.titleMedium)
+                val details = listOfNotNull(
+                    room.code?.takeIf { it != room.displayName },
+                    location,
+                    room.typeName,
+                )
+                if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
+                if (capacity != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        UiIcon(R.drawable.ic_people)
+                        SupportingText(capacity)
+                    }
+                }
+                RoomAvailability(room)
+            }
+            UiIcon(R.drawable.ic_arrow)
+        }
     }
 }
 
