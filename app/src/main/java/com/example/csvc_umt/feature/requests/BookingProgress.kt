@@ -44,3 +44,24 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
     }
 }
 
+@Composable
+private fun timelineLabel(action: String): String {
+    val label =
+        when (action) {
+            "booking.create",
+            "booking.created",
+            "booking.submit" -> R.string.ui_timeline_created
+            "booking.resubmit",
+            "booking.resubmitted" -> R.string.ui_timeline_resubmitted
+            "booking.approved" -> R.string.status_approved
+            "booking.approve" -> R.string.ui_timeline_approved_step
+            "booking.rejected",
+            "booking.reject" -> R.string.status_rejected
+            "booking.cancel",
+            "booking.cancelled" -> R.string.status_cancelled
+            "booking.changes_requested",
+            "booking.request_changes" -> R.string.ui_timeline_changes_requested
+            else -> R.string.ui_booking_updated
+        }
+    return stringResource(label)
+}
