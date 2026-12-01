@@ -72,3 +72,28 @@ internal fun ReservationScreen(
             model.editing == null -> R.string.reserve_create
             else -> R.string.reserve_edit
         }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            PageHeading(stringResource(title), if (state.busy) null else back)
+            if (receipt == null && purpose != null) {
+                Text(
+                    stringResource(
+                        if (d.review) R.string.ui_step_review else R.string.ui_step_edit
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                LinearProgressIndicator(
+                    progress = { if (d.review) 1f else .5f },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            state.error?.let { FailurePanel(it) }
+            state.policyError?.let {
+                Text(
+                    stringResource(R.string.reserve_policy, it),
+                    color = MaterialTheme.colorScheme.error,
