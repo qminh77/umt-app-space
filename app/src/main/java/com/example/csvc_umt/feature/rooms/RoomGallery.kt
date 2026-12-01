@@ -13,3 +13,19 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.example.csvc_umt.R
+import com.example.csvc_umt.core.ui.*
+import com.example.csvc_umt.feature.rooms.data.*
+import java.time.*
+
+@Composable
+internal fun RoomGallery(state: RoomsState, model: RoomsViewModel) {
+    val photos = state.photos
+    var expanded by remember(state.room?.id) { mutableStateOf(false) }
+    var index by remember(state.room?.id) { mutableIntStateOf(0) }
+    val selected = photos.getOrNull(index)
+    LaunchedEffect(selected?.id) { selected?.let(model::showPhoto) }
+    @Composable
