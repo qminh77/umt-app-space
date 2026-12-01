@@ -143,3 +143,29 @@ internal fun RequestsScreen(
                                         val queue = index == 1
                                         SegmentedButton(
                                             state.queue == queue,
+                                            { model.list(queue, "", 1, null) },
+                                            shape = SegmentedButtonDefaults.itemShape(index, 2),
+                                            enabled = !state.writing,
+                                            label = { Text(stringResource(label)) },
+                                        )
+                                    }
+                            }
+                        }
+                        if (!state.queue && findRoom != null) {
+                            PrimaryAction(
+                                stringResource(R.string.ui_new_booking),
+                                action = findRoom,
+                            )
+                        }
+                        SearchControl(
+                            query,
+                            { if (it.length <= 160) query = it },
+                            stringResource(R.string.request_search),
+                        ) {
+                            model.list(search = query, page = 1)
+                        }
+                        if (!state.queue) {
+                            val periods =
+                                listOf(
+                                    R.string.ui_all_dates,
+                                    R.string.ui_upcoming,
