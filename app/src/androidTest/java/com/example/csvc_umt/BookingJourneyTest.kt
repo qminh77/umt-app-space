@@ -30,6 +30,7 @@ class BookingJourneyTest {
     private val calls = CopyOnWriteArrayList<Request>()
     private var booking: JsonObject? = null
     private var reviewer = false
+    private var cancelScope: Boolean? = null
     private var operator = false
     private var inbox = false
     private val inboxId = "21b8c097-1802-408e-a1d2-c9f37ccc8c57"
@@ -37,7 +38,7 @@ class BookingJourneyTest {
     private val readNotices = CopyOnWriteArrayList<String>()
 
     private val room =
-        """{"id":"room-1","name":"Phòng thử A","code":"A","status":"ACTIVE","capacity":30}"""
+        """{"id":"room-1","name":"Phòng thử A","code":"ROOM_INTERNAL_TEST","locationName":"Tầng 3","status":"ACTIVE","capacity":30}"""
     private val purpose =
         """{"key":"MEETING","name":"Họp","settings":{"allowedChannels":["WEB"],"requireOrg":false,"requirePurposeDetail":false,"allowRecurrence":false,"maxRecurrenceOccurrences":1,"maxAdvanceDays":30}}"""
 
@@ -72,6 +73,8 @@ class BookingJourneyTest {
                         """{"actions":["notification.view","notification.markRead"]}"""
                     } else if (operator) {
                         """{"actions":["booking.view","booking.openRoom"]}"""
+                    } else if (cancelScope != null) {
+                        """{"actions":["booking.view","booking.approve","booking.center.view","booking.cancel"]}"""
                     } else if (reviewer) {
                         """{"actions":["booking.view","booking.approve","booking.center.view"]}"""
                     } else {
@@ -100,6 +103,7 @@ class BookingJourneyTest {
                 "GET resources" -> """{"items":[$room],"totalPages":1}"""
                 "GET resources/room-1/space-profile" -> """{"resource":$room}"""
                 "GET resources/room-1/images" -> "[]"
+                "GET resources/room-1/closures" -> """{"items":[],"totalPages":1}"""
                 "GET calendar-events" -> {
                     val from = java.time.Instant.parse(request.url.queryParameter("startAt"))
                     val today =
@@ -294,6 +298,19 @@ class BookingJourneyTest {
     }
 
     @Test
+    fun emptyBookingsOfferDirectRoomSearch() {
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_requests").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_requests").performClick()
+        awaitText(text(R.string.ui_no_personal_bookings)).assertExists()
+        compose.onNodeWithText(text(R.string.booking_filters)).assertDoesNotExist()
+        awaitText(text(R.string.ui_new_booking)).performClick()
+        awaitText(text(R.string.ui_room_filters)).assertExists()
+    }
+
+    @Test
     fun approvedRequesterCanReadMinutesAndChangePages() {
         readApprovedMinutes("self")
     }
@@ -309,9 +326,31 @@ class BookingJourneyTest {
         })
     }
 
+    @Test
+    fun scopedOperatorCanCancelAnotherUsersApprovedBooking() {
+        reviewer = true
+        cancelScope = true
+        readApprovedMinutes("other")
+        awaitText(text(R.string.request_cancel)).performScrollTo().performClick()
+        field(R.string.request_reason).performTextInput("Đổi lịch học")
+        compose.onNodeWithText(text(R.string.request_confirm)).performClick()
+        awaitText(text(R.string.status_cancelled)).assertExists()
+        assertEquals(1, calls.count { it.url.encodedPath.endsWith("/cancel") })
+    }
+
+    @Test
+    fun outOfScopeOperatorCannotCancel() {
+        reviewer = true
+        cancelScope = false
+        readApprovedMinutes("other")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.request_timeline)))
+        compose.onNodeWithText(text(R.string.request_cancel)).assertDoesNotExist()
+        assertTrue(calls.none { it.url.encodedPath.endsWith("/cancel") })
+    }
+
     private fun readApprovedMinutes(requester: String) {
         booking = Json.parseToJsonElement(
-            """{"id":"booking-1","requesterId":"$requester","resourceId":"room-1","purpose":"Họp khoa",
+            """{"id":"booking-1","requesterId":"$requester","canCancel":$cancelScope,"resourceId":"room-1","purpose":"Họp khoa",
             "startAt":"2026-12-11T01:00:00Z","endAt":"2026-12-11T02:00:00Z","version":3,"status":"APPROVED"}"""
         ).jsonObject
         openApp()
@@ -320,6 +359,13 @@ class BookingJourneyTest {
         }
         compose.onNodeWithTag("nav_requests").performClick()
         if (reviewer) awaitText(text(R.string.request_handled)).performClick()
+        else {
+            awaitText(text(R.string.booking_filters)).performClick()
+            awaitText(text(R.string.ui_all_dates)).performClick()
+            awaitText(text(R.string.ui_upcoming)).performClick()
+            awaitText(text(R.string.booking_apply)).performClick()
+            compose.waitUntil(8_000) { calls.any { it.url.queryParameter("from") != null } }
+        }
         awaitText("Họp khoa").performClick()
         if (!reviewer) awaitText(text(R.string.minutes_queued)).assertExists()
         awaitText(text(R.string.minutes_view)).performScrollTo().performClick()
@@ -365,6 +411,45 @@ class BookingJourneyTest {
     }
 
     @Test
+    fun advancedFiltersKeepDraftWithoutApplyingAvailability() {
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_rooms").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_rooms").performClick()
+        awaitText(text(R.string.ui_room_filters)).performClick()
+        awaitText(text(R.string.rooms_all_rooms)).assertIsSelected()
+        awaitText(text(R.string.rooms_find_free)).performClick()
+        field(R.string.rooms_size).performScrollTo().performTextInput("25")
+        awaitText(text(R.string.ui_collapse_filters)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.rooms_size)).assertDoesNotExist()
+        awaitText(text(R.string.ui_room_filters)).performClick()
+        awaitText(text(R.string.rooms_find_free)).assertIsSelected()
+        compose.onNodeWithText("25").assertExists()
+        awaitText(text(R.string.rooms_all_rooms)).performClick()
+        compose.onNodeWithText("25").assertDoesNotExist()
+        assertTrue(calls.none { it.url.queryParameter("startAt") != null })
+    }
+
+    @Test
+    fun accountRespectsActionsAndCancelsSignOut() {
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_rooms").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_account").performClick()
+        awaitText("fixture").assertExists()
+        compose.onNodeWithText(text(R.string.account_email)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.auth_change_password)).assertDoesNotExist()
+        awaitText(text(R.string.auth_sign_out)).performScrollTo().performClick()
+        awaitText(text(R.string.ui_sign_out_confirm)).assertExists()
+        awaitText(text(R.string.request_dismiss)).performClick()
+        awaitText(text(R.string.ui_preferences)).performScrollTo().performClick()
+        awaitText(text(R.string.ui_appearance)).assertExists()
+        assertTrue(calls.none { it.url.encodedPath.endsWith("/logout") })
+    }
+
+    @Test
     fun loginReserveAndCancelUsesOnlyRequesterRoutes() {
         openApp()
         compose.waitUntil(12_000) {
@@ -374,6 +459,15 @@ class BookingJourneyTest {
         awaitText(text(R.string.ui_home_find)).performScrollTo().performClick()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Phòng thử A"))
         awaitText("Phòng thử A").performClick()
+        awaitText("Tầng 3").assertExists()
+        compose.onNodeWithText("ROOM_INTERNAL_TEST", substring = true).assertDoesNotExist()
+        val closures = text(R.string.ui_room_closures)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(closures))
+        awaitText(closures).performClick()
+        awaitText(text(R.string.ui_no_closures)).assertExists()
+        awaitText(closures).performClick()
+        compose.onNodeWithText(text(R.string.ui_no_closures)).assertDoesNotExist()
+        assertEquals(1, calls.count { it.url.encodedPath.endsWith("/closures") })
         compose
             .onNode(hasScrollToIndexAction())
             .performScrollToNode(hasText(text(R.string.rooms_calendar)))
