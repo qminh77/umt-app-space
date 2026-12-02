@@ -1,14 +1,23 @@
 package com.example.csvc_umt
 
 import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.permission.PermissionPolicy
 import com.example.csvc_umt.core.session.*
 import com.example.csvc_umt.feature.account.data.*
+import com.example.csvc_umt.feature.requests.RequestsViewModel
 import com.example.csvc_umt.feature.requests.data.*
 import com.example.csvc_umt.feature.reservation.*
 import com.example.csvc_umt.feature.reservation.data.*
 import com.example.csvc_umt.feature.rooms.data.*
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -162,6 +171,64 @@ class BookingContractTest {
                 .id,
         )
         Assert.assertEquals("/api/v1/calendar/alternatives", server.takeRequest().path)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun bulkApprovalKeepsSuccessAndVersionConflictSeparate() = runBlocking {
+        val first = row.copy(id = "a", code = "FIRST")
+        val second = row.copy(id = "b", code = "SECOND", version = 11)
+        val page = apiJson.encodeToString(BookingPage(listOf(first, second), 1, 1))
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            reply(page)
+            val model =
+                RequestsViewModel(
+                    bookings,
+                    session,
+                    "reviewer",
+                    PermissionPolicy(
+                        listOf("booking.view", "booking.approve", "booking.center.view")
+                    ),
+                )
+            withTimeout(5_000) { model.state.first { !it.loading } }
+            reply(page)
+            model.list(queue = true)
+            val queue = withTimeout(5_000) { model.state.first { it.queue && !it.loading } }
+            for (booking in queue.items) model.select(booking)
+            val task = """[{"taskId":"step","stepName":"Review"}]"""
+            reply(task)
+            reply("{}")
+            reply(task)
+            reply("{}", 409)
+            reply(page)
+            model.applyDecision("APPROVE", "Reviewed")
+            val completed =
+                withTimeout(5_000) { model.state.first { !it.loading && it.results.size == 2 } }
+            Assert.assertEquals(ApiResult.Success(Unit), completed.results["FIRST"])
+            Assert.assertEquals(ApiResult.Failure(ApiError.CONFLICT), completed.results["SECOND"])
+            Assert.assertTrue(completed.selected.isEmpty())
+            val commands =
+                (1..7)
+                    .map { server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS)!! }
+                    .filter { it.method == "POST" }
+            Assert.assertEquals(
+                listOf("/api/v1/bookings/a/decision", "/api/v1/bookings/b/decision"),
+                commands.map { it.path },
+            )
+            Assert.assertEquals(
+                listOf(7, 11),
+                commands.map {
+                    Json.parseToJsonElement(it.body.readUtf8())
+                        .jsonObject
+                        .getValue("version")
+                        .jsonPrimitive
+                        .int
+                },
+            )
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     @Test
