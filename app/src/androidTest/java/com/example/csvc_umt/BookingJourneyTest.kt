@@ -30,6 +30,7 @@ class BookingJourneyTest {
     private val calls = CopyOnWriteArrayList<Request>()
     private var booking: JsonObject? = null
     private var reviewer = false
+    private var operator = false
     private val room =
         """{"id":"room-1","name":"Phòng thử A","code":"A","status":"ACTIVE","capacity":30}"""
     private val purpose =
@@ -62,7 +63,9 @@ class BookingJourneyTest {
                 "GET auth/me" ->
                     """{"id":"self","username":"fixture","name":"Test user","allowedActions":[]}"""
                 "GET auth/permissions" ->
-                    if (reviewer) {
+                    if (operator) {
+                        """{"actions":["booking.view","booking.openRoom"]}"""
+                    } else if (reviewer) {
                         """{"actions":["booking.view","booking.approve","booking.center.view"]}"""
                     } else {
                         """{"actions":["booking.create","booking.view","booking.cancel","resource.view","calendar.view"]}"""
@@ -113,6 +116,16 @@ class BookingJourneyTest {
                     """{"records":[{"artifactId":"12345678-1234-1234-1234-123456789012","documentType":"BOOKING_MINUTES"}]}"""
                 "GET bookings" -> """{"items":[${booking ?: ""}],"page":1,"totalPages":1}"""
                 "GET bookings/booking-1" -> requireNotNull(booking).toString()
+                "GET bookings/booking-1/asset-loans" ->
+                    """[{"status":"APPROVED","items":[{"id":"83c74554-349f-4be1-b390-484d099086c5",
+                    "title":"Máy chiếu","quantity":1,"code":"P1","status":"RESERVED"}]}]"""
+                "POST bookings/booking-1/operation" -> {
+                    booking = JsonObject(requireNotNull(booking) + mapOf(
+                        "roomOpenedAt" to JsonPrimitive(java.time.Instant.now().toString()),
+                        "version" to JsonPrimitive(4),
+                    ))
+                    requireNotNull(booking).toString()
+                }
                 "GET bookings/booking-1/timeline" ->
                     if (reviewer) {
                         """{"items":[
@@ -201,6 +214,35 @@ class BookingJourneyTest {
         field(R.string.auth_login_id).performTextInput("fixture")
         field(R.string.auth_password).performTextInput("fixture-password")
         compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+    }
+
+    @Test
+    fun operatorChecksAssetsAndConfirmsOnce() {
+        operator = true
+        val now = java.time.Instant.now()
+        booking = Json.parseToJsonElement(
+            """{"id":"booking-1","requesterId":"other","resourceId":"room-1","resourceName":"Hội trường thử",
+            "startAt":"${now.plusSeconds(60)}","endAt":"${now.plusSeconds(3600)}","version":3,
+            "status":"APPROVED","workflowState":"APPROVED","allowedActions":["OPEN_ROOM"],
+            "operationPolicy":{"roomOpenWindowMinutes":10},"assetLoanSummary":{"pending":0,"awaitingHandover":1}}"""
+        ).jsonObject
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_operations").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_operations").performClick()
+        awaitText(text(R.string.open_queue)).assertExists()
+        awaitText("Hội trường thử").performClick()
+        awaitText(text(R.string.open_confirm)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(context.getString(R.string.open_item, "Máy chiếu", "P1", 1))
+            .performScrollTo().performClick()
+        awaitText(text(R.string.open_confirm)).performClick()
+        assertFalse(calls.any { it.url.encodedPath.endsWith("/operation") })
+        awaitText(text(R.string.open_accept)).performClick()
+        awaitText(text(R.string.open_success)).assertExists()
+        val write = calls.single { it.url.encodedPath.endsWith("/operation") }
+        assertEquals("OPEN_ROOM", write.jsonBody()["action"]?.jsonPrimitive?.content)
+        assertEquals(3, write.jsonBody()["version"]?.jsonPrimitive?.int)
     }
 
     @Test
