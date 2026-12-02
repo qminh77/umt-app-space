@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Notifications</string>
+    <string name="inbox_unread_count">Unread · %1$d</string>
+    <string name="inbox_all">All</string>
+    <string name="inbox_unread">Unread</string>
+    <string name="inbox_refresh">Refresh</string>
+    <string name="inbox_read_all">Mark all as read</string>
+    <string name="inbox_read_one">Mark as read</string>
+    <string name="inbox_empty">You have no notifications.</string>
+    <string name="inbox_empty_unread">You have no unread notifications.</string>
+    <string name="inbox_unavailable">Contents unavailable</string>
+    <string name="inbox_details">View details</string>
+    <string name="inbox_no_details">This notification has no additional details.</string>
+    <string name="inbox_open_booking">Open booking details</string>
+    <string name="inbox_previous">Previous</string>
+    <string name="inbox_next">Next</string>
+    <string name="inbox_page">%1$d / %2$d</string>
+    <string name="inbox_system_message">You have a new notification. Open the app to view it.</string>
+    <string name="inbox_enable_alerts">Enable device notifications</string>
+    <string name="inbox_open_room">Open room details</string>
+    <string name="inbox_open_calendar">Open calendar</string>
+    <string name="inbox_manage_alerts">Device notification settings</string>
+</resources>
