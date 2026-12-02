@@ -29,3 +29,30 @@ internal fun RoomGallery(state: RoomsState, model: RoomsViewModel) {
     val selected = photos.getOrNull(index)
     LaunchedEffect(selected?.id) { selected?.let(model::showPhoto) }
     @Composable
+    fun Preview(modifier: Modifier) {
+        val bitmap = state.photo
+        if (bitmap != null) {
+            Image(
+                bitmap.asImageBitmap(),
+                selected?.originalName,
+                modifier,
+                contentScale = ContentScale.Fit,
+            )
+        } else {
+            Box(modifier, contentAlignment = Alignment.Center) {
+                if (state.imageLoading) CircularProgressIndicator()
+                else if (state.photoError == null)
+                    Image(
+                        painterResource(R.drawable.illustration_room),
+                        null,
+                        Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+            }
+        }
+    }
+    ContentSection {
+        Preview(Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.medium))
+        if (selected == null && !state.loading)
+            Text(
+                stringResource(R.string.ui_room_empty_photos),
