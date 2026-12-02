@@ -109,6 +109,7 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
         id: String,
         image: Photo,
         forBooking: Boolean,
+        thumbnail: Boolean = false,
     ): ApiResult<Bitmap> =
         withContext(Dispatchers.IO) {
             account.authorized(s, true) {
@@ -127,7 +128,8 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
                     if (options.outWidth < 1 || options.outHeight < 1)
                         throw IOException("Invalid image")
                     var sample = 1
-                    while (maxOf(options.outWidth, options.outHeight) / sample > 1600) sample *= 2
+                    val maxEdge = if (thumbnail) 384 else 1600
+                    while (maxOf(options.outWidth, options.outHeight) / sample > maxEdge) sample *= 2
                     options.inSampleSize = sample
                     options.inJustDecodeBounds = false
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)

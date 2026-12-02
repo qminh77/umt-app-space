@@ -1,6 +1,7 @@
 package com.example.csvc_umt.feature.rooms
 
 import android.graphics.Bitmap
+import android.util.LruCache
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.csvc_umt.core.network.*
@@ -12,6 +13,8 @@ import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 internal enum class RoomStage {
     CATALOG,
@@ -231,6 +234,26 @@ internal class RoomsViewModel(
                     is ApiResult.Failure -> mutable.update { it.copy(lookupError = types.error) }
                 }
             }
+    }
+
+    // Keep authorized thumbnails in memory only, scoped to this session and access route.
+    private val thumbnailSlots = Semaphore(2)
+    private val thumbnails = object : LruCache<Pair<String, Boolean>, Bitmap>(6 * 1024 * 1024) {
+        override fun sizeOf(key: Pair<String, Boolean>, value: Bitmap) = value.allocationByteCount
+    }
+
+    suspend fun thumbnail(roomId: String, forBooking: Boolean): Bitmap? {
+        val permission = if (forBooking) "booking.create" else "resource.view"
+        if (!policy.hasAny(permission) || state.value.rooms.none { it.id == roomId }) return null
+        val key = roomId to forBooking
+        thumbnails.get(key)?.let { return it }
+        return thumbnailSlots.withPermit {
+            // Both endpoints return the cover first, as in the detail gallery.
+            val photos = repo.photos(session, roomId, forBooking)
+            val cover = (photos as? ApiResult.Success)?.value?.firstOrNull() ?: return@withPermit null
+            val result = repo.photo(session, roomId, cover, forBooking, thumbnail = true)
+            (result as? ApiResult.Success)?.value?.also { thumbnails.put(key, it) }
+        }
     }
 
     fun showPhoto(photo: Photo) {
