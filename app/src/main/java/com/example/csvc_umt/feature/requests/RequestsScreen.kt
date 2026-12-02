@@ -169,3 +169,29 @@ internal fun RequestsScreen(
                                 listOf(
                                     R.string.ui_all_dates,
                                     R.string.ui_upcoming,
+                                    R.string.ui_past,
+                                )
+                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                                BookingPeriod.entries.forEachIndexed { index, period ->
+                                    SegmentedButton(
+                                        state.period == period,
+                                        { model.list(search = query, page = 1, period = period) },
+                                        shape =
+                                            SegmentedButtonDefaults.itemShape(index, periods.size),
+                                        icon = {},
+                                        enabled = !state.writing,
+                                        label = { Text(stringResource(periods[index])) },
+                                    )
+                                }
+                            }
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                val labels =
+                                    mapOf<String?, Int>(null to R.string.rooms_all) + statusLabels
+                                for ((status, label) in labels) {
+                                    FilterChip(
+                                        state.status == status,
+                                        { model.list(search = query, page = 1, status = status) },
+                                        label = { Text(stringResource(label)) },
