@@ -55,8 +55,8 @@ internal fun RoomsScreen(
                 item { RoomGallery(state, model) }
                 item {
                     ContentSection {
+                        Text(room.displayName, style = MaterialTheme.typography.headlineSmall)
                         RoomAvailability(room)
-                        Text(room.displayName, style = MaterialTheme.typography.titleLarge)
                         val location =
                             room.locationName
                                 ?: state.locations.find { it.id == room.locationId }?.name
@@ -82,10 +82,12 @@ internal fun RoomsScreen(
                 }
                 if (model.policy.hasAny("calendar.view", "booking.create"))
                     item {
-                        TextButton(
+                        OutlinedButton(
                             { model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY) },
-                            Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
+                            UiIcon(R.drawable.ic_calendar)
+                            Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.rooms_calendar))
                         }
                     }
@@ -150,7 +152,7 @@ internal fun RoomsScreen(
             }
             if (canBook)
                 ActionBar {
-                    PrimaryAction(stringResource(R.string.rooms_reserve)) {
+                    PrimaryAction(stringResource(R.string.rooms_reserve), icon = R.drawable.ic_booking) {
                         reserve(room, state.filter.slot)
                     }
                 }
@@ -165,41 +167,19 @@ internal fun RoomsScreen(
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { PageHeading(stringResource(R.string.rooms_browse)) }
-                if (model.policy.hasAny("calendar.view"))
-                    item {
-                        TextButton({ model.calendar(null) }, Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.rooms_calendar))
-                        }
+                item {
+                    ContentSection {
+                        PageHeading(stringResource(R.string.rooms_browse))
+                        SupportingText(stringResource(R.string.ui_room_intro))
                     }
-                if (searchable || state.locations.isNotEmpty())
+                }
+                if (searchable)
                     item {
-                        ContentSection {
-                            val toggle = { filterOpen = !filterOpen }
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    stringResource(R.string.ui_room_filters),
-                                    Modifier.weight(1f),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                TextButton(toggle) {
-                                    Text(
-                                        stringResource(
-                                            if (filterOpen) R.string.ui_collapse
-                                            else R.string.ui_edit_filters
-                                        )
-                                    )
-                                }
-                            }
+                        PanelCard {
                             if (!filterOpen && model.policy.hasAny("resource.view")) {
-                                var quickSearch by
-                                    rememberSaveable(state.filter.search) {
-                                        mutableStateOf(state.filter.search)
-                                    }
+                                var quickSearch by rememberSaveable(state.filter.search) {
+                                    mutableStateOf(state.filter.search)
+                                }
                                 SearchControl(
                                     quickSearch,
                                     { if (it.length <= 160) quickSearch = it },
@@ -208,16 +188,43 @@ internal fun RoomsScreen(
                                     model.search(state.filter.copy(search = quickSearch))
                                 }
                             }
-                            state.filter.slot?.let {
-                                SupportingText(rangeLabel(it.startAt, it.endAt))
+                            OutlinedButton(
+                                { filterOpen = !filterOpen },
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (filterOpen) R.string.ui_collapse
+                                        else R.string.ui_room_filters
+                                    )
+                                )
                             }
-                            if (filterOpen)
+                            state.filter.slot?.let {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    UiIcon(R.drawable.ic_clock)
+                                    SupportingText(rangeLabel(it.startAt, it.endAt))
+                                }
+                            }
+                            if (filterOpen) {
                                 RoomFilters(model, state) { filter ->
                                     model.search(filter)
                                     filterOpen = false
                                 }
+                            }
                         }
                     }
+                if (model.policy.hasAny("calendar.view")) {
+                    item {
+                        OutlinedButton(
+                            { model.calendar(null) },
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            UiIcon(R.drawable.ic_calendar)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+                }
                 if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 state.error?.let { error ->
                     item { FailurePanel(error) { model.search(state.filter, state.page) } }
@@ -260,17 +267,30 @@ internal val Room.displayName
 private fun RoomRow(room: Room, state: RoomsState, open: () -> Unit) {
     val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
     val capacity = room.capacity?.let { stringResource(R.string.ui_room_seats, it) }
-    ListRow(open) {
-        Text(room.displayName, style = MaterialTheme.typography.titleMedium)
-        val details =
-            listOfNotNull(
-                room.code?.takeIf { it != room.displayName },
-                location,
-                room.typeName,
-                capacity,
-            )
-        if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
-        RoomAvailability(room)
+    DestinationCard(open) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconTile(R.drawable.ic_rooms)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(room.displayName, style = MaterialTheme.typography.titleMedium)
+                val details = listOfNotNull(
+                    room.code?.takeIf { it != room.displayName },
+                    location,
+                    room.typeName,
+                )
+                if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
+                if (capacity != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        UiIcon(R.drawable.ic_people)
+                        SupportingText(capacity)
+                    }
+                }
+                RoomAvailability(room)
+            }
+            UiIcon(R.drawable.ic_arrow)
+        }
     }
 }
 
