@@ -31,6 +31,11 @@ class BookingJourneyTest {
     private var booking: JsonObject? = null
     private var reviewer = false
     private var operator = false
+    private var inbox = false
+    private val inboxId = "21b8c097-1802-408e-a1d2-c9f37ccc8c57"
+    private val hiddenNoticeId = "bd774f61-c578-44d9-be9e-8f31751bc34e"
+    private val readNotices = CopyOnWriteArrayList<String>()
+
     private val room =
         """{"id":"room-1","name":"Phòng thử A","code":"A","status":"ACTIVE","capacity":30}"""
     private val purpose =
@@ -63,13 +68,35 @@ class BookingJourneyTest {
                 "GET auth/me" ->
                     """{"id":"self","username":"fixture","name":"Test user","allowedActions":[]}"""
                 "GET auth/permissions" ->
-                    if (operator) {
+                    if (inbox) {
+                        """{"actions":["notification.view","notification.markRead"]}"""
+                    } else if (operator) {
                         """{"actions":["booking.view","booking.openRoom"]}"""
                     } else if (reviewer) {
                         """{"actions":["booking.view","booking.approve","booking.center.view"]}"""
                     } else {
                         """{"actions":["booking.create","booking.view","booking.cancel","resource.view","calendar.view"]}"""
                     }
+                "GET notifications" -> {
+                    val notices = listOf(
+                        inboxId to """{"id":"$inboxId","subject":"Yêu cầu đã duyệt","payload":{"message":"Hội trường đã được duyệt"},"allowedActions":["notification.view","notification.markRead"]}""",
+                        hiddenNoticeId to """{"id":"$hiddenNoticeId","subject":"Không được hiển thị","unavailable":true,"allowedActions":["notification.view","notification.markRead"]}""",
+                    ).filter { (id, _) ->
+                        request.url.queryParameter("unreadOnly") != "true" || id !in readNotices
+                    }.map { (id, json) ->
+                        val read = if (id in readNotices) JsonPrimitive("2026-12-16T01:00:00Z") else JsonNull
+                        JsonObject(Json.parseToJsonElement(json).jsonObject + ("readAt" to read))
+                    }
+                    """{"items":${JsonArray(notices)},"unread":${2 - readNotices.size},"totalPages":1}"""
+                }
+                "PATCH notifications/$inboxId/read" -> {
+                    readNotices.addIfAbsent(inboxId)
+                    """{"id":"$inboxId","readAt":"2026-12-16T01:00:00Z"}"""
+                }
+                "POST notifications/read-all" -> {
+                    readNotices.addIfAbsent(hiddenNoticeId)
+                    """{"updated":1}"""
+                }
                 "GET resources" -> """{"items":[$room],"totalPages":1}"""
                 "GET resources/room-1/space-profile" -> """{"resource":$room}"""
                 "GET resources/room-1/images" -> "[]"
@@ -214,6 +241,27 @@ class BookingJourneyTest {
         field(R.string.auth_login_id).performTextInput("fixture")
         field(R.string.auth_password).performTextInput("fixture-password")
         compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+    }
+
+    @Test
+    fun inboxUsesScopeAndPersistsReadActionsOnServer() {
+        inbox = true
+        openApp()
+        compose.onNodeWithTag("nav_home").performClick()
+        awaitText(text(R.string.inbox_title)).performScrollTo().performClick()
+        awaitText("Yêu cầu đã duyệt")
+        compose.onNodeWithText("Không được hiển thị").assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.inbox_details)).performScrollTo().performClick()
+        awaitText("Hội trường đã được duyệt")
+        compose.onNodeWithText(text(R.string.back)).performClick()
+        compose.onAllNodesWithText(text(R.string.inbox_unread)).onFirst().performScrollTo().performClick()
+        compose.onAllNodesWithText(text(R.string.inbox_read_one)).onFirst().performScrollTo().performClick()
+        compose.waitUntil(12_000) { inboxId in readNotices }
+        compose.waitUntil(12_000) { compose.onAllNodesWithText("Yêu cầu đã duyệt").fetchSemanticsNodes().isEmpty() }
+        awaitText(text(R.string.inbox_read_all)).performScrollTo().performClick()
+        awaitText(text(R.string.inbox_empty_unread))
+        assertEquals(1, calls.count { it.method == "PATCH" && it.url.encodedPath.endsWith("/$inboxId/read") })
+        assertEquals(1, calls.count { it.method == "POST" && it.url.encodedPath.endsWith("/read-all") })
     }
 
     @Test
