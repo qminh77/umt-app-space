@@ -91,4 +91,55 @@ internal class RequestsViewModel(
             }
     }
 
+    fun open(id: String) {
+        if (state.value.writing) return
+        loading?.cancel()
+        mutable.update {
+            it.copy(
+                detailId = id,
+                detail = null,
+                timeline = emptyList(),
+                tasks = emptyList(),
+                loading = true,
+                error = null,
+                results = emptyMap(),
+            )
+        }
+        loading =
+            viewModelScope.launch {
+                val result = repository.detail(session, id)
+                if (result is ApiResult.Failure) {
+                    mutable.update { it.copy(loading = false, error = result.error) }
+                    return@launch
+                }
+                val booking = (result as ApiResult.Success).value
+                mutable.update { it.copy(detail = booking) }
+                val history = repository.timeline(session, id)
+                val tasks =
+                    if (booking.status == "SUBMITTED" && permissions.hasAny("booking.approve"))
+                        repository.tasks(session, id)
+                    else ApiResult.Success(emptyList())
+                mutable.update {
+                    it.copy(
+                        loading = false,
+                        timeline = (history as? ApiResult.Success)?.value.orEmpty(),
+                        tasks = (tasks as? ApiResult.Success)?.value.orEmpty(),
+                        error =
+                            (history as? ApiResult.Failure)?.error
+                                ?: (tasks as? ApiResult.Failure)?.error,
+                    )
+                }
+            }
+    }
+
+    fun canEdit(booking: Booking) =
+        permissions.hasAny("booking.edit") &&
+            booking.requesterId == userId &&
+            booking.status == "CHANGES_REQUESTED"
+
+    fun canCancel(booking: Booking) =
+        permissions.hasAny("booking.cancel") &&
+            booking.requesterId == userId &&
+            booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")
+
 }
