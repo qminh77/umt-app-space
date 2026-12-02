@@ -18,6 +18,8 @@ internal class BookingRepository(
     private val api: BookingApi,
     private val account: AccountRepository,
 ) {
+    val openings = OpeningRepository(api, account)
+
     suspend fun list(
         session: Session,
         userId: String,
