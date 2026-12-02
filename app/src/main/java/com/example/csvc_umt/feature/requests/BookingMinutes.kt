@@ -26,6 +26,7 @@ import com.example.csvc_umt.core.network.*
 import com.example.csvc_umt.core.ui.*
 import com.example.csvc_umt.feature.requests.data.Booking
 import com.example.csvc_umt.feature.requests.data.BookingMinutes
+import com.example.csvc_umt.feature.requests.data.PublicationStatus
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -34,13 +35,21 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun MinutesSection(
     booking: Booking,
-    result: ApiResult<BookingMinutes?>,
+    result: ApiResult<BookingMinutes>,
     model: RequestsViewModel,
+    refreshing: Boolean,
 ) {
-    val retry = { model.open(booking.id) }
+    val retry = { model.refreshMinutes(booking) }
     if (result is ApiResult.Failure) {
-        if (result.error != ApiError.FORBIDDEN && result.error != ApiError.NOT_FOUND) {
-            FailurePanel(result.error, retry)
+        when (result.error) {
+            ApiError.FORBIDDEN -> return
+            ApiError.NOT_FOUND -> ContentSection {
+                SectionHeading(stringResource(R.string.minutes_title))
+                SupportingText(stringResource(R.string.minutes_unavailable))
+                if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else TextButton(retry) { Text(stringResource(R.string.retry)) }
+            }
+            else -> FailurePanel(result.error, retry)
         }
         return
     }
@@ -48,7 +57,7 @@ internal fun MinutesSection(
     var viewing by remember(booking.id, record) { mutableStateOf(false) }
     ContentSection {
         SectionHeading(stringResource(R.string.minutes_title))
-        if (record != null && record.readable) {
+        if (record.readable) {
             PrimaryAction(stringResource(R.string.minutes_view), true) { viewing = true }
             if (viewing) {
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewing = false }
@@ -82,14 +91,21 @@ internal fun MinutesSection(
                 }
             }
         } else {
-            val label = when (record?.status) {
-                "PROCESSING" -> R.string.minutes_processing
-                "REVOKED" -> R.string.minutes_revoked
-                "FAILED" -> R.string.minutes_failed
-                else -> R.string.minutes_empty
+            val label = when (record.status) {
+                PublicationStatus.QUEUED -> R.string.minutes_queued
+                PublicationStatus.PROCESSING -> R.string.minutes_processing
+                PublicationStatus.REVOKED -> R.string.minutes_revoked
+                PublicationStatus.FAILED -> R.string.minutes_failed
+                PublicationStatus.SOURCE_NOT_READY -> R.string.minutes_source_not_ready
+                PublicationStatus.NOT_ISSUED -> R.string.minutes_empty
+                PublicationStatus.READY -> R.string.minutes_unavailable
             }
             SupportingText(stringResource(label))
-            TextButton(retry) { Text(stringResource(R.string.retry)) }
+            if (refreshing) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else if (record.status != PublicationStatus.REVOKED) {
+                TextButton(retry) { Text(stringResource(R.string.retry)) }
+            }
         }
     }
 }
