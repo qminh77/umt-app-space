@@ -58,21 +58,46 @@ internal class BookingRepository(
     suspend fun timeline(session: Session, id: String) =
         account.authorized(session, true) { api.timeline(session, id).items }
 
-    suspend fun minutes(session: Session, booking: Booking): ApiResult<BookingMinutes?> {
+    suspend fun minutes(session: Session, booking: Booking): ApiResult<BookingMinutes> {
         if (booking.status !in setOf("APPROVED", "COMPLETED")) {
             return ApiResult.Failure(ApiError.FORBIDDEN)
         }
-        return account.authorized(session, true) {
-            var page = 1
-            var current: BookingMinutes?
-            do {
-                val result = api.minutes(session, booking.id, page)
-                current = result.items.firstOrNull { it.belongsTo(booking) }
-                if (current != null || result.items.isEmpty() || page >= result.totalPages) break
-                page++
-            } while (true)
-            current
+        val response = account.authorized(session, true) {
+            try {
+                api.publication(session, booking.id)
+            } catch (error: retrofit2.HttpException) {
+                if (error.code() != 404) throw error
+                // The deployed API can return a translated message without a domain key.
+                val body = error.response()?.errorBody()?.string().orEmpty()
+                if ("error.domain.document.sourceNotReady" !in body &&
+                    "Hồ sơ nguồn chưa sẵn sàng để lập biên bản" !in body &&
+                    "The source record is not ready for document generation" !in body
+                ) throw error
+                Publication(PublicationStatus.SOURCE_NOT_READY)
+            }
         }
+        // Some deployments expose the current record without the publication endpoint.
+        // The record endpoint independently checks access to this booking.
+        val publication = when (response) {
+            is ApiResult.Success -> response.value
+            is ApiResult.Failure -> if (response.error == ApiError.NOT_FOUND) null else return response
+        }
+        if (publication != null) {
+            if (publication.status != PublicationStatus.READY)
+                return ApiResult.Success(BookingMinutes(booking.id, publication.status))
+            if (publication.artifactId.isNullOrBlank()) return ApiResult.Failure(ApiError.INVALID_RESPONSE)
+        }
+        val result = account.authorized(session, true) {
+            api.records(session, booking.id).records.singleOrNull {
+                it.documentType == "BOOKING_MINUTES" &&
+                    (publication == null || it.artifactId == publication.artifactId)
+            }
+        }
+        if (result is ApiResult.Failure) return result
+        val record = (result as ApiResult.Success).value
+        if (publication == null && record == null) return ApiResult.Failure(ApiError.NOT_FOUND)
+        val minutes = BookingMinutes(booking.id, PublicationStatus.READY, record)
+        return if (minutes.readable) ApiResult.Success(minutes) else ApiResult.Failure(ApiError.INVALID_RESPONSE)
     }
 
     suspend fun minutesFile(
@@ -80,12 +105,15 @@ internal class BookingRepository(
         booking: Booking,
         minutes: BookingMinutes,
     ): ApiResult<ByteArray> {
-        if (!minutes.belongsTo(booking) || !minutes.readable) {
+        val record = minutes.record
+        if (booking.status !in setOf("APPROVED", "COMPLETED") || minutes.bookingId != booking.id ||
+            record == null || !minutes.readable
+        ) {
             return ApiResult.Failure(ApiError.FORBIDDEN)
         }
         val result = account.authorized(session, true) {
             withContext(Dispatchers.IO) {
-                api.minutesFile(session, minutes.id).use { body ->
+                api.minutesFile(session, record.artifactId).use { body ->
                     val source = body.source()
                     if (body.contentType()?.subtype != "pdf" ||
                         body.contentLength() > MAX_PDF_BYTES ||

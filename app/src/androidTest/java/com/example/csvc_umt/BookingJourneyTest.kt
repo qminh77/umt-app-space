@@ -105,8 +105,12 @@ class BookingJourneyTest {
                     }
                     requireNotNull(booking).toString()
                 }
-                "GET documents/artifacts" ->
-                    """{"items":[{"id":"12345678-1234-1234-1234-123456789012","entityType":"BOOKING","entityId":"booking-1","documentType":"BOOKING_MINUTES","status":"READY","resultFileId":"pdf"}],"totalPages":1}"""
+                "GET documents/business/BOOKING/booking-1/publication" ->
+                    if (!reviewer && calls.count { it.url.encodedPath.endsWith("/publication") } == 1)
+                        """{"status":"QUEUED","artifactId":null}"""
+                    else """{"status":"READY","artifactId":"12345678-1234-1234-1234-123456789012"}"""
+                "GET documents/business/BOOKING/booking-1/record" ->
+                    """{"records":[{"artifactId":"12345678-1234-1234-1234-123456789012","documentType":"BOOKING_MINUTES"}]}"""
                 "GET bookings" -> """{"items":[${booking ?: ""}],"page":1,"totalPages":1}"""
                 "GET bookings/booking-1" -> requireNotNull(booking).toString()
                 "GET bookings/booking-1/timeline" ->
@@ -227,6 +231,7 @@ class BookingJourneyTest {
         compose.onNodeWithTag("nav_requests").performClick()
         if (reviewer) awaitText(text(R.string.request_handled)).performClick()
         awaitText("Họp khoa").performClick()
+        if (!reviewer) awaitText(text(R.string.minutes_queued)).assertExists()
         awaitText(text(R.string.minutes_view)).performScrollTo().performClick()
         awaitText(context.getString(R.string.minutes_page, 1, 2)).assertExists()
         awaitText(text(R.string.request_next)).performClick()

@@ -343,7 +343,7 @@ internal fun RequestsScreen(
                     }
                     state.minutes?.let { result ->
                         item(key = "minutes-" + booking.id) {
-                            MinutesSection(booking, result, model)
+                            MinutesSection(booking, result, model, state.refreshingMinutes)
                         }
                     }
                     bookingProgress(state) { decision = it }

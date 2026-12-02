@@ -20,7 +20,8 @@ internal data class RequestsState(
     val items: List<Booking> = emptyList(),
     val detailId: String? = null,
     val detail: Booking? = null,
-    val minutes: ApiResult<BookingMinutes?>? = null,
+    val refreshingMinutes: Boolean = false,
+    val minutes: ApiResult<BookingMinutes>? = null,
     val timeline: List<TimelineItem> = emptyList(),
     val tasks: List<DecisionTask> = emptyList(),
     val loading: Boolean = true,
@@ -40,6 +41,7 @@ internal class RequestsViewModel(
     private val mutable = MutableStateFlow(RequestsState())
     val state = mutable.asStateFlow()
     private var loading: Job? = null
+    private var minutesJob: Job? = null
 
     init {
         list()
@@ -58,6 +60,7 @@ internal class RequestsViewModel(
                 ((queue || handled) && !permissions.hasAny("booking.approve"))
         )
             return
+        minutesJob?.cancel()
         loading?.cancel()
         val previous = state.value
         mutable.value =
@@ -105,12 +108,14 @@ internal class RequestsViewModel(
 
     fun open(id: String) {
         if (state.value.writing) return
+        minutesJob?.cancel()
         loading?.cancel()
         mutable.update {
             it.copy(
                 detailId = id,
                 detail = null,
                 minutes = null,
+                refreshingMinutes = false,
                 timeline = emptyList(),
                 tasks = emptyList(),
                 loading = true,
@@ -142,13 +147,30 @@ internal class RequestsViewModel(
                                 ?: (tasks as? ApiResult.Failure)?.error,
                     )
                 }
-                if (booking.id == id && booking.status in setOf("APPROVED", "COMPLETED") &&
-                    permissions.hasAny("booking.view")
-                ) {
-                    val minutes = repository.minutes(session, booking)
-                    mutable.update { if (it.detailId == id) it.copy(minutes = minutes) else it }
-                }
+                refreshMinutes(booking)
             }
+    }
+
+    fun refreshMinutes(booking: Booking) {
+        val current = state.value
+        if (current.detailId != booking.id || current.detail != booking || current.writing ||
+            booking.status !in setOf("APPROVED", "COMPLETED") || !permissions.hasAny("booking.view") ||
+            minutesJob?.isActive == true
+        ) return
+        minutesJob = viewModelScope.launch {
+            mutable.update { it.copy(refreshingMinutes = true) }
+            for (attempt in 0..4) {
+                val result = repository.minutes(session, booking)
+                mutable.update {
+                    if (it.detail == booking && it.detailId == booking.id) it.copy(minutes = result) else it
+                }
+                val status = (result as? ApiResult.Success)?.value?.status
+                if (attempt == 4 || status !in setOf(PublicationStatus.QUEUED, PublicationStatus.PROCESSING))
+                    break
+                kotlinx.coroutines.delay(2000L shl attempt)
+            }
+            mutable.update { it.copy(refreshingMinutes = false) }
+        }
     }
 
     suspend fun readMinutes(booking: Booking, file: BookingMinutes): ApiResult<ByteArray> {

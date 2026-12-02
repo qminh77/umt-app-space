@@ -349,9 +349,53 @@ class BookingContractTest {
         Assert.assertFalse(validFields(fields, buildJsonObject { put("count", "9") }))
     }
 
-    private val record = BookingMinutes(
-        "f413cb76-b766-40f2-9c68-b5639ef2c422", "b", "BOOKING", "BOOKING_MINUTES", "READY", "file"
-    )
+    private val artifact = DocumentRecord("f413cb76-b766-40f2-9c68-b5639ef2c422", "BOOKING_MINUTES")
+    private val record = BookingMinutes("b", PublicationStatus.READY, artifact)
+
+    @Test
+    fun pendingOrUnavailableMinutesDoNotFetchAnOlderRecord() = runBlocking {
+        for (status in PublicationStatus.entries.filterNot { it == PublicationStatus.READY }) {
+            reply("""{"status":"$status","artifactId":null}""")
+            Assert.assertEquals(ApiResult.Success(BookingMinutes("b", status)),
+                bookings.minutes(session, row.copy(status = "APPROVED")))
+            Assert.assertEquals("/api/v1/documents/business/BOOKING/b/publication", server.takeRequest().path)
+        }
+    }
+
+    @Test
+    fun approvedBookingWithUnreadySourceDoesNotQueryFiles() = runBlocking {
+        reply("""{"message":"Hồ sơ nguồn chưa sẵn sàng để lập biên bản"}""", 404)
+        Assert.assertEquals(ApiResult.Success(BookingMinutes("b", PublicationStatus.SOURCE_NOT_READY)),
+            bookings.minutes(session, row.copy(status = "APPROVED")))
+        Assert.assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun fallbackUsesScopedRecordOnlyWhenPublicationIsMissing() = runBlocking {
+        val approved = row.copy(status = "APPROVED")
+        reply("{}", 403)
+        Assert.assertEquals(ApiResult.Failure(ApiError.FORBIDDEN), bookings.minutes(session, approved))
+        Assert.assertEquals(1, server.requestCount)
+        reply("{}", 404)
+        reply(Json.encodeToString(BookingRecords(listOf(artifact))))
+        Assert.assertEquals(ApiResult.Success(record), bookings.minutes(session, approved))
+        reply("{}", 404)
+        reply("{}", 404)
+        Assert.assertEquals(ApiResult.Failure(ApiError.NOT_FOUND), bookings.minutes(session, approved))
+    }
+
+    @Test
+    fun mismatchedRevisionAndDeniedRecordCannotOpenPdf() = runBlocking {
+        val approved = row.copy(status = "APPROVED")
+        val ready = """{"status":"READY","artifactId":"${artifact.artifactId}"}"""
+        reply(ready)
+        reply("""{"records":[{"artifactId":"old","documentType":"BOOKING_MINUTES"}]}""")
+        Assert.assertEquals(ApiResult.Failure(ApiError.INVALID_RESPONSE), bookings.minutes(session, approved))
+        reply(ready)
+        reply("{}", 403)
+        Assert.assertEquals(ApiResult.Failure(ApiError.FORBIDDEN), bookings.minutes(session, approved))
+        Assert.assertEquals(4, server.requestCount)
+    }
 
     @Test
     fun minutesRespectBookingAndDocumentScope() = runBlocking {
@@ -359,33 +403,29 @@ class BookingContractTest {
         val denied = ApiResult.Failure(ApiError.FORBIDDEN)
         Assert.assertEquals(denied, bookings.minutes(session, row))
         for (other in listOf(
-            record.copy(entityId = "another"),
-            record.copy(entityType = "ASSET"),
-            record.copy(documentType = "OTHER"),
-            record.copy(status = "PROCESSING"),
-            record.copy(status = "REVOKED"),
-            record.copy(status = "FAILED"),
-            record.copy(supersededByArtifactId = "replacement"),
-            record.copy(resultFileId = null),
+            record.copy(bookingId = "another"),
+            record.copy(record = artifact.copy(documentType = "OTHER")),
+            record.copy(record = artifact.copy(artifactId = "../other")),
+            record.copy(status = PublicationStatus.PROCESSING),
+            record.copy(status = PublicationStatus.REVOKED),
+            record.copy(status = PublicationStatus.FAILED),
+            record.copy(record = null),
         )) {
             Assert.assertEquals(denied, bookings.minutesFile(session, approved, other))
         }
         Assert.assertEquals(0, server.requestCount)
-        reply(Json.encodeToString(MinutesPage(listOf(record.copy(entityId = "another")), 2)))
-        reply(Json.encodeToString(MinutesPage(listOf(record), 2)))
+        reply("""{"status":"READY","artifactId":"${artifact.artifactId}"}""")
+        reply(Json.encodeToString(BookingRecords(listOf(artifact.copy(documentType = "OTHER"), artifact))))
         Assert.assertEquals(ApiResult.Success(record), bookings.minutes(session, approved))
-        for (page in 1..2) {
-            val url = requireNotNull(server.takeRequest().requestUrl)
-            Assert.assertEquals("/api/v1/documents/artifacts", url.encodedPath)
-            Assert.assertEquals("BOOKING", url.queryParameter("entityType"))
-            Assert.assertEquals("BOOKING_MINUTES", url.queryParameter("documentType"))
-            Assert.assertEquals("b", url.queryParameter("entityId"))
-            Assert.assertEquals(page.toString(), url.queryParameter("page"))
+        for (endpoint in listOf("publication", "record")) {
+            val request = server.takeRequest()
+            Assert.assertEquals("/api/v1/documents/business/BOOKING/b/$endpoint", request.path)
+            Assert.assertEquals("Bearer access-test", request.getHeader("Authorization"))
         }
         reply("{}", 403)
         Assert.assertEquals(denied, bookings.minutesFile(session, approved, record))
         val file = server.takeRequest()
-        Assert.assertEquals("/api/v1/documents/artifacts/${record.id}/file", file.path)
+        Assert.assertEquals("/api/v1/documents/artifacts/${artifact.artifactId}/file", file.path)
         Assert.assertEquals("application/pdf", file.getHeader("Accept"))
         Assert.assertEquals("Bearer access-test", file.getHeader("Authorization"))
     }
