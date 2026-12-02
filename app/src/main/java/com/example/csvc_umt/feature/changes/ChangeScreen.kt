@@ -162,6 +162,15 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                         label = { Text(stringResource(R.string.request_reason)) },
                                     )
                                     for ((action, label) in
+                                        listOf(
+                                            "APPROVE" to R.string.request_approve,
+                                            "REJECT" to R.string.request_reject,
+                                            "REQUEST_CHANGES" to R.string.request_return,
+                                        )) {
+                                        if (action != "REQUEST_CHANGES" || step.allowRequestChanges)
+                                            TextButton(
+                                                { confirm = action },
+                                                enabled =
                 }
             }
     }
