@@ -411,5 +411,5 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
         )
     }
     if (canList || canBook)
-        PrimaryAction(stringResource(R.string.request_search_button), valid, search)
+        PrimaryAction(stringResource(R.string.request_search_button), valid, action = search)
 }
