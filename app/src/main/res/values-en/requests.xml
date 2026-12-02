@@ -1,6 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="request_mine">My bookings</string>
+  <string name="request_mine_tab">Mine</string>
+  <string name="request_handled">Handled</string>
   <string name="request_queue">For review</string>
   <string name="request_search">Search by code, room or purpose</string>
   <string name="request_search_button">Search</string>

@@ -24,10 +24,12 @@ internal class BookingRepository(
         day: java.time.LocalDate? = null,
         attention: Boolean = false,
         period: BookingPeriod = BookingPeriod.ALL,
+        handled: Boolean = false,
     ) =
         account.authorized(session, true) {
             val query = PageQuery(page).parameters().toMutableMap()
-            if (!queue) query["requesterId"] = userId
+            if (!queue && !handled) query["requesterId"] = userId
+            else if (handled) query["status"] = "APPROVED"
             else if (attention) query["attention"] = "true" else query["status"] = "SUBMITTED"
             if (search.isNotBlank()) query["search"] = search.trim()
             status?.let { query["status"] = it }
@@ -36,7 +38,7 @@ internal class BookingRepository(
                 query["from"] = it.atStartOfDay(zone).toInstant().toString()
                 query["to"] = it.plusDays(1).atStartOfDay(zone).toInstant().toString()
             }
-            if (day == null && !queue) {
+            if (day == null && !queue && !handled) {
                 when (period) {
                     BookingPeriod.UPCOMING -> query["from"] = java.time.Instant.now().toString()
                     BookingPeriod.PAST -> query["to"] = java.time.Instant.now().toString()
