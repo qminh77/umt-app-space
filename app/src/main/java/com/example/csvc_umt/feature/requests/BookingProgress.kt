@@ -16,6 +16,16 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
         HorizontalDivider()
         Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionHeading(stringResource(R.string.request_timeline))
+            for (task in state.tasks) {
+                Text(
+                    stringResource(R.string.ui_active_approval_step, task.stepName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (state.tasks.isNotEmpty() && !state.writing && !state.loading) {
+                DecisionButtons(onDecision = onDecision)
+            }
             if (
                 state.timeline.isEmpty() &&
                     state.tasks.isEmpty() &&
@@ -40,6 +50,21 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
                 Text(it, style = MaterialTheme.typography.bodyMedium)
             }
             HorizontalDivider(Modifier.padding(top = 5.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DecisionButtons(enabled: Boolean = true, onDecision: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Button({ onDecision("APPROVE") }, enabled = enabled, shape = MaterialTheme.shapes.medium) {
+            Text(stringResource(R.string.request_approve))
+        }
+        for (action in listOf("REQUEST_CHANGES", "REJECT")) {
+            TextButton({ onDecision(action) }, enabled = enabled) {
+                Text(stringResource(decisionLabel(action)))
+            }
         }
     }
 }
