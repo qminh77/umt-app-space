@@ -57,21 +57,13 @@ internal fun TodayBookings(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeading(stringResource(R.string.ui_home_schedule))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf(R.string.rooms_today, R.string.ui_upcoming).forEachIndexed { index, label ->
-                val nextUpcoming = index == 1
-                SegmentedButton(
-                    selected = upcoming == nextUpcoming,
-                    onClick = {
-                        if (upcoming != nextUpcoming) {
-                            upcoming = nextUpcoming
-                            page = 1
-                        }
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    label = { Text(stringResource(label)) },
-                )
+        SectionTabs(
+            listOf(R.string.rooms_today, R.string.ui_upcoming),
+            selected = if (upcoming) 1 else 0,
+        ) { index ->
+            if (upcoming != (index == 1)) {
+                upcoming = index == 1
+                page = 1
             }
         }
         when (val current = result) {

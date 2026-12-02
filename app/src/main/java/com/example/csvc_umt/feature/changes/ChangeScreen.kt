@@ -1,5 +1,6 @@
 package com.example.csvc_umt.feature.changes
 
+import com.microsoft.fluentui.tokenized.controls.Button as FluentButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,10 +42,7 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            PageHeading(
-                stringResource(if (edit) R.string.change_amend else R.string.change_history),
-                if (state.writing) null else back,
-            )
+            BackAction(back, enabled = !state.writing)
             if (state.busy || state.writing) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { error ->
                 FailurePanel(error) {
@@ -128,6 +126,7 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             if (start != null && end != null) SupportingText(rangeLabel(start, end))
                         }
                         val replacements = payload?.get("replacements") as? JsonArray
+                        val unnamed = stringResource(R.string.rooms_unnamed)
                         for (replacement in replacements.orEmpty().filterIsInstance<JsonObject>()) {
                             val from =
                                 (replacement["fromResourceId"] as? JsonPrimitive)?.contentOrNull
@@ -135,8 +134,8 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             val names =
                                 listOfNotNull(from, to).map { id ->
                                     if (id == state.booking.resourceId)
-                                        state.booking.resourceName ?: id
-                                    else state.options.find { it.id == id }?.displayName ?: id
+                                        state.booking.resourceName ?: unnamed
+                                    else state.options.find { it.id == id }?.displayName(unnamed) ?: unnamed
                                 }
                             SupportingText(names.joinToString(" → "))
                         }
@@ -166,7 +165,7 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             request.operation == null &&
                             request.status == "CHANGES_REQUESTED"
                     )
-                        Button({ edit = true }) { Text(stringResource(R.string.change_edit)) }
+                        FluentButton(onClick = { edit = true }, text = stringResource(R.string.change_edit))
                     if (model.policy.hasAny("booking.approve") && context != null)
                         for (task in context.decisionTasks) key(task.taskId) {
                             val step = context.workflow?.tasks?.find { it.taskId == task.taskId }
@@ -221,12 +220,13 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                                 )
                                             },
                                             confirmButton = {
-                                                Button({
-                                                    confirm = null
-                                                    model.decide(task, action, comment)
-                                                }) {
-                                                    Text(stringResource(R.string.request_confirm))
-                                                }
+                                                FluentButton(
+                                                    text = stringResource(R.string.request_confirm),
+                                                    onClick = {
+                                                        confirm = null
+                                                        model.decide(task, action, comment)
+                                                    },
+                                                )
                                             },
                                             dismissButton = {
                                                 TextButton({ confirm = null }) {
@@ -254,6 +254,7 @@ private fun changeLabel(operation: String?) =
 private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: ChangeRequest?) {
     var pending by remember { mutableStateOf<JsonObject?>(null) }
     val booking = state.booking
+    val unnamed = stringResource(R.string.rooms_unnamed)
     val oldStart = Instant.parse(previous?.proposedStartAt ?: booking.startAt).atZone(campusZone)
     val oldEnd = Instant.parse(previous?.proposedEndAt ?: booking.endAt).atZone(campusZone)
     var start by remember { mutableStateOf(oldStart) }
@@ -275,6 +276,9 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
         )
     }
     var room by remember { mutableStateOf(previous?.proposedResourceId ?: booking.resourceId) }
+    val roomLabel = state.options.find { it.id == room }?.displayName(unnamed)
+        ?: booking.resourceName?.takeIf { room == booking.resourceId && it.isNotBlank() }
+        ?: unnamed
     var query by remember { mutableStateOf("") }
     val modes =
         listOf("AMEND", "EMERGENCY_CANCEL", "REPLACE_RESOURCE", "SPLIT").associateWith {
@@ -301,9 +305,9 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
             ChoiceMenu(
                 stringResource(R.string.change_options) +
                     " · " +
-                    (choices.find { it.id == room }?.name ?: booking.resourceName.orEmpty()),
+                    roomLabel,
                 choices,
-                { r: Room -> r.name ?: r.code ?: r.id },
+                { r: Room -> r.displayName(unnamed) },
             ) {
                 room = it.id
             }
@@ -317,7 +321,7 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                     mapOf(
                         "PICKER_RESOURCE" to
                             listOf(
-                                Option(room, selectedRoom?.name ?: booking.resourceName ?: room)
+                                Option(room, roomLabel)
                             ),
                         "PICKER_LOCATION" to
                             listOfNotNull(
@@ -379,8 +383,9 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                     (purpose.isBlank() || purpose.trim().length >= 2)
             else -> true
         }
-    Button(
-        onClick = {
+    PrimaryAction(
+        title = stringResource(R.string.ui_change_review),
+        action = {
             val body = buildJsonObject {
                 put("reason", reason.trim())
                 if (operation != "AMEND") put("operation", operation)
@@ -422,9 +427,7 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                 reason.trim().length >= 2 &&
                 !state.writing &&
                 state.canEditTarget,
-    ) {
-        Text(stringResource(R.string.ui_change_review))
-    }
+    )
     pending?.let { body ->
         AlertDialog(
             onDismissRequest = { pending = null },
@@ -439,11 +442,7 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                         InfoLine(stringResource(R.string.request_participants), people)
                     }
                     if (operation == "REPLACE_RESOURCE" || operation == "AMEND") {
-                        val name =
-                            state.options.find { it.id == room }?.displayName
-                                ?: booking.resourceName
-                                ?: room
-                        InfoLine(stringResource(R.string.nav_rooms), name)
+                        InfoLine(stringResource(R.string.nav_rooms), roomLabel)
                     }
                     if (operation == "SPLIT") {
                         InfoLine(
@@ -455,15 +454,14 @@ private fun ChangeEditor(model: ChangeViewModel, state: ChangeState, previous: C
                 }
             },
             confirmButton = {
-                Button(
-                    {
+                FluentButton(
+                    text = stringResource(R.string.reserve_send),
+                    onClick = {
                         pending = null
                         model.send(body, previous)
                     },
                     enabled = !state.writing,
-                ) {
-                    Text(stringResource(R.string.reserve_send))
-                }
+                )
             },
             dismissButton = {
                 TextButton({ pending = null }) { Text(stringResource(R.string.ui_edit_request)) }
