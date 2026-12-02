@@ -144,4 +144,7 @@ internal interface RoomsApi {
 
     @GET("resource-types") suspend fun types(@Tag s: Session): List<Lookup>
 
+    @GET("calendar/availability")
+    suspend fun available(@Tag s: Session, @QueryMap query: Map<String, String>): Availability
+
 }
