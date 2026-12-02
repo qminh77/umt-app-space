@@ -144,6 +144,41 @@ internal interface RoomsApi {
 
     @GET("resource-types") suspend fun types(@Tag s: Session): List<Lookup>
 
+    @GET("resources/{id}/space-profile")
+    suspend fun profile(@Tag s: Session, @Path("id") id: String): Profile
+
+    @GET("resources/{id}/closures")
+    suspend fun closures(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @QueryMap query: Map<String, String>,
+    ): ClosurePage
+
+    @GET("resources/{id}/assets")
+    suspend fun assets(@Tag s: Session, @Path("id") id: String): List<Asset>
+
+    @GET("resources/{id}/images")
+    suspend fun images(@Tag s: Session, @Path("id") id: String): List<Photo>
+
+    @GET("resources/{id}/booking-images")
+    suspend fun bookingImages(@Tag s: Session, @Path("id") id: String): List<Photo>
+
+    @Streaming
+    @GET("resources/{id}/images/{image}/content")
+    suspend fun image(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @Path("image") image: String,
+    ): ResponseBody
+
+    @Streaming
+    @GET("resources/{id}/booking-images/{image}/content")
+    suspend fun bookingImage(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @Path("image") image: String,
+    ): ResponseBody
+
     @GET("calendar/availability")
     suspend fun available(@Tag s: Session, @QueryMap query: Map<String, String>): Availability
 
