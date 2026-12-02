@@ -38,6 +38,22 @@ class BookingJourneyTest {
     private fun response(request: Request): Response {
         calls += request
         val path = request.url.encodedPath.removePrefix("/api/v1/")
+        if (path == "documents/artifacts/12345678-1234-1234-1234-123456789012/file") {
+            val buffer = java.io.ByteArrayOutputStream()
+            val pdf = android.graphics.pdf.PdfDocument()
+            try {
+                for (number in 1..2) {
+                    val info = android.graphics.pdf.PdfDocument.PageInfo.Builder(300, 400, number).create()
+                    pdf.finishPage(pdf.startPage(info))
+                }
+                pdf.writeTo(buffer)
+            } finally {
+                pdf.close()
+            }
+            return Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
+                .code(200).message("fixture")
+                .body(buffer.toByteArray().toResponseBody("application/pdf".toMediaType())).build()
+        }
         var code = 200
         val body =
             when (request.method + " " + path) {
@@ -89,6 +105,8 @@ class BookingJourneyTest {
                     }
                     requireNotNull(booking).toString()
                 }
+                "GET documents/artifacts" ->
+                    """{"items":[{"id":"12345678-1234-1234-1234-123456789012","entityType":"BOOKING","entityId":"booking-1","documentType":"BOOKING_MINUTES","status":"READY","resultFileId":"pdf"}],"totalPages":1}"""
                 "GET bookings" -> """{"items":[${booking ?: ""}],"page":1,"totalPages":1}"""
                 "GET bookings/booking-1" -> requireNotNull(booking).toString()
                 "GET bookings/booking-1/timeline" ->
@@ -182,6 +200,42 @@ class BookingJourneyTest {
     }
 
     @Test
+    fun approvedRequesterCanReadMinutesAndChangePages() {
+        readApprovedMinutes("self")
+    }
+
+    @Test
+    fun reviewerCanReadMinutesFromHandledTab() {
+        reviewer = true
+        readApprovedMinutes("other")
+        assertTrue(calls.any {
+            it.url.encodedPath.endsWith("/bookings") &&
+                it.url.queryParameter("status") == "APPROVED" &&
+                it.url.queryParameter("requesterId") == null
+        })
+    }
+
+    private fun readApprovedMinutes(requester: String) {
+        booking = Json.parseToJsonElement(
+            """{"id":"booking-1","requesterId":"$requester","resourceId":"room-1","purpose":"Họp khoa",
+            "startAt":"2026-12-11T01:00:00Z","endAt":"2026-12-11T02:00:00Z","version":3,"status":"APPROVED"}"""
+        ).jsonObject
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_requests").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_requests").performClick()
+        if (reviewer) awaitText(text(R.string.request_handled)).performClick()
+        awaitText("Họp khoa").performClick()
+        awaitText(text(R.string.minutes_view)).performScrollTo().performClick()
+        awaitText(context.getString(R.string.minutes_page, 1, 2)).assertExists()
+        awaitText(text(R.string.request_next)).performClick()
+        awaitText(context.getString(R.string.minutes_page, 2, 2)).assertExists()
+        awaitText(text(R.string.minutes_close)).performClick()
+        assertEquals(1, calls.count { it.url.encodedPath.endsWith("/file") })
+    }
+
+    @Test
     fun approvalProgressShowsAssignedStepAndHistoryTogether() {
         reviewer = true
         booking =
@@ -210,6 +264,7 @@ class BookingJourneyTest {
         list.performScrollToNode(hasText(text(R.string.ui_timeline_approved_step)))
         awaitText(text(R.string.ui_timeline_approved_step)).assertExists()
         awaitText("Đã đối chiếu khung giờ").assertExists()
+        assertTrue(calls.none { it.url.encodedPath.contains("/documents/") })
         assertTrue(calls.any { it.url.queryParameter("attention") == "true" })
         assertTrue(calls.none { it.method == "POST" && it.url.encodedPath.endsWith("decision") })
     }
