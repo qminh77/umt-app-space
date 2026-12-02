@@ -60,4 +60,24 @@ internal class BookingRepository(
             api.cancel(session, booking.id, Cancellation(booking.version, reason.trim()))
         }
 
+    suspend fun decide(
+        session: Session,
+        booking: Booking,
+        action: String,
+        comment: String,
+    ): ApiResult<Unit> {
+        val tasks = tasks(session, booking.id)
+        if (tasks is ApiResult.Failure) return tasks
+        val available = (tasks as ApiResult.Success).value
+        if (available.isEmpty()) return ApiResult.Failure(ApiError.FORBIDDEN)
+        if ((action != "APPROVE" || available.any { it.override }) && comment.trim().length < 2)
+            return ApiResult.Failure(ApiError.INVALID_REQUEST)
+        return account.authorized(session, false) {
+            api.decide(
+                session,
+                booking.id,
+                Decision(booking.version, action, comment.trim().ifEmpty { null }),
+            )
+        }
+    }
 }

@@ -142,4 +142,52 @@ internal class RequestsViewModel(
             booking.requesterId == userId &&
             booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")
 
+    fun clearSelection() {
+        if (!state.value.writing) mutable.update { it.copy(selected = emptyMap()) }
+    }
+
+    fun select(booking: Booking) {
+        if (
+            state.value.writing ||
+                !(if (state.value.queue) booking.status == "SUBMITTED" else canCancel(booking))
+        )
+            return
+        mutable.update {
+            it.copy(
+                selected =
+                    it.selected.toMutableMap().apply {
+                        if (containsKey(booking.id)) remove(booking.id)
+                        else put(booking.id, booking)
+                    },
+                results = emptyMap(),
+            )
+        }
+    }
+
+    fun applyDecision(action: String, comment: String) {
+        val current = state.value
+        if (current.writing || current.loading) return
+        val rows = current.detail?.let { listOf(it) } ?: current.selected.values.toList()
+        if (rows.isEmpty()) return
+        if (action == "CANCEL") {
+            if (rows.any { !canCancel(it) } || comment.trim().length !in 2..500) return
+        } else if (
+            action !in setOf("APPROVE", "REJECT", "REQUEST_CHANGES") ||
+                !permissions.hasAny("booking.approve")
+        )
+            return
+        mutable.update { it.copy(writing = true, error = null, results = emptyMap()) }
+        viewModelScope.launch {
+            val results = linkedMapOf<String, ApiResult<Unit>>()
+            for (row in rows) {
+                val result =
+                    if (action == "CANCEL") repository.cancel(session, row, comment)
+                    else repository.decide(session, row, action, comment)
+                results[row.code ?: row.id] = result
+            }
+            mutable.update { it.copy(writing = false, selected = emptyMap()) }
+            if (current.detailId != null) open(current.detailId) else list()
+            mutable.update { it.copy(results = results) }
+        }
+    }
 }
