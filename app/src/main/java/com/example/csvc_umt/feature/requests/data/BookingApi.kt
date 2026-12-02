@@ -52,7 +52,43 @@ internal data class Decision(val version: Int, val action: String, val comment: 
 
 @Serializable internal data class Cancellation(val version: Int, val reason: String)
 
+@Serializable
+internal data class BookingMinutes(
+    val id: String,
+    val entityId: String,
+    val entityType: String,
+    val documentType: String,
+    val status: String,
+    val resultFileId: String? = null,
+    val supersededByArtifactId: String? = null,
+    val revokedAt: String? = null,
+) {
+    fun belongsTo(booking: Booking) =
+        booking.status in setOf("APPROVED", "COMPLETED") &&
+            entityType == "BOOKING" && entityId == booking.id &&
+            documentType == "BOOKING_MINUTES" && supersededByArtifactId == null
+
+    val readable: Boolean
+        get() = status == "READY" && revokedAt == null && !resultFileId.isNullOrBlank() &&
+            id.matches(Regex("[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"))
+}
+
+@Serializable internal data class MinutesPage(val items: List<BookingMinutes>, val totalPages: Int)
+
 internal interface BookingApi {
+    @GET("documents/artifacts?entityType=BOOKING&documentType=BOOKING_MINUTES")
+    suspend fun minutes(
+        @Tag session: Session,
+        @Query("entityId") bookingId: String,
+        @Query("page") page: Int,
+    ): MinutesPage
+
+    @Streaming
+    @Headers("Accept: application/pdf")
+    @GET("documents/artifacts/{id}/file")
+    suspend fun minutesFile(@Tag session: Session, @Path("id") id: String): okhttp3.ResponseBody
+
+
     @GET("bookings")
     suspend fun list(@Tag session: Session, @QueryMap query: Map<String, String>): BookingPage
 
