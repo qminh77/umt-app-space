@@ -1,5 +1,6 @@
 package com.example.csvc_umt
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -15,10 +16,26 @@ import com.example.csvc_umt.app.UmtSpaceApp
 import com.example.csvc_umt.core.ui.Appearance
 import com.example.csvc_umt.core.ui.UmtSpaceTheme
 import com.example.csvc_umt.feature.account.AccountViewModel
+import com.example.csvc_umt.feature.notifications.InboxAlerts
 
 class BookingActivity : AppCompatActivity() {
+    private var openInbox by mutableStateOf(false)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveInboxIntent(intent)
+    }
+
+    private fun receiveInboxIntent(intent: Intent) {
+        if (intent.action == InboxAlerts.OPEN_INBOX) {
+            openInbox = true
+            intent.action = null
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        receiveInboxIntent(intent)
         enableEdgeToEdge()
         val container = (application as UmtSpaceApplication).container
         val factory =
@@ -58,7 +75,10 @@ class BookingActivity : AppCompatActivity() {
             UmtSpaceTheme(darkTheme = dark) {
                 val appViewModel: AppViewModel = viewModel(factory = factory)
                 val account: AccountViewModel = viewModel(factory = factory)
-                UmtSpaceApp(appViewModel, container, account, appearance) { selected ->
+                UmtSpaceApp(
+                    appViewModel, container, account, appearance,
+                    openInbox = openInbox, inboxOpened = { openInbox = false },
+                ) { selected ->
                     appearance = selected
                     preferences.edit().putString("appearance", selected.name).apply()
                 }

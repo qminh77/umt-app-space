@@ -30,6 +30,7 @@ fun HomeScreen(
     destinations: List<Destination>,
     onOpen: (Destination) -> Unit,
     onRetry: () -> Unit,
+    inboxUnread: Int = 0,
     today: @Composable () -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -79,6 +80,18 @@ fun HomeScreen(
                         PrimaryAction(stringResource(R.string.auth_sign_in), icon = R.drawable.ic_account) {
                             onOpen(Destination.ACCOUNT)
                         }
+                }
+            }
+        }
+        if (Destination.INBOX in destinations) {
+            DestinationCard(onClick = { onOpen(Destination.INBOX) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(R.drawable.ic_inbox)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(stringResource(R.string.inbox_title), style = MaterialTheme.typography.titleMedium)
+                        if (inboxUnread > 0) SupportingText(stringResource(R.string.inbox_unread_count, inboxUnread))
+                    }
+                    UiIcon(R.drawable.ic_arrow)
                 }
             }
         }

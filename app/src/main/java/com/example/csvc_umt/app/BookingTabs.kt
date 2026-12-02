@@ -13,6 +13,7 @@ import com.example.csvc_umt.core.ui.*
 import com.example.csvc_umt.feature.account.AccountViewModel
 import com.example.csvc_umt.feature.changes.*
 import com.example.csvc_umt.feature.requests.*
+import com.example.csvc_umt.feature.notifications.NoticeDestination
 import com.example.csvc_umt.feature.requests.data.Booking
 import com.example.csvc_umt.feature.requests.data.canOpenRooms
 import com.example.csvc_umt.feature.reservation.*
@@ -37,6 +38,8 @@ internal fun BookingTab(
     consumedBooking: () -> Unit = {},
     showBooking: ((String) -> Unit)? = null,
     findRoom: (() -> Unit)? = null,
+    requestedRoomDestination: NoticeDestination? = null,
+    consumeRoomDestination: () -> Unit = {},
 ) {
     val accountState by account.state.collectAsStateWithLifecycle()
     val user = accountState.profile
@@ -60,6 +63,14 @@ internal fun BookingTab(
             if (roomsTab) {
                 val model: RoomsViewModel = viewModel {
                     RoomsViewModel(rooms, session, state.permissions)
+                }
+                LaunchedEffect(requestedRoomDestination) {
+                    when (val target = requestedRoomDestination) {
+                        is NoticeDestination.Room -> if (state.permissions.hasAny("resource.view")) model.open(Room(target.id))
+                        NoticeDestination.Calendar -> model.calendar(null)
+                        else -> Unit
+                    }
+                    if (requestedRoomDestination != null) consumeRoomDestination()
                 }
                 RoomsScreen(model, showBooking) { room, range ->
                     openEditor(EditorTarget(room, range))
