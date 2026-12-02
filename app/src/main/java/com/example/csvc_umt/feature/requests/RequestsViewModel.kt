@@ -20,6 +20,7 @@ internal data class RequestsState(
     val items: List<Booking> = emptyList(),
     val detailId: String? = null,
     val detail: Booking? = null,
+    val minutes: ApiResult<BookingMinutes?>? = null,
     val timeline: List<TimelineItem> = emptyList(),
     val tasks: List<DecisionTask> = emptyList(),
     val loading: Boolean = true,
@@ -109,6 +110,7 @@ internal class RequestsViewModel(
             it.copy(
                 detailId = id,
                 detail = null,
+                minutes = null,
                 timeline = emptyList(),
                 tasks = emptyList(),
                 loading = true,
@@ -140,7 +142,21 @@ internal class RequestsViewModel(
                                 ?: (tasks as? ApiResult.Failure)?.error,
                     )
                 }
+                if (booking.id == id && booking.status in setOf("APPROVED", "COMPLETED") &&
+                    permissions.hasAny("booking.view")
+                ) {
+                    val minutes = repository.minutes(session, booking)
+                    mutable.update { if (it.detailId == id) it.copy(minutes = minutes) else it }
+                }
             }
+    }
+
+    suspend fun readMinutes(booking: Booking, file: BookingMinutes): ApiResult<ByteArray> {
+        val current = state.value
+        if (!permissions.hasAny("booking.view") || current.detail != booking ||
+            current.detailId != booking.id || (current.minutes as? ApiResult.Success)?.value != file
+        ) return ApiResult.Failure(ApiError.FORBIDDEN)
+        return repository.minutesFile(session, booking, file)
     }
 
     fun canEdit(booking: Booking) =
