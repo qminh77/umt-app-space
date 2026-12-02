@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <dimen name="page_margin">24dp</dimen>
+    <dimen name="card_radius">20dp</dimen>
+    <dimen name="button_radius">14dp</dimen>
+</resources>
