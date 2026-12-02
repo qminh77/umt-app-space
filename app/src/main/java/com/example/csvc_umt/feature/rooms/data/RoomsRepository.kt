@@ -8,6 +8,7 @@ import com.example.csvc_umt.feature.account.data.AccountRepository
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 
 internal data class RoomFilter(
     val search: String = "",
@@ -28,7 +29,8 @@ internal data class CalendarFilter(
 internal class RoomsRepository(private val api: RoomsApi, private val account: AccountRepository) {
     suspend fun rooms(s: Session, filter: RoomFilter, page: Int) =
         account.authorized(s, true) {
-            val query = PageQuery(page).parameters().toMutableMap()
+            val pagination = PageQuery(page)
+            val query = pagination.parameters().toMutableMap()
             if (filter.search.isNotBlank()) query["search"] = filter.search.trim()
             filter.location?.let { query["locationId"] = it }
             if (filter.slot == null) {
@@ -40,10 +42,44 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
                 query["startAt"] = filter.slot.startAt
                 query["endAt"] = filter.slot.endAt
                 filter.participants?.let { query["participants"] = it.toString() }
-                if (filter.equipment.isNotBlank()) query["featureKeyword"] = filter.equipment.trim()
+                val equipment = filter.equipment.trim()
+                if (equipment.isNotEmpty()) {
+                    return@authorized roomsWithAsset(s, query, pagination, equipment)
+                }
                 val result = api.available(s, query)
                 RoomPage(result.resources, result.totalPages)
             }
+        }
+
+    private suspend fun roomsWithAsset(
+        session: Session,
+        query: Map<String, String>,
+        pagination: PageQuery,
+        keyword: String,
+    ): RoomPage {
+        val matches = mutableListOf<Room>()
+        var sourcePage = 1
+        do {
+            val result = api.available(session, query + ("page" to sourcePage.toString()))
+            matches += result.resources.filter { hasAsset(session, it.id, keyword) }
+            sourcePage++
+        } while (sourcePage <= result.totalPages)
+        val offset = (pagination.page - 1) * pagination.limit
+        val pages = (matches.size + pagination.limit - 1) / pagination.limit
+        return RoomPage(matches.drop(offset).take(pagination.limit), pages.coerceAtLeast(1))
+    }
+
+    private suspend fun hasAsset(session: Session, roomId: String, keyword: String): Boolean =
+        try {
+            api.assets(session, roomId).any { asset ->
+                asset.title?.contains(keyword, ignoreCase = true) == true ||
+                    asset.code?.contains(keyword, ignoreCase = true) == true
+            }
+        } catch (error: HttpException) {
+            // Booking scope can include rooms whose inventory the user cannot view.
+            if (error.code() != 403 && error.code() != 404) throw error
+            error.response()?.errorBody()?.close()
+            false
         }
 
     suspend fun locations(s: Session) = account.authorized(s, true) { api.locations(s) }
