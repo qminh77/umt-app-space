@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Thông báo</string>
+    <string name="inbox_unread_count">Chưa đọc · %1$d</string>
+    <string name="inbox_all">Tất cả</string>
+    <string name="inbox_unread">Chưa đọc</string>
+    <string name="inbox_refresh">Làm mới</string>
+    <string name="inbox_read_all">Đọc tất cả</string>
+    <string name="inbox_read_one">Đánh dấu đã đọc</string>
+    <string name="inbox_empty">Bạn chưa có thông báo.</string>
+    <string name="inbox_empty_unread">Bạn đã đọc hết thông báo.</string>
+    <string name="inbox_unavailable">Nội dung không khả dụng</string>
+    <string name="inbox_details">Xem chi tiết</string>
+    <string name="inbox_no_details">Thông báo này không có nội dung bổ sung.</string>
+    <string name="inbox_open_booking">Xem chi tiết đặt phòng</string>
+    <string name="inbox_previous">Trang trước</string>
+    <string name="inbox_next">Trang sau</string>
+    <string name="inbox_page">%1$d / %2$d</string>
+    <string name="inbox_system_message">Bạn có thông báo mới. Mở ứng dụng để xem.</string>
+    <string name="inbox_enable_alerts">Bật thông báo trên thiết bị</string>
+    <string name="inbox_open_room">Xem chi tiết phòng</string>
+    <string name="inbox_open_calendar">Xem lịch</string>
+    <string name="inbox_manage_alerts">Cài đặt thông báo thiết bị</string>
+</resources>

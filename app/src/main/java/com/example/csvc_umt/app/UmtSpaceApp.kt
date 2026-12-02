@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +34,9 @@ import com.example.csvc_umt.core.ui.Appearance
 import com.example.csvc_umt.core.ui.ScreenContent
 import com.example.csvc_umt.feature.account.AccountScreen
 import com.example.csvc_umt.feature.home.HomeScreen
+import com.example.csvc_umt.feature.notifications.InboxModel
+import com.example.csvc_umt.feature.notifications.InboxScreen
+import com.example.csvc_umt.feature.notifications.NoticeDestination
 
 @Composable
 internal fun UmtSpaceApp(
@@ -40,6 +44,8 @@ internal fun UmtSpaceApp(
     container: AppContainer,
     account: com.example.csvc_umt.feature.account.AccountViewModel,
     appearance: Appearance = Appearance.SYSTEM,
+    openInbox: Boolean = false,
+    inboxOpened: () -> Unit = {},
     setAppearance: (Appearance) -> Unit = {},
 ) {
     val loadedState by viewModel.state.collectAsStateWithLifecycle()
@@ -60,8 +66,23 @@ internal fun UmtSpaceApp(
             }
         }
     }
+    val canOpenInbox = Destination.INBOX.isAvailable(state.status == AccessStatus.READY, state.permissions)
+    LaunchedEffect(session.generation, canOpenInbox) {
+        if (!canOpenInbox) container.inboxAlerts.cancel()
+    }
     androidx.compose.runtime.key(session.generation, state.permissions) {
+        val scope = rememberCoroutineScope()
+        val inbox = if (canOpenInbox) remember(container, session, state.permissions, scope) {
+            InboxModel(requireNotNull(container.notifications), session, state.permissions, scope, container.inboxAlerts)
+        } else null
+        val inboxState = inbox?.state?.collectAsStateWithLifecycle()?.value
+        LaunchedEffect(inbox, lifecycle) {
+            if (inbox != null) lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                inbox.observe()
+            }
+        }
         var requestedBooking by remember { mutableStateOf<String?>(null) }
+        var requestedRoomDestination by remember { mutableStateOf<NoticeDestination?>(null) }
         UmtSpaceNavigation(
             state,
             { AccountScreen(state, account, viewModel::retry, appearance, setAppearance) },
@@ -72,6 +93,8 @@ internal fun UmtSpaceApp(
                     container,
                     session,
                     account,
+                    requestedRoomDestination = requestedRoomDestination,
+                    consumeRoomDestination = { requestedRoomDestination = null },
                     showBooking =
                         if (state.permissions.hasAny("booking.view"))
                             ({
@@ -137,6 +160,25 @@ internal fun UmtSpaceApp(
                     )
                 }
             },
+            inboxContent = { open, back ->
+                inbox?.let {
+                    InboxScreen(it, container.inboxAlerts, back) { target ->
+                        when (target) {
+                            is NoticeDestination.Booking -> {
+                                requestedBooking = target.id
+                                open(Destination.REQUESTS)
+                            }
+                            is NoticeDestination.Room, NoticeDestination.Calendar -> {
+                                requestedRoomDestination = target
+                                open(Destination.ROOMS)
+                            }
+                        }
+                    }
+                }
+            },
+            inboxUnread = inboxState?.unread ?: 0,
+            openInbox = openInbox,
+            inboxOpened = inboxOpened,
             onRetry = viewModel::retry,
         )
     }
@@ -151,6 +193,10 @@ fun UmtSpaceNavigation(
     requestsContent: @Composable ((Destination) -> Unit) -> Unit,
     operationsContent: @Composable ((Destination) -> Unit) -> Unit = {},
     today: @Composable ((Destination) -> Unit) -> Unit = {},
+    inboxContent: @Composable ((Destination) -> Unit, () -> Unit) -> Unit = { _, _ -> },
+    inboxUnread: Int = 0,
+    openInbox: Boolean = false,
+    inboxOpened: () -> Unit = {},
     onRetry: () -> Unit,
 ) {
     val navController = rememberNavController()
@@ -167,6 +213,12 @@ fun UmtSpaceNavigation(
                 launchSingleTop = true
                 restoreState = true
             }
+        }
+    }
+    LaunchedEffect(openInbox, route, destinations) {
+        if (openInbox && route != null && Destination.INBOX in destinations) {
+            open(Destination.INBOX)
+            inboxOpened()
         }
     }
     LaunchedEffect(route, destinations) {
@@ -186,7 +238,7 @@ fun UmtSpaceNavigation(
                     containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 1.dp,
                 ) {
-                    for (destination in destinations) {
+                    for (destination in destinations.filterNot { it == Destination.INBOX }) {
                         NavigationBarItem(
                             modifier = Modifier.testTag("nav_${destination.route}"),
                             selected = route == destination.route,
@@ -225,7 +277,12 @@ fun UmtSpaceNavigation(
                 modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
             ) {
                 composable(Destination.HOME.route) {
-                    HomeScreen(state, destinations, open, onRetry) { today(open) }
+                    HomeScreen(state, destinations, open, onRetry, inboxUnread) { today(open) }
+                }
+                composable(Destination.INBOX.route) {
+                    GuardedScreen(Destination.INBOX in destinations) {
+                        inboxContent(open) { navController.popBackStack() }
+                    }
                 }
                 composable(Destination.ACCOUNT.route) { accountContent() }
                 composable(Destination.ROOMS.route) {
@@ -259,5 +316,6 @@ private fun Destination.icon(): Int =
         Destination.ROOMS -> R.drawable.ic_rooms
         Destination.REQUESTS -> R.drawable.ic_requests
         Destination.OPERATIONS -> R.drawable.ic_operations
+        Destination.INBOX -> R.drawable.ic_inbox
         Destination.ACCOUNT -> R.drawable.ic_account
     }

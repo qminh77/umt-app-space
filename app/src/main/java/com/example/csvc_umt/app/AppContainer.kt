@@ -6,6 +6,9 @@ import com.example.csvc_umt.core.network.*
 import com.example.csvc_umt.core.session.*
 import com.example.csvc_umt.feature.account.data.*
 import com.example.csvc_umt.feature.changes.data.*
+import com.example.csvc_umt.feature.notifications.InboxAlerts
+import com.example.csvc_umt.feature.notifications.data.NotificationApi
+import com.example.csvc_umt.feature.notifications.data.NotificationRepository
 import com.example.csvc_umt.feature.requests.data.BookingApi
 import com.example.csvc_umt.feature.requests.data.BookingRepository
 import com.example.csvc_umt.feature.reservation.data.*
@@ -29,6 +32,10 @@ internal constructor(
                 tokens ?: KeystoreRefreshTokens(context, it.baseUrl().toString()),
             )
         }
+    internal val inboxAlerts = InboxAlerts(context, sessions)
+    internal val notifications = accounts?.let {
+        NotificationRepository(requireNotNull(retrofit).create(NotificationApi::class.java), it)
+    }
     internal val bookings =
         accounts?.let { account ->
             BookingRepository(requireNotNull(retrofit).create(BookingApi::class.java), account)
