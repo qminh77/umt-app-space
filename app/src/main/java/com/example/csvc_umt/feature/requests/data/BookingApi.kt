@@ -53,35 +53,35 @@ internal data class Decision(val version: Int, val action: String, val comment: 
 @Serializable internal data class Cancellation(val version: Int, val reason: String)
 
 @Serializable
-internal data class BookingMinutes(
-    val id: String,
-    val entityId: String,
-    val entityType: String,
-    val documentType: String,
-    val status: String,
-    val resultFileId: String? = null,
-    val supersededByArtifactId: String? = null,
-    val revokedAt: String? = null,
-) {
-    fun belongsTo(booking: Booking) =
-        booking.status in setOf("APPROVED", "COMPLETED") &&
-            entityType == "BOOKING" && entityId == booking.id &&
-            documentType == "BOOKING_MINUTES" && supersededByArtifactId == null
-
-    val readable: Boolean
-        get() = status == "READY" && revokedAt == null && !resultFileId.isNullOrBlank() &&
-            id.matches(Regex("[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"))
+internal enum class PublicationStatus {
+    SOURCE_NOT_READY, NOT_ISSUED, QUEUED, PROCESSING, READY, FAILED, REVOKED
 }
 
-@Serializable internal data class MinutesPage(val items: List<BookingMinutes>, val totalPages: Int)
+@Serializable
+internal data class Publication(val status: PublicationStatus, val artifactId: String? = null)
+
+@Serializable
+internal data class DocumentRecord(val artifactId: String, val documentType: String)
+
+@Serializable
+internal data class BookingRecords(val records: List<DocumentRecord>)
+
+internal data class BookingMinutes(
+    val bookingId: String,
+    val status: PublicationStatus,
+    val record: DocumentRecord? = null,
+) {
+    val readable: Boolean
+        get() = status == PublicationStatus.READY && record?.documentType == "BOOKING_MINUTES" &&
+            record.artifactId.matches(Regex("[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"))
+}
 
 internal interface BookingApi {
-    @GET("documents/artifacts?entityType=BOOKING&documentType=BOOKING_MINUTES")
-    suspend fun minutes(
-        @Tag session: Session,
-        @Query("entityId") bookingId: String,
-        @Query("page") page: Int,
-    ): MinutesPage
+    @GET("documents/business/BOOKING/{id}/publication")
+    suspend fun publication(@Tag session: Session, @Path("id") id: String): Publication
+
+    @GET("documents/business/BOOKING/{id}/record")
+    suspend fun records(@Tag session: Session, @Path("id") id: String): BookingRecords
 
     @Streaming
     @Headers("Accept: application/pdf")
