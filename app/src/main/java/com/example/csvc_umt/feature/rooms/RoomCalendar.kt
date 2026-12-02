@@ -53,7 +53,7 @@ internal fun RoomCalendar(
         item { PageHeading(stringResource(R.string.rooms_calendar), model::back) }
         state.room?.let { room -> item { SupportingText(room.displayName) } }
         item {
-            ContentSection {
+            PanelCard {
                 if (canView) {
                     val labels =
                         listOf(
@@ -100,7 +100,7 @@ internal fun RoomCalendar(
                     }) {
                         UiIcon(R.drawable.ic_back, stringResource(R.string.request_previous))
                     }
-                    DateControl(R.string.rooms_date, state.date) { model.calendar(state.room, it) }
+                    DateControl(R.string.rooms_date, state.date, Modifier.weight(1f)) { model.calendar(state.room, it) }
                     IconButton({
                         model.calendar(state.room, moveDate(state.date, state.mode, 1))
                     }) {
@@ -137,7 +137,7 @@ internal fun RoomCalendar(
         for ((date, rows) in events) {
             item(key = "date-$date") { SectionHeading(formattedDate(date)) }
             items(rows, key = CalendarEvent::id) { event ->
-                ListRow({ selectedEvent = event }) {
+                DestinationCard({ selectedEvent = event }) {
                     Text(
                         event.title?.takeIf(String::isNotBlank)
                             ?: stringResource(R.string.rooms_busy),
@@ -163,7 +163,7 @@ internal fun RoomCalendar(
             val label =
                 slot.eventTitle?.takeIf(String::isNotBlank)
                     ?: stringResource(if (free) R.string.rooms_free else R.string.rooms_busy)
-            ContentSection {
+            PanelCard {
                 Text(
                     rangeLabel(slot.startAt, slot.endAt),
                     style = MaterialTheme.typography.titleMedium,
@@ -173,7 +173,11 @@ internal fun RoomCalendar(
                     if (free) colors.primaryContainer else colors.surfaceVariant,
                     if (free) colors.onPrimaryContainer else colors.onSurfaceVariant,
                 )
-                if (free && Instant.parse(slot.startAt) > Instant.now()) {
+                if (
+                    free &&
+                    model.policy.hasAny("booking.create") &&
+                    Instant.parse(slot.startAt) > Instant.now()
+                ) {
                     state.room?.let { room ->
                         PrimaryAction(stringResource(R.string.ui_book_slot)) {
                             reserve(room, TimeRange(slot.startAt, slot.endAt))
