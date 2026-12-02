@@ -1,0 +1,20 @@
+<resources>
+    <string name="nav_operations">Vận hành</string>
+    <string name="open_queue">Phòng cần mở</string>
+    <string name="open_count">Phòng cần mở (%1$d)</string>
+    <string name="open_room">Mở phòng</string>
+    <string name="open_from">Được mở từ</string>
+    <string name="open_requester">Người đặt</string>
+    <string name="open_purpose">Mục đích</string>
+    <string name="open_none">Hiện không có phòng cần mở.</string>
+    <string name="open_assets">Bàn giao tài sản</string>
+    <string name="open_check_assets">Đánh dấu từng tài sản sau khi đã bàn giao đủ số lượng.</string>
+    <string name="open_item">%1$s · %2$s × %3$d</string>
+    <string name="open_note">Ghi chú khi mở phòng (không bắt buộc)</string>
+    <string name="open_length">%1$d/500</string>
+    <string name="open_confirm">Xác nhận mở phòng</string>
+    <string name="open_question">Bạn đã mở cửa %1$s và bàn giao đầy đủ cho người sử dụng?</string>
+    <string name="open_accept">Đã mở và bàn giao</string>
+    <string name="open_success">Đã ghi nhận mở phòng</string>
+    <string name="open_time">Đã mở lúc</string>
+</resources>

@@ -99,6 +99,25 @@ internal fun UmtSpaceApp(
                         else null,
                 )
             },
+            operationsContent = { open ->
+                val model = androidx.lifecycle.viewmodel.compose.viewModel<com.example.csvc_umt.feature.requests.OpeningViewModel> {
+                    com.example.csvc_umt.feature.requests.OpeningViewModel(
+                        requireNotNull(container.bookings).openings, session, state.permissions,
+                        standalone = true,
+                    )
+                }
+                val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+                LaunchedEffect(model, lifecycle) {
+                    lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                        model.observe()
+                    }
+                }
+                val operations by model.state.collectAsStateWithLifecycle()
+                com.example.csvc_umt.feature.requests.OpeningScreen(operations, model) { id ->
+                    requestedBooking = id
+                    open(Destination.REQUESTS)
+                }
+            },
             today = { open ->
                 val user = accountState.profile
                 if (
@@ -130,6 +149,7 @@ fun UmtSpaceNavigation(
     accountContent: @Composable () -> Unit,
     roomsContent: @Composable ((Destination) -> Unit) -> Unit,
     requestsContent: @Composable ((Destination) -> Unit) -> Unit,
+    operationsContent: @Composable ((Destination) -> Unit) -> Unit = {},
     today: @Composable ((Destination) -> Unit) -> Unit = {},
     onRetry: () -> Unit,
 ) {
@@ -211,6 +231,9 @@ fun UmtSpaceNavigation(
                 composable(Destination.ROOMS.route) {
                     GuardedScreen(Destination.ROOMS in destinations) { roomsContent(open) }
                 }
+                composable(Destination.OPERATIONS.route) {
+                    GuardedScreen(Destination.OPERATIONS in destinations) { operationsContent(open) }
+                }
                 composable(Destination.REQUESTS.route) {
                     GuardedScreen(Destination.REQUESTS in destinations) { requestsContent(open) }
                 }
@@ -235,5 +258,6 @@ private fun Destination.icon(): Int =
         Destination.HOME -> R.drawable.ic_home
         Destination.ROOMS -> R.drawable.ic_rooms
         Destination.REQUESTS -> R.drawable.ic_requests
+        Destination.OPERATIONS -> R.drawable.ic_operations
         Destination.ACCOUNT -> R.drawable.ic_account
     }

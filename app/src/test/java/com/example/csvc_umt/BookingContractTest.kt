@@ -443,4 +443,97 @@ class BookingContractTest {
         val result = bookings.minutesFile(session, completed, record) as ApiResult.Success
         Assert.assertArrayEquals(pdf.toByteArray(), result.value)
     }
+
+    private val operator = PermissionPolicy(listOf("booking.view", "booking.openRoom"))
+    private val approvedSlot = row.copy(
+        status = "APPROVED", workflowState = "APPROVED", assetLoanSummary = LoanSummary(0, 0),
+        allowedActions = listOf("OPEN_ROOM"), operationPolicy = OpeningPolicy(12),
+    )
+    private val time = java.time.Instant.parse("2026-11-17T23:48:00Z")
+    private val operations get() = OpeningRepository(
+        createRetrofit(server.url("/api/v1/"), createHttpClient(server.url("/api/v1/"), sessions))
+            .create(BookingApi::class.java), account,
+    ) { time }
+
+    @Test
+    fun openingUsesLinkedApprovalAndExactPolicyBoundaries() {
+        val slot = requireNotNull(approvedSlot.opening(OpeningPolicy(60)))
+        Assert.assertFalse(slot.active(time.minusMillis(1)))
+        Assert.assertTrue(slot.active(time))
+        Assert.assertTrue(slot.active(slot.until))
+        Assert.assertFalse(slot.active(slot.until.plusMillis(1)))
+        for (blocked in listOf(
+            approvedSlot.copy(status = "SUBMITTED"), approvedSlot.copy(workflowState = null),
+            approvedSlot.copy(workflowState = "RUNNING"), approvedSlot.copy(roomOpenedAt = "now"),
+            approvedSlot.copy(roomClosedAt = "now"), approvedSlot.copy(startAt = "invalid"),
+            approvedSlot.copy(operationPolicy = null), approvedSlot.copy(assetLoanSummary = LoanSummary(1, 0)),
+        )) Assert.assertNull(blocked.opening(null))
+    }
+
+    @Test
+    fun candidatePermissionDoesNotGrantRoomScope() = runBlocking {
+        val api = operations
+        val denied = ApiResult.Failure(ApiError.FORBIDDEN)
+        Assert.assertEquals(denied, api.available(session, PermissionPolicy(listOf("booking.view", "booking.approve"))))
+        Assert.assertEquals(denied, api.available(session, PermissionPolicy(listOf("booking.openRoom"))))
+        Assert.assertEquals(0, server.requestCount)
+        val page = BookingPage(listOf(approvedSlot), 1, 1)
+        reply(Json.encodeToString(page))
+        reply(Json.encodeToString(page))
+        reply(Json.encodeToString(approvedSlot.copy(allowedActions = listOf("CLOSE_ROOM"))))
+        Assert.assertEquals(ApiResult.Success(OpeningQueue(emptyList(), null)), api.available(session, operator))
+        val query = requireNotNull(server.takeRequest().requestUrl)
+        Assert.assertEquals("-420", query.queryParameter("timezoneOffsetMinutes"))
+        Assert.assertEquals("2026-11-18", query.queryParameter("date"))
+        Assert.assertNull(query.queryParameter("requesterId"))
+        Assert.assertEquals("true", query.queryParameter("operationPending"))
+        Assert.assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun missingRowPolicyUsesWebFallbackAndSchedulesOpeningWithoutDetailAccess() = runBlocking {
+        val page = BookingPage(listOf(approvedSlot.copy(operationPolicy = null)), 1, 1)
+        reply(Json.encodeToString(page))
+        reply(Json.encodeToString(BookingPage(emptyList(), 1, 1)))
+        reply("""{"roomOpenWindowMinutes":5}""")
+        Assert.assertEquals(ApiResult.Success(OpeningQueue(emptyList(), time.plusSeconds(420))),
+            operations.available(session, operator))
+        repeat(2) { server.takeRequest() }
+        Assert.assertEquals("/api/v1/bookings/operations-policy", server.takeRequest().path)
+    }
+
+    @Test
+    fun handoverBlocksPendingLoansAndRevalidatesBeforePosting() = runBlocking {
+        val api = operations
+        val b = approvedSlot.copy(assetLoanSummary = LoanSummary(0, 1))
+        val slot = requireNotNull(b.opening(null))
+        val line = HandoverItem("83c74554-349f-4be1-b390-484d099086c5", "RESERVED", "Projector", "P1", 1)
+        val lines = Json.encodeToString(listOf(OpeningLoan("APPROVED", listOf(line))))
+        reply(Json.encodeToString(b))
+        reply("""[{"status":"REQUESTED","items":[]}]""")
+        Assert.assertEquals(ApiResult.Failure(ApiError.CONFLICT), api.prepare(session, slot, operator))
+        reply(Json.encodeToString(b))
+        reply(lines)
+        val review = (api.prepare(session, slot, operator) as ApiResult.Success).value
+        Assert.assertEquals(ApiResult.Failure(ApiError.INVALID_REQUEST), api.confirm(session, review, emptySet(), ""))
+        Assert.assertEquals(4, server.requestCount)
+        reply("""{"actions":["booking.view"]}""")
+        Assert.assertEquals(ApiResult.Failure(ApiError.FORBIDDEN), api.confirm(session, review, setOf(line.id), ""))
+        val permissions = """{"actions":["booking.view","booking.openRoom"]}"""
+        reply(permissions)
+        reply(Json.encodeToString(b.copy(version = 9)))
+        Assert.assertEquals(ApiResult.Failure(ApiError.CONFLICT), api.confirm(session, review, setOf(line.id), ""))
+        reply(permissions)
+        reply(Json.encodeToString(b))
+        reply(lines)
+        reply("{}", 409)
+        Assert.assertEquals(ApiResult.Failure(ApiError.CONFLICT), api.confirm(session, review, setOf(line.id), " ok "))
+        repeat(10) { Assert.assertEquals("GET", server.takeRequest().method) }
+        val post = server.takeRequest()
+        Assert.assertEquals("/api/v1/bookings/b/operation", post.path)
+        Assert.assertEquals("POST", post.method)
+        Assert.assertEquals(Json.parseToJsonElement(
+            """{"action":"OPEN_ROOM","version":7,"note":"ok","handedOverLoanLineIds":["${line.id}"]}"""
+        ), Json.parseToJsonElement(post.body.readUtf8()))
+    }
 }

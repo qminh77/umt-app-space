@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.csvc_umt.R
 import com.example.csvc_umt.core.network.ApiResult
 import com.example.csvc_umt.core.ui.*
@@ -101,12 +104,31 @@ internal fun BookingRow(
 @Composable
 internal fun RequestsScreen(
     model: RequestsViewModel,
+    openingModel: OpeningViewModel?,
     canApprove: Boolean,
     findRoom: (() -> Unit)? = null,
     changes: (Booking) -> Unit,
     edit: (Booking) -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(openingModel, lifecycle) {
+        if (openingModel != null) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            openingModel.observe()
+        }
+    }
+    val openings = openingModel?.state?.collectAsStateWithLifecycle()?.value
+    LaunchedEffect(openings?.opened) {
+        if (openings?.opened != null) {
+            model.state.value.detailId?.let(model::open) ?: model.list()
+        }
+    }
+    if (openingModel != null && openings != null &&
+        (openings.inQueue || openings.target != null || openings.opened != null)
+    ) {
+        OpeningScreen(openings, openingModel, model::open)
+        return
+    }
     val detail = state.detailId != null
     var query by remember(state.queue, state.handled) { mutableStateOf(state.query) }
     var selecting by
@@ -144,6 +166,24 @@ internal fun RequestsScreen(
                     ),
                     back = if (detail) back else null,
                 )
+            }
+            if (openingModel != null && openings != null && !state.writing) {
+                openings.error?.let { item { FailurePanel(it, openingModel::reload) } }
+                if (!detail && openings.slots.isNotEmpty()) {
+                    item {
+                        ListRow(openingModel::queue) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.open_count, openings.slots.size),
+                                    Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                UiIcon(R.drawable.ic_arrow)
+                            }
+                        }
+                    }
+                }
             }
             if (!detail)
                 item {
@@ -339,6 +379,19 @@ internal fun RequestsScreen(
                             }
                             val reason = booking.cancellationReason ?: booking.decisionComment
                             reason?.let { InfoLine(stringResource(R.string.request_reason), it) }
+                        }
+                    }
+                    booking.roomOpenedAt?.let { time ->
+                        item { InfoLine(stringResource(R.string.open_time), localTime(time)) }
+                    }
+                    if (!state.writing && !state.loading && openingModel != null) {
+                        openings?.slots?.firstOrNull {
+                            it.booking.id == booking.id && it.booking.version == booking.version &&
+                                "OPEN_ROOM" in booking.allowedActions && booking.roomOpenedAt == null
+                        }?.let { slot ->
+                            item {
+                                PrimaryAction(stringResource(R.string.open_room)) { openingModel.select(slot) }
+                            }
                         }
                     }
                     state.minutes?.let { result ->

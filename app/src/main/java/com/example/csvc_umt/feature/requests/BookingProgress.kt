@@ -78,6 +78,7 @@ private fun timelineLabel(action: String): String {
             "booking.submit" -> R.string.ui_timeline_created
             "booking.resubmit",
             "booking.resubmitted" -> R.string.ui_timeline_resubmitted
+            "booking.openRoom", "booking.open_room", "booking.room_opened", "OPEN_ROOM" -> R.string.open_success
             "booking.approved" -> R.string.status_approved
             "booking.approve" -> R.string.ui_timeline_approved_step
             "booking.rejected",

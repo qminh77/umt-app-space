@@ -24,6 +24,15 @@ internal data class Booking(
     val bookingPurposeKey: String? = null,
     val formData: JsonObject? = null,
     val pendingChangeRequest: Boolean = false,
+    val workflowState: String? = null,
+    val workflow: WorkflowStatus? = null,
+    val roomOpenedAt: String? = null,
+    val roomClosedAt: String? = null,
+    val allowedActions: List<String> = emptyList(),
+    val resourceIds: List<String> = emptyList(),
+    val operationPolicy: OpeningPolicy? = null,
+    val assetLoanSummary: LoanSummary? = null,
+    val requesterName: String? = null,
 )
 
 @Serializable
@@ -77,6 +86,15 @@ internal data class BookingMinutes(
 }
 
 internal interface BookingApi {
+    @GET("bookings/operations-policy")
+    suspend fun openingPolicy(@Tag session: Session): OpeningPolicy
+
+    @GET("bookings/{id}/asset-loans")
+    suspend fun loans(@Tag session: Session, @Path("id") id: String): List<OpeningLoan>
+
+    @POST("bookings/{id}/operation")
+    suspend fun openRoom(@Tag session: Session, @Path("id") id: String, @Body body: OpenRoomBody): Unit
+
     @GET("documents/business/BOOKING/{id}/publication")
     suspend fun publication(@Tag session: Session, @Path("id") id: String): Publication
 

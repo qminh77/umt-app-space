@@ -14,6 +14,7 @@ import com.example.csvc_umt.feature.account.AccountViewModel
 import com.example.csvc_umt.feature.changes.*
 import com.example.csvc_umt.feature.requests.*
 import com.example.csvc_umt.feature.requests.data.Booking
+import com.example.csvc_umt.feature.requests.data.canOpenRooms
 import com.example.csvc_umt.feature.reservation.*
 import com.example.csvc_umt.feature.rooms.*
 import com.example.csvc_umt.feature.rooms.data.*
@@ -82,8 +83,14 @@ internal fun BookingTab(
                         consumedBooking()
                     }
                 }
+                val openingModel: OpeningViewModel? = if (state.permissions.canOpenRooms()) {
+                    viewModel<OpeningViewModel> {
+                        OpeningViewModel(requireNotNull(container.bookings).openings, session, state.permissions)
+                    }
+                } else null
                 RequestsScreen(
                     model,
+                    openingModel,
                     state.permissions.hasAny("booking.approve"),
                     findRoom = findRoom,
                     changes = { booking ->
