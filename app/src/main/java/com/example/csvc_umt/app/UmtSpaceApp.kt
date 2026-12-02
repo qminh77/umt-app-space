@@ -158,6 +158,7 @@ fun UmtSpaceNavigation(
         }
     }
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             if (!WindowInsets.isImeVisible)
@@ -172,7 +173,7 @@ fun UmtSpaceNavigation(
                             colors =
                                 NavigationBarItemDefaults.colors(
                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
                                 ),
                             onClick = { open(destination) },

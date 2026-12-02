@@ -3,6 +3,7 @@ package com.example.csvc_umt.feature.home
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,9 +27,9 @@ internal fun TodayBookings(
     onBooking: (String) -> Unit,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var upcoming by remember { mutableStateOf(false) }
+    var upcoming by rememberSaveable { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    var page by remember { mutableIntStateOf(1) }
+    var page by rememberSaveable { mutableIntStateOf(1) }
     var result by
         remember(session, userId, page, upcoming) { mutableStateOf<ApiResult<BookingPage>?>(null) }
     LaunchedEffect(lifecycle, session, userId, page, reload, upcoming) {
@@ -56,12 +57,22 @@ internal fun TodayBookings(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeading(stringResource(if (upcoming) R.string.ui_upcoming else R.string.home_today))
-        TextButton({
-            upcoming = !upcoming
-            page = 1
-        }) {
-            Text(stringResource(if (upcoming) R.string.rooms_today else R.string.ui_upcoming))
+        SectionHeading(stringResource(R.string.ui_home_schedule))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf(R.string.rooms_today, R.string.ui_upcoming).forEachIndexed { index, label ->
+                val nextUpcoming = index == 1
+                SegmentedButton(
+                    selected = upcoming == nextUpcoming,
+                    onClick = {
+                        if (upcoming != nextUpcoming) {
+                            upcoming = nextUpcoming
+                            page = 1
+                        }
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                    label = { Text(stringResource(label)) },
+                )
+            }
         }
         when (val current = result) {
             null -> LinearProgressIndicator(Modifier.fillMaxWidth())
