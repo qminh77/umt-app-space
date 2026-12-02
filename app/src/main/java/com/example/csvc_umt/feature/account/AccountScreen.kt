@@ -111,7 +111,8 @@ internal fun AccountScreen(
                 }
                 AccessStatus.READY -> {
                     if (profile != null) {
-                        ContentSection {
+                        PanelCard {
+                            IconTile(R.drawable.ic_account)
                             Text(profile.name, style = MaterialTheme.typography.titleLarge)
                             Text(profile.username, style = MaterialTheme.typography.bodyMedium)
                             profile.email?.let {
@@ -127,7 +128,6 @@ internal fun AccountScreen(
                     AccountLink(stringResource(R.string.ui_preferences)) {
                         page = AccountPage.PREFERENCES
                     }
-                    AccountLink(stringResource(R.string.reload_permissions), onRetry)
                 }
                 else -> {
                     StatePanel(state, onRetry)
@@ -172,7 +172,12 @@ internal fun AccountScreen(
 
 @Composable
 private fun AccountLink(title: String, action: () -> Unit) {
-    ListRow(action) { Text(title, style = MaterialTheme.typography.titleMedium) }
+    DestinationCard(action) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            UiIcon(R.drawable.ic_arrow)
+        }
+    }
 }
 
 @Composable
