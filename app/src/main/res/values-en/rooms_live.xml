@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+  <string name="rooms_unnamed">Unnamed room</string>
   <string name="rooms_browse">Find a room</string>
-  <string name="rooms_find_free">Find available rooms</string>
+  <string name="rooms_all_rooms">All rooms</string>
+  <string name="rooms_find_free">Available rooms</string>
   <string name="rooms_location">Location</string>
   <string name="rooms_type">Room type</string>
   <string name="rooms_all">All</string>

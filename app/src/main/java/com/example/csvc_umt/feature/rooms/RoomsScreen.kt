@@ -1,6 +1,8 @@
 package com.example.csvc_umt.feature.rooms
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -43,116 +46,87 @@ internal fun RoomsScreen(
                 model.policy.hasAny("booking.create") &&
                     (if (state.filter.slot != null) room.isAvailable == true
                     else room.status == "ACTIVE")
+            var closuresOpen by rememberSaveable(room.id) { mutableStateOf(false) }
             LazyColumn(
                 Modifier.weight(1f),
                 state = detailScroll,
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                item { PageHeading(stringResource(R.string.rooms_details), model::back) }
-                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                state.error?.let { error -> item { FailurePanel(error) { model.open(room) } } }
                 item { RoomGallery(state, model) }
-                item {
-                    ContentSection {
-                        Text(room.displayName, style = MaterialTheme.typography.headlineSmall)
-                        RoomAvailability(room)
-                        val location =
-                            room.locationName
-                                ?: state.locations.find { it.id == room.locationId }?.name
-                        listOfNotNull(
-                                room.code?.takeIf { it != room.displayName },
-                                location,
-                                room.typeName,
-                            )
-                            .takeIf { it.isNotEmpty() }
-                            ?.let { Text(it.joinToString(" · ")) }
-                        val capacity = state.space?.usableCapacity ?: room.capacity
-                        capacity?.let { SupportingText(stringResource(R.string.ui_room_seats, it)) }
-                        state.space?.areaSqm?.let {
-                            InfoLine(stringResource(R.string.ui_room_area), "$it m²")
+                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                state.error?.let { error ->
+                    item { Box(Modifier.padding(20.dp)) { FailurePanel(error) { model.open(room) } } }
+                }
+                item { RoomSummary(room, state) }
+                if (model.policy.hasAny("calendar.view", "booking.create")) {
+                    item {
+                        RoomScheduleRow(R.drawable.ic_calendar, R.string.rooms_calendar) {
+                            model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY)
                         }
-                        room.orgName?.let { InfoLine(stringResource(R.string.ui_managing_org), it) }
-                        val operatingStatus = state.space?.operatingStatus ?: room.status
-                        operatingStatus?.let {
-                            InfoLine(stringResource(R.string.request_status), roomStatus(it))
-                        }
-                        (state.space?.functionName ?: room.functionName)?.let { Text(it) }
                     }
                 }
-                if (model.policy.hasAny("calendar.view", "booking.create"))
-                    item {
-                        OutlinedButton(
-                            { model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY) },
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) {
-                            UiIcon(R.drawable.ic_calendar)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.rooms_calendar))
-                        }
-                    }
                 if (model.policy.hasAny("resource.view")) {
                     item {
-                        SectionHeading(stringResource(R.string.ui_room_closures))
-                        if (state.loadingClosures) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        else if (state.closures == null && state.closureError == null) {
-                            TextButton({ model.loadClosures() }) {
-                                Text(stringResource(R.string.ui_load_closures))
-                            }
-                        }
-                        state.closureError?.let {
-                            FailurePanel(it) { model.loadClosures(state.closurePage) }
+                        RoomScheduleRow(R.drawable.ic_clock, R.string.ui_room_closures, closuresOpen) {
+                            closuresOpen = !closuresOpen
+                            if (closuresOpen && !state.loadingClosures && state.closures == null)
+                                model.loadClosures()
                         }
                     }
-                    val closures = state.closures
-                    if (closures != null) {
-                        if (closures.items.isEmpty())
-                            item { SupportingText(stringResource(R.string.ui_no_closures)) }
-                        items(closures.items, key = { "closure-" + it.id }) { closure ->
-                            ContentSection {
-                                Text(
-                                    rangeLabel(closure.startsAt, closure.endsAt),
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                SupportingText(
-                                    if (closure.status == "PENDING")
-                                        stringResource(R.string.status_submitted)
-                                    else stringResource(R.string.ui_room_closed)
-                                )
-                                closure.reason?.takeIf(String::isNotBlank)?.let { Text(it) }
-                                HorizontalDivider()
+                    if (closuresOpen) {
+                        if (state.loadingClosures) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                        state.closureError?.let { error ->
+                            item {
+                                Box(Modifier.padding(20.dp)) {
+                                    FailurePanel(error) { model.loadClosures(state.closurePage) }
+                                }
                             }
                         }
-                        item {
-                            PageControls(
-                                state.closurePage,
-                                closures.totalPages,
-                                !state.loadingClosures,
-                                model::loadClosures,
-                            )
+                        state.closures?.let { closures ->
+                            if (closures.items.isEmpty()) item {
+                                Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                                    SupportingText(stringResource(R.string.ui_no_closures))
+                                }
+                            }
+                            items(closures.items, key = { "closure-" + it.id }) { closure ->
+                                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(rangeLabel(closure.startsAt, closure.endsAt),
+                                        style = MaterialTheme.typography.titleSmall)
+                                    SupportingText(stringResource(if (closure.status == "PENDING")
+                                        R.string.status_submitted else R.string.ui_room_closed))
+                                    closure.reason?.takeIf(String::isNotBlank)?.let { Text(it) }
+                                }
+                            }
+                            if (closures.totalPages > 1) item {
+                                PageControls(state.closurePage, closures.totalPages,
+                                    !state.loadingClosures, model::loadClosures)
+                            }
                         }
                     }
                 }
                 if (state.assets.isNotEmpty()) {
-                    item { SectionHeading(stringResource(R.string.rooms_assets)) }
                     item {
-                        ContentSection {
-                            for (asset in state.assets) {
-                                SupportingText(
-                                    listOfNotNull(
-                                            asset.title ?: asset.code,
-                                            asset.quantity?.let { "× $it" },
-                                        )
-                                        .joinToString(" · ")
-                                )
-                            }
+                        Box(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 6.dp)) {
+                            SectionHeading(stringResource(R.string.rooms_assets))
+                        }
+                    }
+                    items(state.assets) { asset ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(asset.title?.takeIf(String::isNotBlank) ?: asset.code.orEmpty(),
+                                Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            asset.quantity?.let { SupportingText("× $it") }
                         }
                     }
                 }
             }
             if (canBook)
                 ActionBar {
-                    PrimaryAction(stringResource(R.string.rooms_reserve), icon = R.drawable.ic_booking) {
+                    PrimaryAction(stringResource(R.string.rooms_reserve)) {
                         reserve(room, state.filter.slot)
                     }
                 }
@@ -169,13 +143,13 @@ internal fun RoomsScreen(
             ) {
                 item {
                     ContentSection {
-                        PageHeading(stringResource(R.string.rooms_browse))
+                        Text(stringResource(R.string.rooms_browse), style = MaterialTheme.typography.headlineMedium)
                         SupportingText(stringResource(R.string.ui_room_intro))
                     }
                 }
                 if (searchable)
                     item {
-                        PanelCard {
+                        ContentGroup {
                             if (!filterOpen && model.policy.hasAny("resource.view")) {
                                 var quickSearch by rememberSaveable(state.filter.search) {
                                     mutableStateOf(state.filter.search)
@@ -247,7 +221,7 @@ internal fun RoomsScreen(
                             }
                         }
                     items(state.rooms, key = Room::id) { result ->
-                        RoomRow(result, state) { model.open(result) }
+                        RoomRow(result, state, model)
                     }
                     item {
                         PageControls(state.page, state.pages, !state.loading) {
@@ -260,38 +234,93 @@ internal fun RoomsScreen(
     }
 }
 
-internal val Room.displayName
-    get() = name?.takeIf(String::isNotBlank) ?: code ?: id
+internal fun Room.displayName(fallback: String): String =
+    name?.trim()?.takeIf { it.isNotEmpty() && it != id && it != code } ?: fallback
+
+internal val Room.displayName: String
+    @Composable get() = displayName(stringResource(R.string.rooms_unnamed))
 
 @Composable
-private fun RoomRow(room: Room, state: RoomsState, open: () -> Unit) {
+private fun RoomRow(room: Room, state: RoomsState, model: RoomsViewModel) {
     val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
     val capacity = room.capacity?.let { stringResource(R.string.ui_room_seats, it) }
-    DestinationCard(open) {
+    ListRow({ model.open(room) }) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconTile(R.drawable.ic_rooms)
+            RoomThumbnail(room.id, state.filter.slot != null, model)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(room.displayName, style = MaterialTheme.typography.titleMedium)
-                val details = listOfNotNull(
-                    room.code?.takeIf { it != room.displayName },
-                    location,
-                    room.typeName,
-                )
+                val details = listOfNotNull(location, room.typeName)
                 if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
-                if (capacity != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        UiIcon(R.drawable.ic_people)
-                        SupportingText(capacity)
-                    }
-                }
+                capacity?.let { SupportingText(it) }
                 RoomAvailability(room)
             }
-            UiIcon(R.drawable.ic_arrow)
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoomSummary(room: Room, state: RoomsState) {
+    val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
+    val capacity = state.space?.usableCapacity ?: room.capacity
+    val status = state.space?.operatingStatus ?: room.status
+    val active = status == "ACTIVE" || status == "OPERATING"
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(room.displayName, style = MaterialTheme.typography.headlineSmall)
+        listOfNotNull(location, room.typeName).filter(String::isNotBlank).distinct()
+            .takeIf { it.isNotEmpty() }?.let { SupportingText(it.joinToString(" · ")) }
+        val facts = listOfNotNull(
+            capacity?.let { stringResource(R.string.ui_room_seats, it) },
+            state.space?.areaSqm?.let { "$it m²" },
+        )
+        if (facts.isNotEmpty() || status != null) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "),
+                    style = MaterialTheme.typography.titleSmall)
+                if (status != null) {
+                    val colors = MaterialTheme.colorScheme
+                    StatusLabel(roomStatus(status),
+                        if (active) colors.primaryContainer else colors.tertiaryContainer,
+                        if (active) colors.onPrimaryContainer else colors.onTertiaryContainer)
+                }
+            }
+        }
+        RoomAvailability(room)
+        room.orgName?.takeIf(String::isNotBlank)?.let {
+            InfoLine(stringResource(R.string.ui_managing_org), it)
+        }
+        (state.space?.functionName ?: room.functionName)?.takeIf(String::isNotBlank)?.let {
+            SupportingText(it)
+        }
+    }
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+}
+
+@Composable
+private fun RoomScheduleRow(icon: Int, label: Int, expanded: Boolean? = null, open: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open)
+            .heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        UiIcon(icon)
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (expanded == null) UiIcon(R.drawable.ic_arrow)
+        else UiIcon(R.drawable.ic_dropdown, modifier = Modifier.rotate(if (expanded) 180f else 0f))
+    }
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp))
 }
 
 @Composable

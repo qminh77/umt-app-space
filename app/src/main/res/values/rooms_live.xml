@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+  <string name="rooms_unnamed">Phòng chưa có tên</string>
   <string name="rooms_browse">Tìm phòng</string>
-  <string name="rooms_find_free">Tìm phòng trống</string>
+  <string name="rooms_all_rooms">Tất cả phòng</string>
+  <string name="rooms_find_free">Phòng trống</string>
   <string name="rooms_location">Vị trí</string>
   <string name="rooms_type">Loại phòng</string>
   <string name="rooms_all">Tất cả</string>
