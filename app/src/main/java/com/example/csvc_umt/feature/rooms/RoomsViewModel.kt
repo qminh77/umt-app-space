@@ -1,0 +1,122 @@
+package com.example.csvc_umt.feature.rooms
+
+import android.graphics.Bitmap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.permission.PermissionPolicy
+import com.example.csvc_umt.core.session.Session
+import com.example.csvc_umt.feature.rooms.data.*
+import java.time.*
+import java.time.temporal.TemporalAdjusters
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+internal enum class RoomStage {
+    CATALOG,
+    DETAIL,
+    CALENDAR,
+}
+
+internal enum class CalendarMode {
+    DAY,
+    WEEK,
+    MONTH,
+    AGENDA,
+}
+
+internal data class RoomsState(
+    val stage: RoomStage = RoomStage.CATALOG,
+    val filter: RoomFilter = RoomFilter(),
+    val page: Int = 1,
+    val pages: Int = 1,
+    val rooms: List<Room> = emptyList(),
+    val locations: List<Lookup> = emptyList(),
+    val types: List<Lookup> = emptyList(),
+    val eventTypes: List<Lookup> = emptyList(),
+    val calendarFilter: CalendarFilter = CalendarFilter(),
+    val closures: ClosurePage? = null,
+    val closurePage: Int = 1,
+    val closureError: ApiError? = null,
+    val loadingClosures: Boolean = false,
+    val room: Room? = null,
+    val space: Space? = null,
+    val assets: List<Asset> = emptyList(),
+    val photos: List<Photo> = emptyList(),
+    val photo: Bitmap? = null,
+    val photoError: ApiError? = null,
+    val imageLoading: Boolean = false,
+    val mode: CalendarMode = CalendarMode.DAY,
+    val date: LocalDate = LocalDate.now(campusZone),
+    val events: List<CalendarEvent> = emptyList(),
+    val cursor: String? = null,
+    val slots: List<Slot> = emptyList(),
+    val loading: Boolean = false,
+    val error: ApiError? = null,
+    val lookupError: ApiError? = null,
+)
+
+internal class RoomsViewModel(
+    private val repo: RoomsRepository,
+    private val session: Session,
+    val policy: PermissionPolicy,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(RoomsState())
+    val state = mutable.asStateFlow()
+    private var loadJob: Job? = null
+    private var imageJob: Job? = null
+    private var lookupJob: Job? = null
+    private var closureJob: Job? = null
+    private var eventTypeJob: Job? = null
+
+    init {
+        loadLookups()
+        if (policy.hasAny("resource.view")) search(RoomFilter())
+        else if (
+            policy.hasAny("calendar.view") && !policy.hasAny("booking.create", "location.view")
+        )
+            calendar(null)
+    }
+
+    fun loadLookups() {
+        lookupJob?.cancel()
+        lookupJob =
+            viewModelScope.launch {
+                val locations =
+                    if (policy.hasAny("location.view")) repo.locations(session)
+                    else ApiResult.Success(emptyList())
+                val types =
+                    if (policy.hasAll("resource.view", "resourceType.view")) repo.types(session)
+                    else ApiResult.Success(emptyList())
+                mutable.update {
+                    it.copy(
+                        locations = (locations as? ApiResult.Success)?.value.orEmpty(),
+                        types = (types as? ApiResult.Success)?.value.orEmpty(),
+                        lookupError =
+                            (locations as? ApiResult.Failure)?.error
+                                ?: (types as? ApiResult.Failure)?.error,
+                    )
+                }
+            }
+    }
+
+    fun back() {
+        closureJob?.cancel()
+        val current = state.value
+        if (current.stage == RoomStage.CALENDAR && current.room != null) open(current.room)
+        else {
+            loadJob?.cancel()
+            imageJob?.cancel()
+            mutable.update {
+                it.copy(
+                    stage = RoomStage.CATALOG,
+                    room = null,
+                    photo = null,
+                    loading = false,
+                    error = null,
+                )
+            }
+        }
+    }
+}
