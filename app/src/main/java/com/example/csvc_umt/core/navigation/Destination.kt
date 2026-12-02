@@ -8,6 +8,7 @@ enum class Destination(val route: String, @param:StringRes val title: Int) {
     HOME("home", R.string.nav_home),
     ROOMS("rooms", R.string.nav_rooms),
     REQUESTS("requests", R.string.nav_requests),
+    OPERATIONS("operations", R.string.nav_operations),
     ACCOUNT("account", R.string.nav_account);
 
     fun isAvailable(signedIn: Boolean, permissions: PermissionPolicy): Boolean =
@@ -22,6 +23,7 @@ enum class Destination(val route: String, @param:StringRes val title: Int) {
                         "location.view",
                         "booking.create",
                     )
+            OPERATIONS -> signedIn && permissions.hasAll("booking.view", "booking.openRoom")
             REQUESTS -> signedIn && permissions.hasAny("booking.view")
         }
 }
