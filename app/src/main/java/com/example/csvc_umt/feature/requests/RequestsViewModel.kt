@@ -27,6 +27,7 @@ internal data class RequestsState(
     val error: ApiError? = null,
     val selected: Map<String, Booking> = emptyMap(),
     val results: Map<String, ApiResult<Unit>> = emptyMap(),
+    val handled: Boolean = false,
 )
 
 internal class RequestsViewModel(
@@ -49,8 +50,13 @@ internal class RequestsViewModel(
         page: Int = state.value.page,
         status: String? = state.value.status,
         period: BookingPeriod = state.value.period,
+        handled: Boolean = state.value.handled,
     ) {
-        if (state.value.writing || (queue && !permissions.hasAny("booking.approve"))) return
+        if (
+            state.value.writing ||
+                ((queue || handled) && !permissions.hasAny("booking.approve"))
+        )
+            return
         loading?.cancel()
         val previous = state.value
         mutable.value =
@@ -60,7 +66,11 @@ internal class RequestsViewModel(
                 page,
                 status = status,
                 period = period,
-                results = previous.results.takeIf { queue == previous.queue }.orEmpty(),
+                results =
+                    previous.results
+                        .takeIf { queue == previous.queue && handled == previous.handled }
+                        .orEmpty(),
+                handled = handled,
             )
         loading =
             viewModelScope.launch {
@@ -75,6 +85,7 @@ internal class RequestsViewModel(
                             status,
                             attention = permissions.hasAny("booking.center.view"),
                             period = period,
+                            handled = handled,
                         )
                 ) {
                     is ApiResult.Failure ->
@@ -149,6 +160,7 @@ internal class RequestsViewModel(
     fun select(booking: Booking) {
         if (
             state.value.writing ||
+                state.value.handled ||
                 !(if (state.value.queue) booking.status == "SUBMITTED" else canCancel(booking))
         )
             return

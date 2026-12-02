@@ -1,6 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="request_mine">Đặt phòng của tôi</string>
+  <string name="request_mine_tab">Của tôi</string>
+  <string name="request_handled">Đã xử lý</string>
   <string name="request_queue">Chờ xử lý</string>
   <string name="request_search">Tìm theo mã, phòng hoặc mục đích</string>
   <string name="request_search_button">Tìm kiếm</string>
