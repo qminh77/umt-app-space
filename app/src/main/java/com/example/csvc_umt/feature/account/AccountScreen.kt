@@ -1,5 +1,15 @@
 package com.example.csvc_umt.feature.account
 
+import android.view.LayoutInflater
+import android.widget.TextView
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.viewinterop.AndroidView
+import com.example.csvc_umt.feature.account.data.AccountProfile
+import com.microsoft.fluentui.tokenized.controls.Button as FluentButton
+import com.microsoft.fluentui.tokenized.controls.RadioButton
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.*
@@ -42,7 +52,7 @@ internal fun AccountScreen(
 ) {
     val account by model.state.collectAsStateWithLifecycle()
     var page by rememberSaveable(state.generation) { mutableStateOf(AccountPage.OVERVIEW) }
-    var signOut by remember { mutableStateOf(false) }
+    var signOut by remember(state.generation) { mutableStateOf(false) }
     val profile =
         account.profile.takeIf {
             account.generation == state.generation && state.status == AccessStatus.READY
@@ -50,18 +60,10 @@ internal fun AccountScreen(
     val back = { page = AccountPage.OVERVIEW }
     BackHandler(page != AccountPage.OVERVIEW, onBack = back)
     Column(
-        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        val title =
-            when (page) {
-                AccountPage.PASSWORD -> R.string.auth_change_password
-                AccountPage.PREFERENCES -> R.string.ui_preferences
-                AccountPage.OVERVIEW ->
-                    if (state.status == AccessStatus.SIGNED_OUT) R.string.ui_account_sign_in_title
-                    else R.string.nav_account
-            }
-        PageHeading(stringResource(title), if (page == AccountPage.OVERVIEW) null else back)
+        if (page != AccountPage.OVERVIEW) BackAction(back)
         if (account.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         account.error?.let {
             if (
@@ -83,7 +85,7 @@ internal fun AccountScreen(
             SectionHeading(stringResource(R.string.language))
             LanguageOptions()
             SectionHeading(stringResource(R.string.ui_appearance))
-            PanelCard {
+            ContentGroup {
                 for ((mode, label) in
                     listOf(
                         Appearance.SYSTEM to R.string.language_device,
@@ -91,7 +93,7 @@ internal fun AccountScreen(
                         Appearance.DARK to R.string.ui_dark_mode,
                     )) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(mode == appearance, { setAppearance(mode) })
+                        RadioButton(selected = mode == appearance, onClick = { setAppearance(mode) })
                         TextButton({ setAppearance(mode) }) { Text(stringResource(label)) }
                     }
                 }
@@ -103,50 +105,43 @@ internal fun AccountScreen(
             PasswordForm(account.busy, model)
         } else {
             when (state.status) {
-                AccessStatus.SIGNED_OUT -> {
-                    SignInForm(account.busy, model)
-                    AccountLink(stringResource(R.string.ui_preferences)) {
-                        page = AccountPage.PREFERENCES
-                    }
-                }
+                AccessStatus.SIGNED_OUT -> SignInForm(account.busy, model)
                 AccessStatus.READY -> {
-                    if (profile != null) {
-                        PanelCard {
-                            IconTile(R.drawable.ic_account)
-                            Text(profile.name, style = MaterialTheme.typography.titleLarge)
-                            Text(profile.username, style = MaterialTheme.typography.bodyMedium)
-                            profile.email?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                        if ("auth.password.change" in profile.allowedActions)
-                            AccountLink(stringResource(R.string.auth_change_password)) {
-                                page = AccountPage.PASSWORD
-                            }
-                    } else if (account.error == null)
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                    AccountLink(stringResource(R.string.ui_preferences)) {
-                        page = AccountPage.PREFERENCES
-                    }
+                    if (profile != null) AccountIdentity(profile)
+                    else if (account.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                else -> {
-                    StatePanel(state, onRetry)
-                    AccountLink(stringResource(R.string.ui_preferences)) {
-                        page = AccountPage.PREFERENCES
-                    }
-                }
+                else -> StatePanel(state, onRetry)
             }
-            if (state.status == AccessStatus.READY || state.status == AccessStatus.ERROR) {
-                TextButton(
-                    { signOut = true },
-                    Modifier.fillMaxWidth(),
-                    enabled = !account.busy,
-                    colors =
-                        ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        ),
-                ) {
-                    Text(stringResource(R.string.auth_sign_out))
+            Column(Modifier.fillMaxWidth()) {
+                if (profile != null) {
+                    SectionHeading(stringResource(R.string.account_settings))
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (profile?.allowedActions?.contains("auth.password.change") == true) {
+                    AccountLink(R.drawable.ic_lock, stringResource(R.string.auth_change_password)) {
+                        page = AccountPage.PASSWORD
+                    }
+                }
+                val locale = LocalConfiguration.current.locales[0]
+                val mode = when (appearance) {
+                    Appearance.SYSTEM -> R.string.account_system_theme
+                    Appearance.LIGHT -> R.string.ui_light_mode
+                    Appearance.DARK -> R.string.ui_dark_mode
+                }
+                AccountLink(
+                    R.drawable.ic_settings,
+                    stringResource(R.string.ui_preferences),
+                    locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) } +
+                        " · " + stringResource(mode),
+                ) { page = AccountPage.PREFERENCES }
+                if (state.status == AccessStatus.READY || state.status == AccessStatus.ERROR) {
+                    Spacer(Modifier.height(12.dp))
+                    AccountLink(
+                        R.drawable.ic_sign_out,
+                        stringResource(R.string.auth_sign_out),
+                        enabled = !account.busy,
+                        destructive = true,
+                    ) { signOut = true }
                 }
             }
         }
@@ -157,12 +152,13 @@ internal fun AccountScreen(
             title = { Text(stringResource(R.string.auth_sign_out)) },
             text = { Text(stringResource(R.string.ui_sign_out_confirm)) },
             confirmButton = {
-                Button({
-                    signOut = false
-                    model.logout()
-                }) {
-                    Text(stringResource(R.string.auth_sign_out))
-                }
+                FluentButton(
+                    text = stringResource(R.string.auth_sign_out),
+                    onClick = {
+                        signOut = false
+                        model.logout()
+                    },
+                )
             },
             dismissButton = {
                 TextButton({ signOut = false }) { Text(stringResource(R.string.request_dismiss)) }
@@ -171,19 +167,73 @@ internal fun AccountScreen(
 }
 
 @Composable
-private fun AccountLink(title: String, action: () -> Unit) {
-    DestinationCard(action) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            UiIcon(R.drawable.ic_arrow)
+private fun AccountIdentity(profile: AccountProfile) {
+    val name = profile.name.trim().ifBlank { profile.username }
+    val initials = remember(name) {
+        val words = name.substringBefore(" (").split(Regex("""\s+""")).filter(String::isNotEmpty)
+        listOfNotNull(words.firstOrNull(), words.lastOrNull()?.takeIf { words.size > 1 })
+            .joinToString("") { it.take(it.offsetByCodePoints(0, 1)) }.uppercase()
+    }
+    val colors = MaterialTheme.colorScheme
+    AndroidView(
+        modifier = Modifier.fillMaxWidth(),
+        factory = { LayoutInflater.from(it).inflate(R.layout.account_identity, null, false) },
+        update = { view ->
+            view.findViewById<TextView>(R.id.profileInitials).apply {
+                text = initials
+                setTextColor(colors.onPrimaryContainer.toArgb())
+                backgroundTintList = android.content.res.ColorStateList.valueOf(colors.primaryContainer.toArgb())
+            }
+            view.findViewById<TextView>(R.id.profileName).apply {
+                text = name
+                setTextColor(colors.onBackground.toArgb())
+            }
+        },
+    )
+    ContentGroup {
+        if (profile.username.isNotBlank() && profile.username != name)
+            InfoLine(stringResource(R.string.account_username), profile.username)
+        profile.email?.takeIf { it.isNotBlank() && it != profile.username }?.let {
+            InfoLine(stringResource(R.string.account_email), it)
         }
+    }
+    HorizontalDivider(color = colors.outlineVariant)
+}
+
+@Composable
+private fun AccountLink(
+    icon: Int,
+    title: String,
+    summary: String? = null,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    action: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val tint = when {
+        !enabled -> colors.onSurfaceVariant
+        destructive -> colors.error
+        else -> colors.onSurface
+    }
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = action)
+            .heightIn(min = 56.dp).padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides tint) { UiIcon(icon) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = tint)
+            summary?.let { SupportingText(it) }
+        }
+        if (!destructive) UiIcon(R.drawable.ic_arrow)
     }
 }
 
 @Composable
 private fun LanguageOptions() {
     val current = AppCompatDelegate.getApplicationLocales().get(0)?.language.orEmpty()
-    PanelCard {
+    ContentGroup {
         val languages =
             listOf(
                 "" to stringResource(R.string.language_device),
@@ -193,8 +243,8 @@ private fun LanguageOptions() {
         for ((tag, label) in languages) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(
-                    tag == current,
-                    {
+                    selected = tag == current,
+                    onClick = {
                         AppCompatDelegate.setApplicationLocales(
                             LocaleListCompat.forLanguageTags(tag)
                         )
@@ -223,9 +273,7 @@ private fun SignInForm(busy: Boolean, model: AccountViewModel) {
             password = ""
         }
     }
-    PanelCard {
-        IconTile(R.drawable.ic_lock)
-        SupportingText(stringResource(R.string.signed_out_description))
+    ContentGroup {
         OutlinedTextField(
             login,
             { login = it },

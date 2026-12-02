@@ -2,12 +2,10 @@ package com.example.csvc_umt.app
 
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
-import com.example.csvc_umt.R
 import com.example.csvc_umt.core.session.Session
 import com.example.csvc_umt.core.ui.*
 import com.example.csvc_umt.feature.account.AccountViewModel
@@ -44,7 +42,7 @@ internal fun BookingTab(
     val accountState by account.state.collectAsStateWithLifecycle()
     val user = accountState.profile
     if (user == null || accountState.generation != session.generation) {
-        ScreenContent(stringResource(R.string.nav_account), "") {
+        ScreenContent() {
             val error = accountState.error
             if (error == null) CircularProgressIndicator()
             else FailurePanel(error, account::retryProfile)
