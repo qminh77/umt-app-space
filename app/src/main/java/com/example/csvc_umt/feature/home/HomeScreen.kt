@@ -1,0 +1,69 @@
+package com.example.csvc_umt.feature.home
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.example.csvc_umt.R
+import com.example.csvc_umt.app.AccessStatus
+import com.example.csvc_umt.app.AppState
+import com.example.csvc_umt.core.navigation.Destination
+import com.example.csvc_umt.core.ui.*
+import com.example.csvc_umt.feature.rooms.campusZone
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@Composable
+fun HomeScreen(
+    state: AppState,
+    destinations: List<Destination>,
+    onOpen: (Destination) -> Unit,
+    onRetry: () -> Unit,
+    today: @Composable () -> Unit = {},
+) {
+    val date =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+            .withLocale(LocalConfiguration.current.locales[0])
+            .format(LocalDate.now(campusZone))
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                stringResource(R.string.app_name),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            PageHeading(stringResource(R.string.nav_home))
+            Text(
+                date,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (Destination.ROOMS in destinations) {
+            PrimaryAction(stringResource(R.string.ui_home_find)) { onOpen(Destination.ROOMS) }
+        }
+        if (state.status != AccessStatus.READY) {
+            StatePanel(state, onRetry)
+            if (state.status == AccessStatus.SIGNED_OUT) {
+                PrimaryAction(stringResource(R.string.auth_sign_in)) { onOpen(Destination.ACCOUNT) }
+            }
+        }
+        today()
+        SectionHeading(stringResource(R.string.quick_access))
+        if (Destination.REQUESTS in destinations) {
+            ListRow({ onOpen(Destination.REQUESTS) }) {
+                Text(stringResource(R.string.request_mine))
+            }
+        }
+        ListRow({ onOpen(Destination.ACCOUNT) }) { Text(stringResource(R.string.nav_account)) }
+    }
+}
