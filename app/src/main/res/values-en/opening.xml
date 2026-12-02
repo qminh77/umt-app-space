@@ -1,0 +1,20 @@
+<resources>
+    <string name="nav_operations">Operations</string>
+    <string name="open_queue">Rooms to open</string>
+    <string name="open_count">Rooms to open (%1$d)</string>
+    <string name="open_room">Open room</string>
+    <string name="open_from">Can open from</string>
+    <string name="open_requester">Booked by</string>
+    <string name="open_purpose">Purpose</string>
+    <string name="open_none">No rooms need opening right now.</string>
+    <string name="open_assets">Asset handover</string>
+    <string name="open_check_assets">Check each item after handing over the full quantity.</string>
+    <string name="open_item">%1$s · %2$s × %3$d</string>
+    <string name="open_note">Opening note (optional)</string>
+    <string name="open_length">%1$d/500</string>
+    <string name="open_confirm">Confirm room opening</string>
+    <string name="open_question">Have you opened %1$s and completed the handover?</string>
+    <string name="open_accept">Opened and handed over</string>
+    <string name="open_success">Room opening recorded</string>
+    <string name="open_time">Opened at</string>
+</resources>
