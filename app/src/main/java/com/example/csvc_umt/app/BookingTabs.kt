@@ -24,3 +24,55 @@ internal class EditorNavigation : ViewModel() {
     var refreshBookings by mutableIntStateOf(0)
 }
 
+/** The editor has its own navigation entry so leaving it clears the form and its ViewModel. */
+@Composable
+internal fun BookingTab(
+    roomsTab: Boolean,
+    state: AppState,
+    container: AppContainer,
+    session: Session,
+    account: AccountViewModel,
+    requestedBooking: String? = null,
+    consumedBooking: () -> Unit = {},
+    showBooking: ((String) -> Unit)? = null,
+    findRoom: (() -> Unit)? = null,
+) {
+    val accountState by account.state.collectAsStateWithLifecycle()
+    val user = accountState.profile
+    if (user == null || accountState.generation != session.generation) {
+        ScreenContent(stringResource(R.string.nav_account), "") {
+            val error = accountState.error
+            if (error == null) CircularProgressIndicator()
+            else FailurePanel(error, account::retryProfile)
+        }
+        return
+    }
+    val navigation: EditorNavigation = viewModel()
+    val nav = rememberNavController()
+    val rooms = requireNotNull(container.rooms)
+    val openEditor: (EditorTarget) -> Unit = { target ->
+        navigation.target = target
+        nav.navigate("reservation") { launchSingleTop = true }
+    }
+    NavHost(nav, startDestination = "browse") {
+        composable("browse") {
+            if (roomsTab) {
+                val model: RoomsViewModel = viewModel {
+                    RoomsViewModel(rooms, session, state.permissions)
+                }
+                RoomsScreen(model, showBooking) { room, range ->
+                    openEditor(EditorTarget(room, range))
+                }
+            } else {
+                val model: RequestsViewModel = viewModel {
+                    RequestsViewModel(
+                        requireNotNull(container.bookings),
+                        session,
+                        user.id,
+                        state.permissions,
+                    )
+                }
+                LaunchedEffect(navigation.refreshBookings) {
+                    if (navigation.refreshBookings != 0)
+                        model.state.value.detailId?.let(model::open) ?: model.list()
+                }
