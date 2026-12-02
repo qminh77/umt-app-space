@@ -97,3 +97,28 @@ internal fun ReservationScreen(
                 Text(
                     stringResource(R.string.reserve_policy, it),
                     color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (receipt != null) {
+                ContentSection {
+                    Text(
+                        stringResource(R.string.reserve_done, receipt.code ?: receipt.id),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    SupportingText(d.room.displayName)
+                    SupportingText(rangeLabel(range.startAt, range.endAt))
+                    if (receipt.occurrenceCount > 1)
+                        Text(stringResource(R.string.reserve_count, receipt.occurrenceCount))
+                }
+            } else if (purpose == null) {
+                if (!state.busy)
+                    EmptyPanel(stringResource(R.string.reserve_empty_purpose)) {
+                        TextButton(model::load) { Text(stringResource(R.string.retry)) }
+                    }
+            } else {
+                ContentSection {
+                    Text(d.room.displayName, style = MaterialTheme.typography.titleLarge)
+                    d.room.locationName?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    SupportingText(rangeLabel(range.startAt, range.endAt))
