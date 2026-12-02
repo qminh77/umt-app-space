@@ -138,58 +138,54 @@ internal fun RoomsScreen(
             LazyColumn(
                 Modifier.weight(1f),
                 state = catalogScroll,
-                contentPadding = PaddingValues(20.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item {
-                    ContentSection {
-                        Text(stringResource(R.string.rooms_browse), style = MaterialTheme.typography.headlineMedium)
-                        SupportingText(stringResource(R.string.ui_room_intro))
-                    }
-                }
                 if (searchable)
                     item {
                         ContentGroup {
+                            var query by rememberSaveable(state.filter.search) {
+                                mutableStateOf(state.filter.search)
+                            }
                             if (!filterOpen && model.policy.hasAny("resource.view")) {
-                                var quickSearch by rememberSaveable(state.filter.search) {
-                                    mutableStateOf(state.filter.search)
-                                }
                                 SearchControl(
-                                    quickSearch,
-                                    { if (it.length <= 160) quickSearch = it },
+                                    query,
+                                    { if (it.length <= 160) query = it },
                                     stringResource(R.string.ui_room_search),
                                 ) {
-                                    model.search(state.filter.copy(search = quickSearch))
+                                    model.search(state.filter.copy(search = query))
                                 }
                             }
-                            OutlinedButton(
-                                { filterOpen = !filterOpen },
-                                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text(
-                                    stringResource(
-                                        if (filterOpen) R.string.ui_collapse
-                                        else R.string.ui_room_filters
-                                    )
-                                )
+                                TextButton({ filterOpen = !filterOpen }, Modifier.weight(1.4f, fill = false)) {
+                                    Text(stringResource(if (filterOpen) R.string.ui_collapse_filters else R.string.ui_room_filters))
+                                    Spacer(Modifier.width(4.dp))
+                                    UiIcon(R.drawable.ic_dropdown, modifier = Modifier.rotate(if (filterOpen) 180f else 0f))
+                                }
+                                if (model.policy.hasAny("calendar.view")) {
+                                    TextButton({ model.calendar(null) }, Modifier.weight(1f, fill = false)) {
+                                        Text(stringResource(R.string.rooms_calendar))
+                                    }
+                                }
                             }
-                            state.filter.slot?.let {
+                            if (!filterOpen) state.filter.slot?.let {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     UiIcon(R.drawable.ic_clock)
                                     SupportingText(rangeLabel(it.startAt, it.endAt))
                                 }
                             }
-                            if (filterOpen) {
-                                RoomFilters(model, state) { filter ->
-                                    model.search(filter)
-                                    filterOpen = false
-                                }
+                            RoomFilters(model, state, filterOpen, query, { query = it }) { filter ->
+                                model.search(filter)
+                                filterOpen = false
                             }
                         }
                     }
-                if (model.policy.hasAny("calendar.view")) {
+                if (!searchable && model.policy.hasAny("calendar.view")) {
                     item {
-                        OutlinedButton(
+                        TextButton(
                             { model.calendar(null) },
                             Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
@@ -204,14 +200,6 @@ internal fun RoomsScreen(
                     item { FailurePanel(error) { model.search(state.filter, state.page) } }
                 }
                 if (showResults) {
-                    item {
-                        SectionHeading(
-                            stringResource(
-                                if (state.filter.slot == null) R.string.ui_room_catalog
-                                else R.string.ui_room_results
-                            )
-                        )
-                    }
                     if (!state.loading && state.rooms.isEmpty() && state.error == null)
                         item {
                             EmptyPanel(stringResource(R.string.rooms_empty)) {
@@ -346,14 +334,20 @@ private fun RoomAvailability(room: Room) {
 }
 
 @Composable
-private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomFilter) -> Unit) {
+private fun RoomFilters(
+    model: RoomsViewModel,
+    state: RoomsState,
+    expanded: Boolean,
+    query: String,
+    changeQuery: (String) -> Unit,
+    submit: (RoomFilter) -> Unit,
+) {
     val filter = state.filter
     val canList = model.policy.hasAny("resource.view")
     val canBook = model.policy.hasAny("booking.create")
     val initial =
         filter.slot?.let { Instant.parse(it.startAt).atZone(campusZone) }
             ?: ZonedDateTime.now(campusZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
-    var query by rememberSaveable { mutableStateOf(filter.search) }
     var available by rememberSaveable { mutableStateOf(filter.slot != null || !canList) }
     var date by rememberSaveable { mutableStateOf(initial.toLocalDate().toString()) }
     var start by rememberSaveable { mutableStateOf(initial.toLocalTime().toString()) }
@@ -368,6 +362,7 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
     var equipment by rememberSaveable { mutableStateOf(filter.equipment) }
     var location by rememberSaveable { mutableStateOf(filter.location) }
     var type by rememberSaveable { mutableStateOf(filter.type) }
+    if (!expanded) return
     val all = stringResource(R.string.rooms_all)
     val startTime = LocalTime.parse(start)
     val endTime = LocalTime.parse(end)
@@ -382,25 +377,21 @@ private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomF
                     location,
                     type,
                     if (available) range else null,
-                    capacity.toIntOrNull(),
-                    equipment,
+                    if (available) capacity.toIntOrNull() else null,
+                    if (available) equipment else "",
                 )
             )
     }
     if (canBook && canList) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.rooms_find_free), Modifier.weight(1f))
-            Switch(available, { available = it })
-        }
+        SectionTabs(
+            labels = listOf(R.string.rooms_all_rooms, R.string.rooms_find_free),
+            selected = if (available) 1 else 0,
+        ) { index -> available = index == 1 }
     }
     if (canList || canBook)
         SearchControl(
             query,
-            { if (it.length <= 160) query = it },
+            { if (it.length <= 160) changeQuery(it) },
             stringResource(R.string.ui_room_search),
             search,
         )

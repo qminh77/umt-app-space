@@ -65,32 +65,12 @@ internal fun ReservationScreen(
                 ((d.count.isBlank() && d.until != null) ||
                     (d.count.toIntOrNull() ?: 0) in
                         1..minOf(104, purpose?.settings?.maxRecurrenceOccurrences ?: 0)))
-    val title =
-        when {
-            receipt != null -> R.string.ui_receipt_title
-            d.review -> R.string.reserve_review
-            model.editing == null -> R.string.reserve_create
-            else -> R.string.reserve_edit
-        }
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            PageHeading(stringResource(title), if (state.busy) null else back)
-            if (receipt == null && purpose != null) {
-                Text(
-                    stringResource(
-                        if (d.review) R.string.ui_step_review else R.string.ui_step_edit
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                LinearProgressIndicator(
-                    progress = { if (d.review) 1f else .5f },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            BackAction(back, enabled = !state.busy)
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { FailurePanel(it) }
             state.policyError?.let {
@@ -100,8 +80,8 @@ internal fun ReservationScreen(
                 )
             }
             if (receipt != null) {
-                PanelCard {
-                    IconTile(R.drawable.ic_check)
+                ContentGroup {
+                    LeadingIcon(R.drawable.ic_check)
                     Text(
                         stringResource(R.string.reserve_done, receipt.code ?: receipt.id),
                         style = MaterialTheme.typography.titleLarge,
@@ -117,16 +97,15 @@ internal fun ReservationScreen(
                         TextButton(model::load) { Text(stringResource(R.string.retry)) }
                     }
             } else {
-                PanelCard {
-                    IconTile(R.drawable.ic_rooms)
-                    Text(d.room.displayName, style = MaterialTheme.typography.titleLarge)
+                ContentGroup {
+                            Text(d.room.displayName, style = MaterialTheme.typography.titleLarge)
                     d.room.locationName?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium)
                     }
                     if (d.review) SupportingText(rangeLabel(range.startAt, range.endAt))
                 }
                 if (d.review) {
-                    PanelCard {
+                    ContentGroup {
                         SectionHeading(stringResource(R.string.ui_reservation_use))
                         InfoLine(stringResource(R.string.reserve_select_purpose), purpose.name)
                         InfoLine(stringResource(R.string.request_participants), d.participants)
@@ -223,7 +202,7 @@ internal fun ReservationScreen(
                             }
                         }
                 } else {
-                    PanelCard {
+                    ContentGroup {
                         SectionHeading(stringResource(R.string.ui_reservation_time))
                         Text(
                             stringResource(R.string.rooms_start),
@@ -256,7 +235,7 @@ internal fun ReservationScreen(
                                 color = MaterialTheme.colorScheme.error,
                             )
                     }
-                    PanelCard {
+                    ContentGroup {
                         SectionHeading(stringResource(R.string.ui_reservation_use))
                         if (model.editing == null)
                             ChoiceMenu(
@@ -314,7 +293,7 @@ internal fun ReservationScreen(
                                     ),
                                 "PICKER_RESOURCE" to
                                     listOf(
-                                        Option(d.room.id, d.room.name ?: d.room.code ?: d.room.id)
+                                        Option(d.room.id, d.room.displayName)
                                     ),
                                 "PICKER_USER" to listOf(Option(user.id, user.name)),
                             )
