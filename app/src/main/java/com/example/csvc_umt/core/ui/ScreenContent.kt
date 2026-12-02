@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,7 +20,7 @@ import com.example.csvc_umt.app.AppState
 import com.example.csvc_umt.core.network.ApiError
 
 @Composable
-fun ScreenContent(title: String, description: String, content: @Composable ColumnScope.() -> Unit) {
+fun ScreenContent(title: String? = null, description: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier =
             Modifier.fillMaxSize()
@@ -29,8 +28,8 @@ fun ScreenContent(title: String, description: String, content: @Composable Colum
                 .padding(dimensionResource(R.dimen.screen_padding)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.content_spacing)),
     ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium)
-        Text(
+        if (title != null) Text(title, style = MaterialTheme.typography.headlineMedium)
+        if (description != null) Text(
             description,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
@@ -62,7 +61,7 @@ fun StatePanel(state: AppState, onRetry: () -> Unit) {
         SupportingText(stringResource(message))
         if (state.status == AccessStatus.LOADING) CircularProgressIndicator()
         if (state.status == AccessStatus.ERROR) {
-            Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+            PrimaryAction(stringResource(R.string.retry), action = onRetry)
         }
     }
 }

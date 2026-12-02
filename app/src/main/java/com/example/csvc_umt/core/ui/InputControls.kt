@@ -2,8 +2,8 @@ package com.example.csvc_umt.core.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import com.example.csvc_umt.R
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -89,11 +89,14 @@ internal fun <T> ChoiceMenu(
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
         OutlinedButton(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             onClick = { expanded = true },
             enabled = options.isNotEmpty(),
             shape = MaterialTheme.shapes.medium,
         ) {
-            Text(label)
+            Text(label, Modifier.weight(1f))
+            UiIcon(R.drawable.ic_dropdown)
         }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             for (option in options) DropdownMenuItem(

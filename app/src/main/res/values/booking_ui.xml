@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="account_system_theme">Giao diện theo thiết bị</string>
+    <string name="account_username">Tên đăng nhập</string>
+    <string name="account_email">Email</string>
+    <string name="account_settings">Cài đặt</string>
     <string name="ui_clear">Xóa</string>
     <string name="ui_nav_bookings">Đặt phòng</string>
     <string name="ui_today_empty">Hôm nay bạn chưa có lịch đặt phòng.</string>
@@ -10,7 +14,8 @@
     <string name="ui_timeline_empty">Chưa có cập nhật cho yêu cầu này.</string>
     <string name="ui_selected_count">Đã chọn %1$d yêu cầu</string>
     <string name="ui_booking_updated">Cập nhật yêu cầu</string>
-    <string name="ui_room_filters">Bộ lọc tìm phòng</string>
+    <string name="ui_room_filters">Bộ lọc nâng cao</string>
+    <string name="ui_collapse_filters">Thu gọn bộ lọc</string>
     <string name="ui_collapse">Thu gọn</string>
     <string name="ui_edit_filters">Chỉnh bộ lọc</string>
     <string name="ui_room_catalog">Danh sách phòng</string>
@@ -46,12 +51,12 @@
     <string name="ui_light_mode">Sáng</string>
     <string name="ui_dark_mode">Tối</string>
     <string name="ui_change_pending">Có đề nghị đang xử lý</string>
-    <string name="ui_new_booking">Tạo yêu cầu mới</string>
+    <string name="ui_new_booking">Đặt phòng mới</string>
     <string name="ui_active_approval_step">Đang chờ bạn xử lý · %1$s</string>
-    <string name="ui_timeline_approved_step">Đã duyệt bước xử lý</string>
-    <string name="ui_timeline_created">Tạo yêu cầu đặt phòng</string>
+    <string name="ui_timeline_approved_step">Đã xác nhận duyệt</string>
+    <string name="ui_timeline_created">Đã tạo yêu cầu</string>
     <string name="ui_timeline_changes_requested">Yêu cầu bổ sung thông tin</string>
-    <string name="ui_timeline_resubmitted">Gửi lại yêu cầu</string>
+    <string name="ui_timeline_resubmitted">Đã gửi lại yêu cầu</string>
     <string name="ui_room_closures">Lịch đóng phòng</string>
     <string name="ui_load_closures">Xem lịch đóng phòng</string>
     <string name="ui_no_closures">Chưa có lịch đóng phòng sắp tới.</string>
@@ -75,5 +80,15 @@
     <string name="ui_home_track">Xem lịch đã đặt và theo dõi phản hồi.</string>
     <string name="ui_home_schedule">Lịch của bạn</string>
     <string name="ui_room_intro">Chọn phòng để xem sức chứa, thiết bị và lịch sử dụng.</string>
-    <string name="ui_no_personal_bookings">Bạn chưa gửi yêu cầu đặt phòng nào. Chọn phòng để bắt đầu.</string>
+    <string name="ui_no_personal_bookings">Bạn chưa có lịch đặt phòng</string>
+    <string name="booking_filters">Bộ lọc</string>
+    <string name="booking_period">Thời gian</string>
+    <string name="booking_apply">Áp dụng</string>
+    <string name="booking_reset">Đặt lại</string>
+    <string name="booking_clear">Xóa điều kiện tìm kiếm</string>
+    <string name="booking_search_short">Tìm yêu cầu</string>
+    <string name="booking_stop_select">Thôi chọn</string>
+    <string name="booking_queue_empty">Không có yêu cầu chờ xử lý</string>
+    <string name="ui_booking_reference">Mã đặt phòng</string>
+    <string name="ui_timeline_opened">Đã mở phòng</string>
 </resources>

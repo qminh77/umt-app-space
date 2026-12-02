@@ -1,7 +1,6 @@
 package com.example.csvc_umt.core.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +20,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.csvc_umt.R
+import com.microsoft.fluentui.theme.token.controlTokens.ButtonSize
+import com.microsoft.fluentui.tokenized.controls.Button as FluentButton
+import com.microsoft.fluentui.tokenized.controls.Label
+import com.microsoft.fluentui.tokenized.controls.TextField as FluentTextField
 import com.example.csvc_umt.core.network.ApiError
 
 @Composable
@@ -29,25 +32,30 @@ internal fun UiIcon(
     description: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    Icon(painterResource(icon), description, modifier.size(22.dp))
+    val chevron = icon == R.drawable.ic_arrow || icon == R.drawable.ic_dropdown
+    Icon(
+        painterResource(icon),
+        description,
+        modifier.size(if (chevron) 18.dp else 22.dp),
+        tint = if (chevron) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
+    )
 }
 
 @Composable
-internal fun PageHeading(title: String, back: (() -> Unit)? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        if (back != null)
-            IconButton(back) { UiIcon(R.drawable.ic_back, stringResource(R.string.request_back)) }
-        Text(
-            title,
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-        )
+internal fun BackAction(onBack: () -> Unit, enabled: Boolean = true) {
+    IconButton(onClick = onBack, enabled = enabled) {
+        UiIcon(R.drawable.ic_back, stringResource(R.string.request_back))
     }
 }
 
 @Composable
 internal fun SectionHeading(title: String) {
-    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    Label(
+        text = title,
+        modifier = Modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        textColorOverride = MaterialTheme.colorScheme.onSurface,
+    )
 }
 
 @Composable
@@ -60,54 +68,17 @@ internal fun ContentSection(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-internal fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            content = content,
-        )
-    }
+internal fun ContentGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
 }
 
 @Composable
-internal fun DestinationCard(
-    onClick: () -> Unit,
-    selected: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    OutlinedCard(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (selected) colors.primaryContainer else colors.surface,
-            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-        ),
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            content = content,
-        )
-    }
-}
-
-@Composable
-internal fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = modifier.size(44.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) { UiIcon(icon) }
-    }
+internal fun LeadingIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    Icon(painterResource(icon), null, modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -122,7 +93,7 @@ internal fun ListRow(
                 if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
             )
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(horizontal = if (selected) 8.dp else 0.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         content = content,
     )
@@ -164,12 +135,11 @@ internal fun StatusLabel(label: String, background: Color, foreground: Color) {
 
 @Composable
 internal fun EmptyPanel(title: String, action: (@Composable () -> Unit)? = null) {
-    PanelCard {
+    ContentGroup {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconTile(R.drawable.ic_search)
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         }
         action?.invoke()
@@ -203,51 +173,64 @@ internal fun SearchControl(
         focus.clearFocus()
         submit()
     }
-    OutlinedTextField(
-        query,
-        change,
-        Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        singleLine = true,
-        leadingIcon = {
-            IconButton(search) {
-                UiIcon(R.drawable.ic_search, stringResource(R.string.request_search_button))
-            }
-        },
-        trailingIcon = {
-            if (query.isNotEmpty())
-                TextButton({
-                    change("")
-                    focus.clearFocus()
-                }) {
-                    Text(stringResource(R.string.ui_clear))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FluentTextField(
+            value = query,
+            onValueChange = change,
+            modifier = Modifier.weight(1f),
+            hintText = label,
+            textFieldContentDescription = label,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { search() }),
+        )
+        IconButton(search) {
+            UiIcon(R.drawable.ic_search, stringResource(R.string.request_search_button))
+        }
+    }
+}
+
+@Composable
+internal fun SectionTabs(
+    labels: List<Int>,
+    selected: Int,
+    enabled: Boolean = true,
+    onSelect: (Int) -> Unit,
+) {
+    PrimaryTabRow(selectedTabIndex = selected, containerColor = Color.Transparent) {
+        labels.forEachIndexed { index, label ->
+            Tab(
+                selected = selected == index,
+                enabled = enabled,
+                onClick = { onSelect(index) },
+                selectedContentColor = MaterialTheme.colorScheme.primary,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Box(
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(label), style = MaterialTheme.typography.labelLarge,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { search() }),
-        shape = MaterialTheme.shapes.medium,
-    )
+            }
+        }
+    }
 }
 
 @Composable
 internal fun PrimaryAction(
     title: String,
     enabled: Boolean = true,
-    @DrawableRes icon: Int? = null,
     action: () -> Unit,
 ) {
-    Button(
-        action,
-        Modifier.fillMaxWidth().heightIn(min = 50.dp),
+    FluentButton(
+        onClick = action,
+        text = title,
+        contentDescription = title,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        size = ButtonSize.Large,
         enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        if (icon != null) {
-            UiIcon(icon)
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(title)
-    }
+    )
 }
 
 @Composable
