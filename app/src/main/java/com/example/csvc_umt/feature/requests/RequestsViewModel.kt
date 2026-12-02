@@ -140,7 +140,7 @@ internal class RequestsViewModel(
                 mutable.update {
                     it.copy(
                         loading = false,
-                        timeline = (history as? ApiResult.Success)?.value.orEmpty(),
+                        timeline = (history as? ApiResult.Success)?.value.orEmpty().chronological(),
                         tasks = (tasks as? ApiResult.Success)?.value.orEmpty(),
                         error =
                             (history as? ApiResult.Failure)?.error
@@ -186,10 +186,7 @@ internal class RequestsViewModel(
             booking.requesterId == userId &&
             booking.status == "CHANGES_REQUESTED"
 
-    fun canCancel(booking: Booking) =
-        permissions.hasAny("booking.cancel") &&
-            booking.requesterId == userId &&
-            booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")
+    fun canCancel(booking: Booking) = canCancelBooking(permissions, booking, userId)
 
     fun clearSelection() {
         if (!state.value.writing) mutable.update { it.copy(selected = emptyMap()) }
@@ -241,3 +238,21 @@ internal class RequestsViewModel(
         }
     }
 }
+
+internal fun List<TimelineItem>.chronological(): List<TimelineItem> {
+    val dated = map { event ->
+        val time = try {
+            java.time.Instant.parse(event.createdAt)
+        } catch (_: java.time.DateTimeException) {
+            return asReversed()
+        }
+        event to time
+    }
+    return dated.sortedBy { it.second }.map { it.first }
+}
+
+internal fun canCancelBooking(permissions: PermissionPolicy, booking: Booking, userId: String) =
+    permissions.hasAny("booking.cancel") &&
+        // For older API responses, retain the owner-only behavior.
+        (booking.canCancel ?: (booking.requesterId == userId)) &&
+        booking.status in setOf("DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED")

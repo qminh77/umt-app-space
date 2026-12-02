@@ -56,9 +56,14 @@ internal fun MinutesSection(
     val record = (result as ApiResult.Success).value
     var viewing by remember(booking.id, record) { mutableStateOf(false) }
     ContentSection {
-        SectionHeading(stringResource(R.string.minutes_title))
         if (record.readable) {
-            PrimaryAction(stringResource(R.string.minutes_view), true) { viewing = true }
+            TextButton(onClick = { viewing = true }, modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = 8.dp)) {
+                UiIcon(R.drawable.ic_requests)
+                Text(stringResource(R.string.minutes_view), Modifier.weight(1f).padding(start = 10.dp),
+                    style = MaterialTheme.typography.titleMedium)
+                UiIcon(R.drawable.ic_arrow)
+            }
             if (viewing) {
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewing = false }
                 Dialog(
@@ -91,6 +96,7 @@ internal fun MinutesSection(
                 }
             }
         } else {
+            SectionHeading(stringResource(R.string.minutes_title))
             val label = when (record.status) {
                 PublicationStatus.QUEUED -> R.string.minutes_queued
                 PublicationStatus.PROCESSING -> R.string.minutes_processing
