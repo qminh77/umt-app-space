@@ -5,6 +5,8 @@ import com.example.csvc_umt.core.permission.PermissionPolicy
 import com.example.csvc_umt.core.session.*
 import com.example.csvc_umt.feature.account.data.*
 import com.example.csvc_umt.feature.requests.RequestsViewModel
+import com.example.csvc_umt.feature.requests.chronological
+import com.example.csvc_umt.feature.requests.canCancelBooking
 import com.example.csvc_umt.feature.requests.data.*
 import com.example.csvc_umt.feature.reservation.*
 import com.example.csvc_umt.feature.reservation.data.*
@@ -66,6 +68,34 @@ class BookingContractTest {
 
     private fun reply(body: String, code: Int = 200) {
         server.enqueue(MockResponse().setResponseCode(code).setBody(body))
+    }
+
+    @Test
+    fun cancellationRequiresPermissionScopeAndCancellableStatus() {
+        val other = row.copy(requesterId = "other", status = "APPROVED", roomOpenedAt = row.startAt)
+        val grants = PermissionPolicy(listOf("booking.cancel"))
+        fun allowed(record: Booking, policy: PermissionPolicy = grants) =
+            canCancelBooking(policy, record, "self")
+        Assert.assertTrue(allowed(other.copy(canCancel = true)))
+        Assert.assertFalse(allowed(other.copy(canCancel = null)))
+        Assert.assertTrue(allowed(other.copy(requesterId = "self", canCancel = null)))
+        Assert.assertFalse(allowed(other.copy(canCancel = false)))
+        Assert.assertFalse(allowed(other.copy(requesterId = "self", canCancel = false)))
+        Assert.assertFalse(allowed(other.copy(canCancel = true), PermissionPolicy(listOf("booking.approve"))))
+        for (status in listOf("REJECTED", "CANCELLED", "COMPLETED", "UNKNOWN")) {
+            Assert.assertFalse(allowed(other.copy(status = status, canCancel = true)))
+        }
+    }
+
+    @Test
+    fun timelineOrdersByInstantAndKeepsSeparateApprovalsWithinOneMinute() {
+        val events = listOf(
+            TimelineItem("4", "booking.openRoom", createdAt = "2026-12-16T14:39:45Z"),
+            TimelineItem("3", "booking.approve", createdAt = "2026-12-16T21:39:30+07:00"),
+            TimelineItem("2", "booking.approve", createdAt = "2026-12-16T14:39:05Z"),
+            TimelineItem("1", "booking.create", createdAt = "2026-12-16T14:38:00Z"),
+        )
+        Assert.assertEquals(listOf("1", "2", "3", "4"), events.chronological().map { it.id })
     }
 
     @Test

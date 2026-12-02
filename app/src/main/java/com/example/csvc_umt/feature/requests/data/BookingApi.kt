@@ -33,6 +33,7 @@ internal data class Booking(
     val operationPolicy: OpeningPolicy? = null,
     val assetLoanSummary: LoanSummary? = null,
     val requesterName: String? = null,
+    val canCancel: Boolean? = null,
 )
 
 @Serializable
