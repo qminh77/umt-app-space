@@ -50,10 +50,14 @@ internal fun RoomCalendar(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { PageHeading(stringResource(R.string.rooms_calendar), model::back) }
-        state.room?.let { room -> item { SupportingText(room.displayName) } }
         item {
-            PanelCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BackAction(model::back)
+                state.room?.let { SupportingText(it.displayName) }
+            }
+        }
+        item {
+            ContentGroup {
                 if (canView) {
                     val labels =
                         listOf(
@@ -62,21 +66,8 @@ internal fun RoomCalendar(
                             R.string.rooms_month,
                             R.string.rooms_agenda,
                         )
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        CalendarMode.entries.forEachIndexed { index, mode ->
-                            SegmentedButton(
-                                mode == state.mode,
-                                { model.calendar(state.room, state.date, mode) },
-                                shape = SegmentedButtonDefaults.itemShape(index, 4),
-                                icon = {},
-                                label = {
-                                    Text(
-                                        stringResource(labels[index]),
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                },
-                            )
-                        }
+                    SectionTabs(labels, CalendarMode.entries.indexOf(state.mode)) { index ->
+                        model.calendar(state.room, state.date, CalendarMode.entries[index])
                     }
                 }
                 if (canView) {
@@ -137,7 +128,7 @@ internal fun RoomCalendar(
         for ((date, rows) in events) {
             item(key = "date-$date") { SectionHeading(formattedDate(date)) }
             items(rows, key = CalendarEvent::id) { event ->
-                DestinationCard({ selectedEvent = event }) {
+                ListRow({ selectedEvent = event }) {
                     Text(
                         event.title?.takeIf(String::isNotBlank)
                             ?: stringResource(R.string.rooms_busy),
@@ -163,7 +154,7 @@ internal fun RoomCalendar(
             val label =
                 slot.eventTitle?.takeIf(String::isNotBlank)
                     ?: stringResource(if (free) R.string.rooms_free else R.string.rooms_busy)
-            PanelCard {
+            ContentGroup {
                 Text(
                     rangeLabel(slot.startAt, slot.endAt),
                     style = MaterialTheme.typography.titleMedium,
@@ -225,6 +216,7 @@ internal fun RoomCalendar(
 private fun CalendarFilters(state: RoomsState, model: RoomsViewModel) {
     val filter = state.calendarFilter
     val all = stringResource(R.string.rooms_all)
+    val unnamed = stringResource(R.string.rooms_unnamed)
     fun update(value: CalendarFilter) {
         model.calendar(state.room, filter = value)
     }
@@ -232,7 +224,7 @@ private fun CalendarFilters(state: RoomsState, model: RoomsViewModel) {
         ChoiceMenu(
             stringResource(R.string.nav_rooms) + " · " + (filter.room?.displayName ?: all),
             listOf(null) + state.rooms,
-            { it?.displayName ?: all },
+            { it?.displayName(unnamed) ?: all },
         ) {
             update(filter.copy(room = it, locationId = if (it == null) filter.locationId else null))
         }
