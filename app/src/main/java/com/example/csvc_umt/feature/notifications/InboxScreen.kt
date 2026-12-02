@@ -27,7 +27,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.csvc_umt.R
-import com.example.csvc_umt.core.ui.PageHeading
+import com.example.csvc_umt.core.ui.BackAction
 import com.example.csvc_umt.core.ui.FailurePanel
 import com.example.csvc_umt.core.ui.SupportingText
 import com.example.csvc_umt.feature.notifications.data.InboxNotice
@@ -81,7 +81,10 @@ internal fun InboxScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            PageHeading(stringResource(R.string.inbox_title), back = onBack)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BackAction(onBack)
+                Text(stringResource(R.string.inbox_title), style = MaterialTheme.typography.headlineMedium)
+            }
             SupportingText(stringResource(R.string.inbox_unread_count, state.unread))
         }
         if (model.policy.hasAny(VIEW_NOTIFICATIONS)) item { InboxAlertSettings(alerts) }

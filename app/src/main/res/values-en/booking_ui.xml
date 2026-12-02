@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="account_system_theme">System theme</string>
+    <string name="account_username">Username</string>
+    <string name="account_email">Email</string>
+    <string name="account_settings">Settings</string>
     <string name="ui_clear">Clear</string>
     <string name="ui_nav_bookings">Bookings</string>
     <string name="ui_today_empty">You have no bookings today.</string>
@@ -10,7 +14,8 @@
     <string name="ui_timeline_empty">This request has no updates yet.</string>
     <string name="ui_selected_count">%1$d selected</string>
     <string name="ui_booking_updated">Booking updated</string>
-    <string name="ui_room_filters">Room filters</string>
+    <string name="ui_room_filters">Advanced filters</string>
+    <string name="ui_collapse_filters">Hide filters</string>
     <string name="ui_collapse">Collapse</string>
     <string name="ui_edit_filters">Edit filters</string>
     <string name="ui_room_catalog">Room directory</string>
@@ -75,5 +80,15 @@
     <string name="ui_home_track">See your bookings and follow their progress.</string>
     <string name="ui_home_schedule">Your schedule</string>
     <string name="ui_room_intro">Choose a room to see its capacity, equipment, and schedule.</string>
-    <string name="ui_no_personal_bookings">You have no booking requests yet. Choose a room to get started.</string>
+    <string name="ui_no_personal_bookings">No bookings yet</string>
+    <string name="booking_filters">Filters</string>
+    <string name="booking_period">Time period</string>
+    <string name="booking_apply">Apply</string>
+    <string name="booking_reset">Reset</string>
+    <string name="booking_clear">Clear search and filters</string>
+    <string name="booking_search_short">Search bookings</string>
+    <string name="booking_stop_select">Done</string>
+    <string name="booking_queue_empty">No requests awaiting review</string>
+    <string name="ui_booking_reference">Booking reference</string>
+    <string name="ui_timeline_opened">Room opened</string>
 </resources>

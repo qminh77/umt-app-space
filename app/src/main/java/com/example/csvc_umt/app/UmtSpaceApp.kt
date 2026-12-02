@@ -236,7 +236,7 @@ fun UmtSpaceNavigation(
             if (!WindowInsets.isImeVisible)
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
+                    tonalElevation = 0.dp,
                 ) {
                     for (destination in destinations.filterNot { it == Destination.INBOX }) {
                         NavigationBarItem(
@@ -244,8 +244,8 @@ fun UmtSpaceNavigation(
                             selected = route == destination.route,
                             colors =
                                 NavigationBarItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
                                 ),
                             onClick = { open(destination) },
