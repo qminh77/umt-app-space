@@ -76,3 +76,42 @@ internal fun BookingTab(
                     if (navigation.refreshBookings != 0)
                         model.state.value.detailId?.let(model::open) ?: model.list()
                 }
+                LaunchedEffect(requestedBooking) {
+                    if (requestedBooking != null) {
+                        model.open(requestedBooking)
+                        consumedBooking()
+                    }
+                }
+                RequestsScreen(
+                    model,
+                    state.permissions.hasAny("booking.approve"),
+                    findRoom = findRoom,
+                    changes = { booking ->
+                        navigation.changeBooking = booking
+                        nav.navigate("changes")
+                    },
+                ) { booking ->
+                    openEditor(
+                        EditorTarget(
+                            Room(booking.resourceId, booking.resourceName),
+                            TimeRange(booking.startAt, booking.endAt),
+                            booking,
+                        )
+                    )
+                }
+            }
+        }
+        composable("changes") {
+            val booking = navigation.changeBooking
+            if (booking == null || !state.permissions.hasAny("booking.view")) {
+                LaunchedEffect(Unit) { nav.popBackStack() }
+            } else {
+                val model: ChangeViewModel = viewModel {
+                    ChangeViewModel(
+                        requireNotNull(container.changes),
+                        requireNotNull(container.bookings),
+                        requireNotNull(container.reservations),
+                        session,
+                        booking,
+                        user.id,
+                        state.permissions,
