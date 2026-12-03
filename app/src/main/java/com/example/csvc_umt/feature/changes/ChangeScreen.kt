@@ -171,6 +171,15 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                             TextButton(
                                                 { confirm = action },
                                                 enabled =
+                                                    !state.writing &&
+                                                        (comment.trim().length >= 2 ||
+                                                            (comment.isBlank() &&
+                                                                action == "APPROVE" &&
+                                                                !task.override)),
+                                            ) {
+                                                Text(stringResource(label))
+                                            }
+                                    }
                 }
             }
     }
