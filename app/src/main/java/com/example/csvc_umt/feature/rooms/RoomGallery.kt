@@ -56,3 +56,32 @@ internal fun RoomGallery(state: RoomsState, model: RoomsViewModel) {
         if (selected == null && !state.loading)
             Text(
                 stringResource(R.string.ui_room_empty_photos),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        if (selected != null) {
+            state.photoError?.let { FailurePanel(it) { model.showPhoto(selected) } }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton({ expanded = true }) { Text(stringResource(R.string.rooms_images)) }
+                Text(
+                    stringResource(R.string.ui_photo_index, index + 1, photos.size),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+    if (expanded && selected != null)
+        AlertDialog(
+            onDismissRequest = { expanded = false },
+            title = { Text(stringResource(R.string.rooms_images)) },
+            text = {
+                Column {
+                    if (state.photo != null) {
+                        var scale by remember(selected.id) { mutableFloatStateOf(1f) }
+                        var offset by
+                            remember(selected.id) {
+                                mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
+                            }
