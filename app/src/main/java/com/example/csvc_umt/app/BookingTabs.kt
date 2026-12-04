@@ -115,3 +115,43 @@ internal fun BookingTab(
                         booking,
                         user.id,
                         state.permissions,
+                    )
+                }
+                ChangeScreen(model) {
+                    navigation.refreshBookings++
+                    nav.popBackStack()
+                }
+            }
+        }
+        composable("reservation") {
+            val target = navigation.target
+            val required = if (target?.booking == null) "booking.create" else "booking.edit"
+            if (target == null || !state.permissions.hasAny(required)) {
+                LaunchedEffect(Unit) { nav.popBackStack() }
+            } else {
+                val editor: ReservationViewModel = viewModel {
+                    ReservationViewModel(
+                        requireNotNull(container.reservations),
+                        rooms,
+                        session,
+                        target,
+                    )
+                }
+                ReservationScreen(
+                    editor,
+                    user,
+                    openReceipt =
+                        showBooking?.let { open ->
+                            { id ->
+                                nav.popBackStack()
+                                open(id)
+                            }
+                        },
+                ) {
+                    if (editor.state.value.receipt != null) navigation.refreshBookings++
+                    nav.popBackStack()
+                }
+            }
+        }
+    }
+}
