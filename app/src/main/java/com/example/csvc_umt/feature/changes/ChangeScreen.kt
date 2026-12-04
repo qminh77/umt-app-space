@@ -180,6 +180,23 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                                 Text(stringResource(label))
                                             }
                                     }
+                                    confirm?.let { action ->
+                                        AlertDialog(
+                                            onDismissRequest = { confirm = null },
+                                            title = { Text(request.code) },
+                                            text = {
+                                                Text(
+                                                    task.stepName +
+                                                        " · " +
+                                                        stringResource(
+                                                            when (action) {
+                                                                "APPROVE" ->
+                                                                    R.string.request_approve
+                                                                "REJECT" -> R.string.request_reject
+                                                                else -> R.string.request_return
+                                                            }
+                                                        )
+                                                )
                 }
             }
     }
