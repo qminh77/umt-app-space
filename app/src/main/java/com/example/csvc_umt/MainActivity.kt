@@ -1,5 +1,6 @@
 package com.example.csvc_umt
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -23,6 +24,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val previewScreen = if (BuildConfig.DEBUG) {
+            intent.getStringExtra(EXTRA_PREVIEW_SCREEN)?.let(UiScreen::fromRoute)
+        } else null
+        if (previewScreen == null) {
+            startActivity(Intent(this, BookingActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         screenHost = findViewById(R.id.screenHost)
@@ -36,13 +45,7 @@ class MainActivity : AppCompatActivity() {
         savedInstanceState?.getStringArrayList(STATE_HISTORY)?.forEach { route ->
             UiScreen.fromRoute(route)?.let(history::add)
         }
-        // Debug-only entry point for rendering each XML screen during visual QA.
-        val previewScreen = if (BuildConfig.DEBUG) {
-            intent.getStringExtra(EXTRA_PREVIEW_SCREEN)?.let(UiScreen::fromRoute)
-        } else {
-            null
-        }
-        showScreen(previewScreen ?: restoredScreen)
+        showScreen(if (savedRoute == null) previewScreen else restoredScreen)
     }
 
     private fun configureNavigation() {
