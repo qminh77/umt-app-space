@@ -247,3 +247,29 @@ internal fun RequestsScreen(
                     BookingRow(
                         row,
                         if (canSelect) row.id in state.selected else null,
+                        { model.select(row) },
+                    ) {
+                        if (canSelect) model.select(row) else model.open(row.id)
+                    }
+                }
+                item {
+                    PageControls(state.page, state.pages, !state.loading && !state.writing) {
+                        model.list(page = it)
+                    }
+                }
+            } else
+                state.detail?.let { booking ->
+                    if (!state.writing && !state.loading)
+                        item {
+                            ContentSection {
+                                TextButton({ changes(booking) }) {
+                                    Text(stringResource(R.string.change_history))
+                                }
+                            }
+                        }
+                }
+        }
+    }
+    decision?.let { action ->
+        var reason by remember(action) { mutableStateOf("") }
+        val required = action != "APPROVE" || state.tasks.any { it.override }
