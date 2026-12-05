@@ -197,6 +197,15 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                                             }
                                                         )
                                                 )
+                                            },
+                                            confirmButton = {
+                                                Button({
+                                                    confirm = null
+                                                    model.decide(task, action, comment)
+                                                }) {
+                                                    Text(stringResource(R.string.request_confirm))
+                                                }
+                                            },
                 }
             }
     }
