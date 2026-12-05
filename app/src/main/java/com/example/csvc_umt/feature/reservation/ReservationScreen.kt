@@ -197,3 +197,52 @@ internal fun ReservationScreen(
                                 ) {
                                     SupportingText(room.displayName)
                                 }
+                            }
+                            val times =
+                                state.alternativeTimes.filter {
+                                    Instant.parse(it.startAt) > Instant.now()
+                                }
+                            if (times.isNotEmpty())
+                                SectionHeading(stringResource(R.string.ui_alternative_times))
+                            for (slot in times) TextButton(
+                                {
+                                    val from = Instant.parse(slot.startAt).atZone(campusZone)
+                                    val to = Instant.parse(slot.endAt).atZone(campusZone)
+                                    d.date = from.toLocalDate()
+                                    d.start = from.toLocalTime()
+                                    d.endDate = to.toLocalDate()
+                                    d.end = to.toLocalTime()
+                                    d.review = false
+                                },
+                                Modifier.fillMaxWidth(),
+                            ) {
+                                SupportingText(rangeLabel(slot.startAt, slot.endAt))
+                            }
+                        }
+                } else {
+                    ContentSection {
+                        SectionHeading(stringResource(R.string.ui_reservation_time))
+                        Text(
+                            stringResource(R.string.rooms_start),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DateControl(R.string.rooms_start, d.date, Modifier.weight(1f)) {
+                                if (d.date == d.endDate || it > d.endDate) d.endDate = it
+                                d.date = it
+                            }
+                            TimeControl(R.string.rooms_start, d.start, Modifier.weight(1f)) {
+                                d.start = it
+                            }
+                        }
+                        Text(
+                            stringResource(R.string.rooms_end),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DateControl(R.string.rooms_end, d.endDate, Modifier.weight(1f)) {
+                                d.endDate = it
+                            }
+                            TimeControl(R.string.rooms_end, d.end, Modifier.weight(1f)) {
+                                d.end = it
+                            }
