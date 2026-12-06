@@ -206,6 +206,15 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                                                     Text(stringResource(R.string.request_confirm))
                                                 }
                                             },
+                                            dismissButton = {
+                                                TextButton({ confirm = null }) {
+                                                    Text(stringResource(R.string.request_dismiss))
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                        }
                 }
             }
     }
