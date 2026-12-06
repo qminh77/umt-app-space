@@ -1,0 +1,279 @@
+package com.example.csvc_umt
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.csvc_umt.app.*
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.session.*
+import com.example.csvc_umt.core.ui.UmtSpaceTheme
+import com.example.csvc_umt.feature.account.AccountViewModel
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.serialization.json.*
+import okhttp3.*
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * Exercises production UI, navigation, repositories and serializers with a deterministic CSVC
+ * transport.
+ */
+class BookingJourneyTest {
+    @get:Rule val compose = createComposeRule()
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val calls = CopyOnWriteArrayList<Request>()
+    private var booking: JsonObject? = null
+    private var reviewer = false
+    private val room =
+        """{"id":"room-1","name":"Phòng thử A","code":"A","status":"ACTIVE","capacity":30}"""
+    private val purpose =
+        """{"key":"MEETING","name":"Họp","settings":{"allowedChannels":["WEB"],"requireOrg":false,"requirePurposeDetail":false,"allowRecurrence":false,"maxRecurrenceOccurrences":1,"maxAdvanceDays":30}}"""
+
+    private fun response(request: Request): Response {
+        calls += request
+        val path = request.url.encodedPath.removePrefix("/api/v1/")
+        var code = 200
+        val body =
+            when (request.method + " " + path) {
+                "POST auth/mobile/login" ->
+                    """{"accessToken":"test-access","refreshToken":"test-refresh"}"""
+                "GET auth/me" ->
+                    """{"id":"self","username":"fixture","name":"Test user","allowedActions":[]}"""
+                "GET auth/permissions" ->
+                    if (reviewer) {
+                        """{"actions":["booking.view","booking.approve","booking.center.view"]}"""
+                    } else {
+                        """{"actions":["booking.create","booking.view","booking.cancel","resource.view","calendar.view"]}"""
+                    }
+                "GET resources" -> """{"items":[$room],"totalPages":1}"""
+                "GET resources/room-1/space-profile" -> """{"resource":$room}"""
+                "GET resources/room-1/images" -> "[]"
+                "GET calendar-events" -> {
+                    val from = java.time.Instant.parse(request.url.queryParameter("startAt"))
+                    val today =
+                        java.time.LocalDate.now(com.example.csvc_umt.feature.rooms.campusZone)
+                    val eventStart =
+                        today
+                            .atTime(10, 0)
+                            .atZone(com.example.csvc_umt.feature.rooms.campusZone)
+                            .toInstant()
+                    val eventEnd = eventStart.plusSeconds(3600)
+                    if (eventStart < from) """{"items":[]}"""
+                    else
+                        """{"items":[{"id":"event-1","resourceId":"room-1","title":"Lịch thử nghiệm","startAt":"$eventStart","endAt":"$eventEnd"}]}"""
+                }
+                "GET calendar/day-slots" -> """{"slots":[]}"""
+                "GET bookings/purposes" -> "[$purpose]"
+                "POST calendar/conflicts/check" -> """{"hasConflict":false,"available":true}"""
+                "POST bookings/policy-check" -> """{"violation":null}"""
+                "POST bookings" -> {
+                    val input = request.jsonBody()
+                    booking = buildJsonObject {
+                        put("id", "booking-1")
+                        put("code", "REQ-TEST")
+                        put("requesterId", "self")
+                        put("resourceId", "room-1")
+                        put("resourceName", "Phòng thử A")
+                        put("version", 1)
+                        put("status", "SUBMITTED")
+                        for (key in listOf("startAt", "endAt", "participants")) put(
+                            key,
+                            input.getValue(key),
+                        )
+                    }
+                    requireNotNull(booking).toString()
+                }
+                "GET bookings" -> """{"items":[${booking ?: ""}],"page":1,"totalPages":1}"""
+                "GET bookings/booking-1" -> requireNotNull(booking).toString()
+                "GET bookings/booking-1/timeline" ->
+                    if (reviewer) {
+                        """{"items":[
+                      {"id":"2","action":"booking.approve","actorName":"Nguyễn An","reason":"Đã đối chiếu khung giờ","createdAt":"2026-12-09T02:00:00Z"},
+                      {"id":"1","action":"booking.create","actorName":"Trần Minh","createdAt":"2026-12-09T01:00:00Z"}
+                    ]}"""
+                    } else """{"items":[]}"""
+                "GET bookings/booking-1/decision-tasks" ->
+                    """[{"taskId":"task-2","stepName":"Phòng đào tạo","override":false}]"""
+                "POST bookings/booking-1/cancel" -> {
+                    booking =
+                        JsonObject(
+                            requireNotNull(booking) +
+                                mapOf(
+                                    "status" to JsonPrimitive("CANCELLED"),
+                                    "version" to JsonPrimitive(2),
+                                )
+                        )
+                    requireNotNull(booking).toString()
+                }
+                else -> {
+                    code = 404
+                    "{}"
+                }
+            }
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(code)
+            .message("fixture")
+            .body(body.toResponseBody("application/json".toMediaType()))
+            .build()
+    }
+
+    private fun Request.jsonBody(): JsonObject {
+        val buffer = okio.Buffer()
+        requireNotNull(body).writeTo(buffer)
+        return Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+    }
+
+    private fun text(id: Int) = context.getString(id)
+
+    private fun awaitText(value: String): SemanticsNodeInteraction {
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithText(value).fetchSemanticsNodes().isNotEmpty()
+        }
+        return compose.onNodeWithText(value)
+    }
+
+    private fun field(id: Int) = compose.onNode(hasSetTextAction() and hasText(text(id)))
+
+    private fun openApp() {
+        val sessions = SessionStore()
+        val base = "https://booking.test/api/v1/".toHttpUrl()
+        val client =
+            createHttpClient(base, sessions)
+                .newBuilder()
+                .addInterceptor { response(it.request()) }
+                .build()
+        val tokens =
+            object : RefreshTokenStore {
+                private var token: String? = null
+
+                override fun read() = token
+
+                override fun write(value: String) {
+                    token = value
+                }
+
+                override fun clear() {
+                    token = null
+                }
+            }
+        val container = AppContainer(context, sessions, createRetrofit(base, client), tokens)
+        compose.setContent {
+            UmtSpaceTheme {
+                val app: AppViewModel = viewModel { AppViewModel(sessions, container.accounts) }
+                val account: AccountViewModel = viewModel {
+                    AccountViewModel(container.accounts, sessions)
+                }
+                UmtSpaceApp(app, container, account)
+            }
+        }
+        compose.onNodeWithTag("nav_account").performClick()
+        awaitText(text(R.string.auth_login_id))
+        field(R.string.auth_login_id).performTextInput("fixture")
+        field(R.string.auth_password).performTextInput("fixture-password")
+        compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+    }
+
+    @Test
+    fun approvalProgressShowsAssignedStepAndHistoryTogether() {
+        reviewer = true
+        booking =
+            Json.parseToJsonElement(
+                    """{"id":"booking-1","code":"REQ-TEST","requesterId":"other","resourceId":"room-1","resourceName":"Phòng thử A",
+                "purpose":"Họp chuyên môn","participants":12,"startAt":"2026-12-11T01:00:00Z","endAt":"2026-12-11T02:00:00Z",
+                "version":3,"status":"SUBMITTED"}"""
+                )
+                .jsonObject
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_requests").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_requests").performClick()
+        awaitText(text(R.string.request_queue)).performClick()
+        awaitText("Họp chuyên môn").performClick()
+        val list = compose.onNode(hasScrollToIndexAction())
+        val currentStep = context.getString(R.string.ui_active_approval_step, "Phòng đào tạo")
+        list.performScrollToNode(hasText(currentStep))
+        awaitText(currentStep).assertExists()
+        assertEquals(
+            1,
+            compose.onAllNodesWithText(text(R.string.request_timeline)).fetchSemanticsNodes().size,
+        )
+        awaitText(text(R.string.request_approve)).assertExists()
+        list.performScrollToNode(hasText(text(R.string.ui_timeline_approved_step)))
+        awaitText(text(R.string.ui_timeline_approved_step)).assertExists()
+        awaitText("Đã đối chiếu khung giờ").assertExists()
+        assertTrue(calls.any { it.url.queryParameter("attention") == "true" })
+        assertTrue(calls.none { it.method == "POST" && it.url.encodedPath.endsWith("decision") })
+    }
+
+    @Test
+    fun loginReserveAndCancelUsesOnlyRequesterRoutes() {
+        openApp()
+        compose.waitUntil(12_000) {
+            compose.onAllNodesWithTag("nav_rooms").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("nav_rooms").performClick()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Phòng thử A"))
+        awaitText("Phòng thử A").performClick()
+        compose
+            .onNode(hasScrollToIndexAction())
+            .performScrollToNode(hasText(text(R.string.rooms_calendar)))
+        awaitText(text(R.string.rooms_calendar)).performClick()
+        awaitText(text(R.string.rooms_month)).performClick()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Lịch thử nghiệm"))
+        awaitText("Lịch thử nghiệm").performClick()
+        awaitText(text(R.string.request_dismiss)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.request_back)).performClick()
+        awaitText(text(R.string.rooms_reserve)).performClick()
+        awaitText(text(R.string.request_participants))
+        field(R.string.request_participants).performTextInput("5")
+        compose.onNodeWithText(text(R.string.reserve_review)).performClick()
+        awaitText(text(R.string.reserve_send)).performClick()
+        awaitText(context.getString(R.string.reserve_done, "REQ-TEST")).assertExists()
+        awaitText(text(R.string.ui_view_booking)).performClick()
+        awaitText("REQ-TEST").assertExists()
+        compose
+            .onNode(hasScrollToIndexAction())
+            .performScrollToNode(hasText(text(R.string.request_cancel)))
+        awaitText(text(R.string.request_cancel)).performClick()
+        field(R.string.request_reason).performTextInput("Đổi kế hoạch")
+        compose.onNodeWithText(text(R.string.request_confirm)).performClick()
+        awaitText(text(R.string.status_cancelled)).assertExists()
+        val writes = calls.filter { it.method == "POST" }
+        assertEquals(
+            listOf(
+                "auth/mobile/login",
+                "calendar/conflicts/check",
+                "bookings/policy-check",
+                "bookings",
+                "bookings/booking-1/cancel",
+            ),
+            writes.map { it.url.encodedPath.removePrefix("/api/v1/") },
+        )
+        assertTrue(
+            writes
+                .single { it.url.encodedPath.endsWith("/bookings") }
+                .header("X-Idempotency-Key")
+                ?.isNotBlank() == true
+        )
+        assertEquals(1, writes.last().jsonBody().getValue("version").jsonPrimitive.int)
+        assertTrue(
+            calls
+                .filter { it.method == "GET" && it.url.encodedPath.endsWith("/bookings") }
+                .all { it.url.queryParameter("requesterId") == "self" }
+        )
+        assertTrue(
+            calls.none {
+                it.url.encodedPath.contains("decision") || it.url.encodedPath.endsWith("org-units")
+            }
+        )
+    }
+}
