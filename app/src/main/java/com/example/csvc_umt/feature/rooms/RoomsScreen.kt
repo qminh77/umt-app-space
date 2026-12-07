@@ -65,3 +65,36 @@ internal fun RoomsScreen(
             if (canBook)
                 ActionBar {
                     PrimaryAction(stringResource(R.string.rooms_reserve)) {
+                        reserve(room, state.filter.slot)
+                    }
+                }
+        } else {
+            val searchable = model.policy.hasAny("resource.view", "booking.create")
+            val showResults =
+                searchable && (model.policy.hasAny("resource.view") || state.filter.slot != null)
+            LaunchedEffect(state.page, state.filter) { catalogScroll.scrollToItem(0) }
+            LazyColumn(
+                Modifier.weight(1f),
+                state = catalogScroll,
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { PageHeading(stringResource(R.string.rooms_browse)) }
+                if (model.policy.hasAny("calendar.view"))
+                    item {
+                        TextButton({ model.calendar(null) }, Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+                if (searchable || state.locations.isNotEmpty())
+                    item {
+                        ContentSection {
+                            val toggle = { filterOpen = !filterOpen }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    stringResource(R.string.ui_room_filters),
+                                    Modifier.weight(1f),
