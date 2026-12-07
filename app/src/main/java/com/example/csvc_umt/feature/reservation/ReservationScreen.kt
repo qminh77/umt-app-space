@@ -296,3 +296,53 @@ internal fun ReservationScreen(
                             ) {
                                 d.orgId = it.id
                             }
+                            if (state.organizations.isEmpty())
+                                TextButton(model::organizations) {
+                                    Text(stringResource(R.string.retry))
+                                }
+                        }
+                        val pickers =
+                            mapOf(
+                                "PICKER_LOCATION" to
+                                    listOfNotNull(
+                                        d.room.locationId?.let {
+                                            Option(it, d.room.locationName ?: it)
+                                        }
+                                    ),
+                                "PICKER_RESOURCE" to
+                                    listOf(
+                                        Option(d.room.id, d.room.name ?: d.room.code ?: d.room.id)
+                                    ),
+                                "PICKER_USER" to listOf(Option(user.id, user.name)),
+                            )
+                        key(purpose.key) {
+                            FormFields(purpose.fields, d.fields, pickers, model::upload) {
+                                d.fields = it
+                            }
+                        }
+                    }
+                    if (model.editing == null && purpose.settings.allowRecurrence)
+                        RecurrenceControls(d)
+                    if (d.validation)
+                        Text(
+                            stringResource(R.string.reserve_required),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                }
+            }
+        }
+        if (receipt != null)
+            ActionBar {
+                if (openReceipt != null) {
+                    PrimaryAction(stringResource(R.string.ui_view_booking)) {
+                        openReceipt(receipt.id)
+                    }
+                    TextButton(close, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.request_dismiss))
+                    }
+                } else PrimaryAction(stringResource(R.string.request_dismiss), action = close)
+            }
+        else if (purpose != null)
+            ActionBar {
+                val enabled = !state.busy && state.uploads == 0
+                if (d.review) {
