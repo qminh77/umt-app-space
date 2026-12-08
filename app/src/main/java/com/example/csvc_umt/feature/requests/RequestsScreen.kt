@@ -259,6 +259,22 @@ internal fun RequestsScreen(
                 }
             } else
                 state.detail?.let { booking ->
+                    item {
+                        ContentSection {
+                            Text(
+                                booking.purpose?.takeIf(String::isNotBlank)
+                                    ?: booking.resourceName
+                                    ?: booking.id,
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            SupportingText(booking.code ?: booking.id)
+                            BookingStatus(booking.status)
+                            OccurrenceLabel(booking)
+                            booking.resourceName?.let {
+                                InfoLine(stringResource(R.string.nav_rooms), it)
+                            }
+                            booking.locationName?.let {
+                                InfoLine(stringResource(R.string.rooms_location), it)
                     if (!state.writing && !state.loading)
                         item {
                             ContentSection {
