@@ -98,3 +98,28 @@ internal fun RoomsScreen(
                                 Text(
                                     stringResource(R.string.ui_room_filters),
                                     Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                TextButton(toggle) {
+                                    Text(
+                                        stringResource(
+                                            if (filterOpen) R.string.ui_collapse
+                                            else R.string.ui_edit_filters
+                                        )
+                                    )
+                                }
+                            }
+                            if (!filterOpen && model.policy.hasAny("resource.view")) {
+                                var quickSearch by
+                                    rememberSaveable(state.filter.search) {
+                                        mutableStateOf(state.filter.search)
+                                    }
+                                SearchControl(
+                                    quickSearch,
+                                    { if (it.length <= 160) quickSearch = it },
+                                    stringResource(R.string.ui_room_search),
+                                ) {
+                                    model.search(state.filter.copy(search = quickSearch))
+                                }
+                            }
+                            state.filter.slot?.let {
