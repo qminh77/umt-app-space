@@ -179,3 +179,60 @@ fun UmtSpaceNavigation(
                             icon = {
                                 Icon(painterResource(destination.icon()), contentDescription = null)
                             },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        if (destination == Destination.REQUESTS)
+                                            R.string.ui_nav_bookings
+                                        else destination.title
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                        )
+                    }
+                }
+        },
+    ) { padding ->
+        Box(
+            Modifier.fillMaxSize().padding(padding).imePadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            NavHost(
+                navController,
+                startDestination = Destination.HOME.route,
+                modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
+            ) {
+                composable(Destination.HOME.route) {
+                    HomeScreen(state, destinations, open, onRetry) { today(open) }
+                }
+                composable(Destination.ACCOUNT.route) { accountContent() }
+                composable(Destination.ROOMS.route) {
+                    GuardedScreen(Destination.ROOMS in destinations) { roomsContent(open) }
+                }
+                composable(Destination.REQUESTS.route) {
+                    GuardedScreen(Destination.REQUESTS in destinations) { requestsContent(open) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuardedScreen(available: Boolean, content: @Composable () -> Unit) {
+    if (available) content()
+    else {
+        ScreenContent(
+            stringResource(R.string.access_denied_title),
+            stringResource(R.string.error_forbidden),
+        ) {}
+    }
+}
+
+private fun Destination.icon(): Int =
+    when (this) {
+        Destination.HOME -> R.drawable.ic_home
+        Destination.ROOMS -> R.drawable.ic_rooms
+        Destination.REQUESTS -> R.drawable.ic_requests
+        Destination.ACCOUNT -> R.drawable.ic_account
+    }
