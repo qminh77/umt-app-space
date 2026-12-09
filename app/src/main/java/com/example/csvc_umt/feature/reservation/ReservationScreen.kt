@@ -396,3 +396,32 @@ internal fun ReservationScreen(
     }
 }
 
+@Composable
+private fun ReviewAnswers(
+    fields: List<FormField>,
+    answers: JsonObject,
+    names: Map<String, String>,
+) {
+    for (field in fields) {
+        when (val value = answers[field.key]) {
+            is JsonPrimitive -> {
+                val text =
+                    when (field.type) {
+                        "FILE" -> stringResource(R.string.reserve_uploaded)
+                        "BOOLEAN" ->
+                            stringResource(
+                                if (value.booleanOrNull == true) R.string.reserve_yes
+                                else R.string.reserve_no
+                            )
+                        "SELECT" ->
+                            field.options.find { it.value == value.contentOrNull }?.label
+                                ?: value.content
+                        "PICKER_RESOURCE",
+                        "PICKER_LOCATION",
+                        "PICKER_USER" -> names[value.content] ?: value.content
+                        "DATE",
+                        "DATETIME" ->
+                            runCatching {
+                                    if (field.type == "DATE")
+                                        LocalDate.parse(value.content)
+                                            .format(
