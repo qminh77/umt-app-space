@@ -41,7 +41,7 @@ APK/AAB debug dùng chứng thư debug cho kiểm thử nội bộ. Bản phát 
 
 `LocalBookingServerTest` chạy khi có `CSVC_LOCAL_BOOKING_FIXTURE` trỏ đến JSON bên ngoài Git. Dùng bản SRC-CSVC cục bộ với cơ sở dữ liệu kiểm thử riêng, tài khoản requester và nếu cần, tài khoản approver. Các trường bắt buộc gồm `url` tại 127.0.0.1, `login`, `password`, `room`, `startAt`, `endAt`. Hai trường tùy chọn `reviewLogin` và `reviewPassword` bật luồng trả bổ sung, duyệt và thay đổi. Test tạo và hủy booking trên backend kiểm thử.
 
-Kết quả kiểm chứng trên bản tích hợp ngày 10/12/2026 gồm 25 kiểm thử JVM, trong đó có luồng người đặt và người duyệt với backend SRC-CSVC cô lập, cùng 6 kiểm thử Android API 37. Lint có 0 lỗi. Một lượt khởi động lạnh APK debug trên máy ảo API 37 báo `TotalTime=1123 ms` qua ADB.
+Kết quả kiểm chứng trên bản tích hợp ngày 10/12/2026 gồm 25 kiểm thử JVM, trong đó có luồng người đặt và người duyệt với backend SRC-CSVC cô lập, cùng 6 kiểm thử Android API 37. Ca kiểm thử hàng loạt bổ sung đã xác nhận một lượt duyệt thành công và một lượt trả 409 được ghi riêng. Lint có 0 lỗi. Một lượt khởi động lạnh APK debug trên máy ảo API 37 báo `TotalTime=1123 ms` qua ADB.
 
 Hồ sơ hiển thị các trường mà `/auth/me` thực sự trả về, gồm họ tên, tên đăng nhập và email. Thông tin liên hệ bổ sung và đơn vị cá nhân cần được xác nhận từ contract trước khi hiển thị. Tài khoản bị khóa và thông tin sai dùng cùng thông báo vì API login trả cùng lỗi cho hai trường hợp. Các phép đo trên emulator chỉ đại diện cho bản kiểm thử, còn nghiệm thu trên thiết bị đích và ký phát hành cần môi trường của nhóm.
 
