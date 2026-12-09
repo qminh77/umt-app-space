@@ -275,6 +275,22 @@ internal fun RequestsScreen(
                             }
                             booking.locationName?.let {
                                 InfoLine(stringResource(R.string.rooms_location), it)
+                            }
+                            InfoLine(
+                                stringResource(R.string.ui_reservation_time),
+                                rangeLabel(booking.startAt, booking.endAt),
+                            )
+                            booking.participants?.let {
+                                InfoLine(
+                                    stringResource(R.string.request_participants),
+                                    it.toString(),
+                                )
+                            }
+                            val reason = booking.cancellationReason ?: booking.decisionComment
+                            reason?.let { InfoLine(stringResource(R.string.request_reason), it) }
+                        }
+                    }
+                    bookingProgress(state) { decision = it }
                     if (!state.writing && !state.loading)
                         item {
                             ContentSection {
