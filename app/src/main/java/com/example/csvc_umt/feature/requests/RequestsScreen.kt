@@ -294,6 +294,10 @@ internal fun RequestsScreen(
                     if (!state.writing && !state.loading)
                         item {
                             ContentSection {
+                                if (model.canEdit(booking))
+                                    PrimaryAction(stringResource(R.string.reserve_edit)) {
+                                        edit(booking)
+                                    }
                                 TextButton({ changes(booking) }) {
                                     Text(stringResource(R.string.change_history))
                                 }
