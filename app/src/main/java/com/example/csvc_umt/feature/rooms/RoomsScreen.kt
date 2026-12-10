@@ -148,3 +148,25 @@ internal fun RoomsScreen(
                     if (!state.loading && state.rooms.isEmpty() && state.error == null)
                         item {
                             EmptyPanel(stringResource(R.string.rooms_empty)) {
+                                TextButton({ filterOpen = true }) {
+                                    Text(stringResource(R.string.ui_edit_filters))
+                                }
+                            }
+                        }
+                    items(state.rooms, key = Room::id) { result ->
+                        RoomRow(result, state) { model.open(result) }
+                    }
+                    item {
+                        PageControls(state.page, state.pages, !state.loading) {
+                            model.search(state.filter, it)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal val Room.displayName
+    get() = name?.takeIf(String::isNotBlank) ?: code ?: id
+
