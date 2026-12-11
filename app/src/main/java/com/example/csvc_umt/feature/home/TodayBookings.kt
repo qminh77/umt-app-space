@@ -39,3 +39,44 @@ internal fun TodayBookings(
                     repository.list(
                         session,
                         userId,
+                        false,
+                        "",
+                        page,
+                        period = BookingPeriod.UPCOMING,
+                    )
+                else
+                    repository.list(
+                        session,
+                        userId,
+                        false,
+                        "",
+                        page,
+                        day = LocalDate.now(campusZone),
+                    )
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionHeading(stringResource(if (upcoming) R.string.ui_upcoming else R.string.home_today))
+        TextButton({
+            upcoming = !upcoming
+            page = 1
+        }) {
+            Text(stringResource(if (upcoming) R.string.rooms_today else R.string.ui_upcoming))
+        }
+        when (val current = result) {
+            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            is ApiResult.Failure -> FailurePanel(current.error) { reload++ }
+            is ApiResult.Success -> {
+                if (current.value.items.isEmpty()) {
+                    EmptyPanel(
+                        stringResource(
+                            if (upcoming) R.string.request_empty else R.string.ui_today_empty
+                        )
+                    )
+                }
+                for (booking in current.value.items) BookingRow(booking) { onBooking(booking.id) }
+                PageControls(page, current.value.totalPages, true) { page = it }
+            }
+        }
+    }
+}
