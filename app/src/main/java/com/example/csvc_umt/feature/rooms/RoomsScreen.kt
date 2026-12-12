@@ -55,8 +55,8 @@ internal fun RoomsScreen(
                 item { RoomGallery(state, model) }
                 item {
                     ContentSection {
+                        Text(room.displayName, style = MaterialTheme.typography.headlineSmall)
                         RoomAvailability(room)
-                        Text(room.displayName, style = MaterialTheme.typography.titleLarge)
                         val location =
                             room.locationName
                                 ?: state.locations.find { it.id == room.locationId }?.name
@@ -82,10 +82,12 @@ internal fun RoomsScreen(
                 }
                 if (model.policy.hasAny("calendar.view", "booking.create"))
                     item {
-                        TextButton(
+                        OutlinedButton(
                             { model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY) },
-                            Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
+                            UiIcon(R.drawable.ic_calendar)
+                            Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.rooms_calendar))
                         }
                     }
@@ -150,7 +152,7 @@ internal fun RoomsScreen(
             }
             if (canBook)
                 ActionBar {
-                    PrimaryAction(stringResource(R.string.rooms_reserve)) {
+                    PrimaryAction(stringResource(R.string.rooms_reserve), icon = R.drawable.ic_booking) {
                         reserve(room, state.filter.slot)
                     }
                 }
@@ -165,8 +167,13 @@ internal fun RoomsScreen(
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { PageHeading(stringResource(R.string.rooms_browse)) }
-                if (model.policy.hasAny("calendar.view"))
+                item {
+                    ContentSection {
+                        PageHeading(stringResource(R.string.rooms_browse))
+                        SupportingText(stringResource(R.string.ui_room_intro))
+                    }
+                }
+                if (searchable)
                     item {
                         TextButton({ model.calendar(null) }, Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.rooms_calendar))
