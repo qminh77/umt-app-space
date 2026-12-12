@@ -65,9 +65,12 @@ class NavigationTest {
             .onNodeWithText(
                 androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
                     .targetContext
-                    .getString(R.string.quick_access)
+                    .getString(R.string.ui_home_heading)
             )
             .assertExists()
         compose.onNodeWithText("Phòng thử nghiệm").assertDoesNotExist()
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            .targetContext
+        compose.onNodeWithText(context.getString(R.string.ui_home_find)).assertDoesNotExist()
     }
 }
