@@ -11,3 +11,23 @@ import androidx.compose.ui.unit.dp
 import com.example.csvc_umt.R
 import com.example.csvc_umt.core.ui.*
 
+internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (String) -> Unit) {
+    item {
+        HorizontalDivider()
+        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeading(stringResource(R.string.request_timeline))
+            if (
+                state.timeline.isEmpty() &&
+                    state.tasks.isEmpty() &&
+                    !state.loading &&
+                    state.error == null
+            ) {
+                SupportingText(stringResource(R.string.ui_timeline_empty))
+            }
+        }
+    }
+    items(state.timeline, key = { it.id }) { entry ->
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(timelineLabel(entry.action), style = MaterialTheme.typography.titleSmall)
+            SupportingText(
+                listOfNotNull(
