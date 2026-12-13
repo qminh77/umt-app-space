@@ -52,6 +52,7 @@ internal fun RoomsScreen(
                 item { PageHeading(stringResource(R.string.rooms_details), model::back) }
                 if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 state.error?.let { error -> item { FailurePanel(error) { model.open(room) } } }
+                item { RoomGallery(state, model) }
                 item {
                     ContentSection {
                         RoomAvailability(room)
