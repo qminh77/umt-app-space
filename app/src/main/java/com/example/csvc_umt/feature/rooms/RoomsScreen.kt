@@ -175,31 +175,10 @@ internal fun RoomsScreen(
                 }
                 if (searchable)
                     item {
-                        TextButton({ model.calendar(null) }, Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.rooms_calendar))
-                        }
-                    }
-                if (searchable || state.locations.isNotEmpty())
-                    item {
-                        ContentSection {
-                            val toggle = { filterOpen = !filterOpen }
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    stringResource(R.string.ui_room_filters),
-                                    Modifier.weight(1f),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                TextButton(toggle) {
-                                    Text(
-                                        stringResource(
-                                            if (filterOpen) R.string.ui_collapse
-                                            else R.string.ui_edit_filters
-                                        )
-                                    )
+                        PanelCard {
+                            if (!filterOpen && model.policy.hasAny("resource.view")) {
+                                var quickSearch by rememberSaveable(state.filter.search) {
+                                    mutableStateOf(state.filter.search)
                                 }
                             }
                             if (!filterOpen && model.policy.hasAny("resource.view")) {
