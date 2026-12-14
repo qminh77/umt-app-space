@@ -83,7 +83,7 @@ internal fun AccountScreen(
             SectionHeading(stringResource(R.string.language))
             LanguageOptions()
             SectionHeading(stringResource(R.string.ui_appearance))
-            ContentSection {
+            PanelCard {
                 for ((mode, label) in
                     listOf(
                         Appearance.SYSTEM to R.string.language_device,
@@ -178,7 +178,7 @@ private fun AccountLink(title: String, action: () -> Unit) {
 @Composable
 private fun LanguageOptions() {
     val current = AppCompatDelegate.getApplicationLocales().get(0)?.language.orEmpty()
-    ContentSection {
+    PanelCard {
         val languages =
             listOf(
                 "" to stringResource(R.string.language_device),
@@ -231,7 +231,7 @@ private fun SignInForm(busy: Boolean, model: AccountViewModel) {
             keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
         )
         PasswordField(R.string.auth_password, password, !busy, submit) { password = it }
-        PrimaryAction(stringResource(R.string.auth_sign_in), enabled, submit)
+        PrimaryAction(stringResource(R.string.auth_sign_in), enabled, action = submit)
     }
 }
 
@@ -263,7 +263,7 @@ private fun PasswordForm(busy: Boolean, model: AccountViewModel) {
                 stringResource(R.string.ui_password_mismatch),
                 color = MaterialTheme.colorScheme.error,
             )
-        PrimaryAction(stringResource(R.string.auth_change_password), enabled, submit)
+        PrimaryAction(stringResource(R.string.auth_change_password), enabled, action = submit)
     }
 }
 
