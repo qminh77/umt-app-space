@@ -3,7 +3,7 @@
     <string name="ui_clear">Clear</string>
     <string name="ui_nav_bookings">Bookings</string>
     <string name="ui_today_empty">You have no bookings today.</string>
-    <string name="ui_home_find">Find a suitable space</string>
+    <string name="ui_home_find">Find a room</string>
     <string name="ui_select_multiple">Select multiple requests</string>
     <string name="ui_request_detail">Booking details</string>
     <string name="ui_action_results">Action results</string>
@@ -69,4 +69,11 @@
     <string name="ui_all_dates">All dates</string>
     <string name="ui_upcoming">Upcoming</string>
     <string name="ui_past">Past</string>
+    <string name="ui_home_heading">Book a room at UMT</string>
+    <string name="ui_home_spaces">Space to study and meet</string>
+    <string name="ui_home_intro">Find a room, check available times, and request a booking.</string>
+    <string name="ui_home_track">See your bookings and follow their progress.</string>
+    <string name="ui_home_schedule">Your schedule</string>
+    <string name="ui_room_intro">Choose a room to see its capacity, equipment, and schedule.</string>
+    <string name="ui_no_personal_bookings">You have no booking requests yet. Choose a room to get started.</string>
 </resources>

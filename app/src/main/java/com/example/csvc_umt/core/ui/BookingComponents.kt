@@ -1,6 +1,7 @@
 package com.example.csvc_umt.core.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -59,6 +60,57 @@ internal fun ContentSection(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
+internal fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun DestinationCard(
+    onClick: () -> Unit,
+    selected: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = if (selected) colors.primaryContainer else colors.surface,
+            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier.size(44.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) { UiIcon(icon) }
+    }
+}
+
+@Composable
 internal fun ListRow(
     onClick: () -> Unit,
     selected: Boolean = false,
@@ -112,8 +164,14 @@ internal fun StatusLabel(label: String, background: Color, foreground: Color) {
 
 @Composable
 internal fun EmptyPanel(title: String, action: (@Composable () -> Unit)? = null) {
-    ContentSection {
-        SupportingText(title)
+    PanelCard {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconTile(R.drawable.ic_search)
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        }
         action?.invoke()
     }
 }
@@ -172,13 +230,22 @@ internal fun SearchControl(
 }
 
 @Composable
-internal fun PrimaryAction(title: String, enabled: Boolean = true, action: () -> Unit) {
+internal fun PrimaryAction(
+    title: String,
+    enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+    action: () -> Unit,
+) {
     Button(
         action,
         Modifier.fillMaxWidth().heightIn(min = 50.dp),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
     ) {
+        if (icon != null) {
+            UiIcon(icon)
+            Spacer(Modifier.width(8.dp))
+        }
         Text(title)
     }
 }
