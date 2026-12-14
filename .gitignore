@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Android generated output and local preview captures
+**/build/
+.kotlin/
+/output/
+
+# IDE configuration is local to each collaborator
+.idea/

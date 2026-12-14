@@ -1,3 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">csvc</string>
+    <string name="app_name">UMT Space</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_rooms">Phòng</string>
+    <string name="nav_bookings">Đặt phòng</string>
+    <string name="nav_account">Cá nhân</string>
+    <string name="back">Quay lại</string>
 </resources>
