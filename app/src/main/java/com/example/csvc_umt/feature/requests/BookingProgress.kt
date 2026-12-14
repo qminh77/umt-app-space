@@ -31,3 +31,16 @@ internal fun LazyListScope.bookingProgress(state: RequestsState, onDecision: (St
             Text(timelineLabel(entry.action), style = MaterialTheme.typography.titleSmall)
             SupportingText(
                 listOfNotNull(
+                        entry.actorName?.takeIf(String::isNotBlank),
+                        localTime(entry.createdAt),
+                    )
+                    .joinToString(" · ")
+            )
+            entry.reason?.takeIf(String::isNotBlank)?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium)
+            }
+            HorizontalDivider(Modifier.padding(top = 5.dp))
+        }
+    }
+}
+
