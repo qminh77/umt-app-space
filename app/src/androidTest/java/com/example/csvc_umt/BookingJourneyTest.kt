@@ -220,7 +220,8 @@ class BookingJourneyTest {
         compose.waitUntil(12_000) {
             compose.onAllNodesWithTag("nav_rooms").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("nav_rooms").performClick()
+        compose.onNodeWithTag("nav_home").performClick()
+        awaitText(text(R.string.ui_home_find)).performScrollTo().performClick()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Phòng thử A"))
         awaitText("Phòng thử A").performClick()
         compose

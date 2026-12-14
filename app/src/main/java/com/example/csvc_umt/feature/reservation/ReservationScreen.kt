@@ -100,7 +100,8 @@ internal fun ReservationScreen(
                 )
             }
             if (receipt != null) {
-                ContentSection {
+                PanelCard {
+                    IconTile(R.drawable.ic_check)
                     Text(
                         stringResource(R.string.reserve_done, receipt.code ?: receipt.id),
                         style = MaterialTheme.typography.titleLarge,
@@ -116,15 +117,17 @@ internal fun ReservationScreen(
                         TextButton(model::load) { Text(stringResource(R.string.retry)) }
                     }
             } else {
-                ContentSection {
+                PanelCard {
+                    IconTile(R.drawable.ic_rooms)
                     Text(d.room.displayName, style = MaterialTheme.typography.titleLarge)
                     d.room.locationName?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium)
                     }
-                    SupportingText(rangeLabel(range.startAt, range.endAt))
+                    if (d.review) SupportingText(rangeLabel(range.startAt, range.endAt))
                 }
                 if (d.review) {
-                    ContentSection {
+                    PanelCard {
+                        SectionHeading(stringResource(R.string.ui_reservation_use))
                         InfoLine(stringResource(R.string.reserve_select_purpose), purpose.name)
                         InfoLine(stringResource(R.string.request_participants), d.participants)
                         state.organizations
@@ -220,7 +223,7 @@ internal fun ReservationScreen(
                             }
                         }
                 } else {
-                    ContentSection {
+                    PanelCard {
                         SectionHeading(stringResource(R.string.ui_reservation_time))
                         Text(
                             stringResource(R.string.rooms_start),
@@ -253,7 +256,7 @@ internal fun ReservationScreen(
                                 color = MaterialTheme.colorScheme.error,
                             )
                     }
-                    ContentSection {
+                    PanelCard {
                         SectionHeading(stringResource(R.string.ui_reservation_use))
                         if (model.editing == null)
                             ChoiceMenu(

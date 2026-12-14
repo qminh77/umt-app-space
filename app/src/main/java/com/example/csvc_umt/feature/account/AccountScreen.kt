@@ -218,8 +218,9 @@ private fun SignInForm(busy: Boolean, model: AccountViewModel) {
             password = ""
         }
     }
-    ContentSection {
-        SupportingText(stringResource(R.string.app_name))
+    PanelCard {
+        IconTile(R.drawable.ic_lock)
+        SupportingText(stringResource(R.string.signed_out_description))
         OutlinedTextField(
             login,
             { login = it },
