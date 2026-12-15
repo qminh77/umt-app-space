@@ -118,6 +118,35 @@ internal fun RoomsScreen(
                                     else stringResource(R.string.ui_room_closed)
                                 )
                                 closure.reason?.takeIf(String::isNotBlank)?.let { Text(it) }
+                                HorizontalDivider()
+                            }
+                        }
+                        item {
+                            PageControls(
+                                state.closurePage,
+                                closures.totalPages,
+                                !state.loadingClosures,
+                                model::loadClosures,
+                            )
+                        }
+                    }
+                }
+                if (state.assets.isNotEmpty()) {
+                    item { SectionHeading(stringResource(R.string.rooms_assets)) }
+                    item {
+                        ContentSection {
+                            for (asset in state.assets) {
+                                SupportingText(
+                                    listOfNotNull(
+                                            asset.title ?: asset.code,
+                                            asset.quantity?.let { "× $it" },
+                                        )
+                                        .joinToString(" · ")
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (canBook)
                 ActionBar {
