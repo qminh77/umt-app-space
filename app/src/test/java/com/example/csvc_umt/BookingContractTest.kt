@@ -202,6 +202,20 @@ class BookingContractTest {
             reply(task)
             reply("{}", 409)
             reply(page)
+            model.applyDecision("APPROVE", "Reviewed")
+            val completed =
+                withTimeout(5_000) { model.state.first { !it.loading && it.results.size == 2 } }
+            Assert.assertEquals(ApiResult.Success(Unit), completed.results["FIRST"])
+            Assert.assertEquals(ApiResult.Failure(ApiError.CONFLICT), completed.results["SECOND"])
+            Assert.assertTrue(completed.selected.isEmpty())
+            val commands =
+                (1..7)
+                    .map { server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS)!! }
+                    .filter { it.method == "POST" }
+            Assert.assertEquals(
+                listOf("/api/v1/bookings/a/decision", "/api/v1/bookings/b/decision"),
+                commands.map { it.path },
+            )
     @Test
     fun calendarFiltersAndRoomClosureReadUseScopedEndpoints() = runBlocking {
         val range = TimeRange(row.startAt, row.endAt)
