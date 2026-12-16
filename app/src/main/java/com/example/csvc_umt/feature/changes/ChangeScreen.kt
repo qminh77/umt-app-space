@@ -95,8 +95,53 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                         Text(request.code, style = MaterialTheme.typography.labelMedium)
                         Text(request.reason)
                     }
+                    state.context?.before?.let { before ->
+                        ContentSection {
+                            SectionHeading(stringResource(R.string.change_before))
+                            before.resourceName?.let {
+                                InfoLine(stringResource(R.string.nav_rooms), it)
+                            }
+                            before.startAt?.let {
+                                InfoLine(stringResource(R.string.rooms_start), localTime(it))
+                            }
+                            before.endAt?.let {
+                                InfoLine(stringResource(R.string.rooms_end), localTime(it))
+                            }
+                            before.participants?.let {
+                                InfoLine(
+                                    stringResource(R.string.request_participants),
+                                    it.toString(),
+                                )
+                            }
+                            before.purpose?.let {
+                                InfoLine(stringResource(R.string.request_purpose), it)
+                            }
+                        }
+                    }
                     ContentSection {
                         SectionHeading(stringResource(R.string.change_after))
+                        val payload = request.payload
+                        val segments = payload?.get("segments") as? JsonArray
+                        for (segment in segments.orEmpty().filterIsInstance<JsonObject>()) {
+                            val start = (segment["startAt"] as? JsonPrimitive)?.contentOrNull
+                            val end = (segment["endAt"] as? JsonPrimitive)?.contentOrNull
+                            if (start != null && end != null) SupportingText(rangeLabel(start, end))
+                        }
+                        val replacements = payload?.get("replacements") as? JsonArray
+                        for (replacement in replacements.orEmpty().filterIsInstance<JsonObject>()) {
+                            val from =
+                                (replacement["fromResourceId"] as? JsonPrimitive)?.contentOrNull
+                            val to = (replacement["toResourceId"] as? JsonPrimitive)?.contentOrNull
+                            val names =
+                                listOfNotNull(from, to).map { id ->
+                                    if (id == state.booking.resourceId)
+                                        state.booking.resourceName ?: id
+                                    else state.options.find { it.id == id }?.displayName ?: id
+                                }
+                            SupportingText(names.joinToString(" → "))
+                        }
+                        if (request.operation == "EMERGENCY_CANCEL")
+                            Text(stringResource(R.string.change_emergency))
                         request.proposedResourceName?.let {
                             InfoLine(stringResource(R.string.nav_rooms), it)
                         }
@@ -122,6 +167,76 @@ internal fun ChangeScreen(model: ChangeViewModel, close: () -> Unit) {
                             request.status == "CHANGES_REQUESTED"
                     )
                         Button({ edit = true }) { Text(stringResource(R.string.change_edit)) }
+                    if (model.policy.hasAny("booking.approve") && context != null)
+                        for (task in context.decisionTasks) key(task.taskId) {
+                            val step = context.workflow?.tasks?.find { it.taskId == task.taskId }
+                            if (step != null)
+                                ContentSection {
+                                    Text(
+                                        task.stepName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    var comment by remember { mutableStateOf("") }
+                                    var confirm by remember { mutableStateOf<String?>(null) }
+                                    OutlinedTextField(
+                                        comment,
+                                        { if (it.length <= 500) comment = it },
+                                        label = { Text(stringResource(R.string.request_reason)) },
+                                    )
+                                    for ((action, label) in
+                                        listOf(
+                                            "APPROVE" to R.string.request_approve,
+                                            "REJECT" to R.string.request_reject,
+                                            "REQUEST_CHANGES" to R.string.request_return,
+                                        )) {
+                                        if (action != "REQUEST_CHANGES" || step.allowRequestChanges)
+                                            TextButton(
+                                                { confirm = action },
+                                                enabled =
+                                                    !state.writing &&
+                                                        (comment.trim().length >= 2 ||
+                                                            (comment.isBlank() &&
+                                                                action == "APPROVE" &&
+                                                                !task.override)),
+                                            ) {
+                                                Text(stringResource(label))
+                                            }
+                                    }
+                                    confirm?.let { action ->
+                                        AlertDialog(
+                                            onDismissRequest = { confirm = null },
+                                            title = { Text(request.code) },
+                                            text = {
+                                                Text(
+                                                    task.stepName +
+                                                        " · " +
+                                                        stringResource(
+                                                            when (action) {
+                                                                "APPROVE" ->
+                                                                    R.string.request_approve
+                                                                "REJECT" -> R.string.request_reject
+                                                                else -> R.string.request_return
+                                                            }
+                                                        )
+                                                )
+                                            },
+                                            confirmButton = {
+                                                Button({
+                                                    confirm = null
+                                                    model.decide(task, action, comment)
+                                                }) {
+                                                    Text(stringResource(R.string.request_confirm))
+                                                }
+                                            },
+                                            dismissButton = {
+                                                TextButton({ confirm = null }) {
+                                                    Text(stringResource(R.string.request_dismiss))
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                        }
                 }
             }
     }
