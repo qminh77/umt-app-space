@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "csvc"
+rootProject.name = "csvc-umt"
 include(":app")
