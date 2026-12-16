@@ -50,7 +50,7 @@ internal fun createHttpClient(baseUrl: HttpUrl, sessions: SessionStore): OkHttpC
                 request
                     .newBuilder()
                     .removeHeader("Authorization")
-                    .header("Accept", "application/json")
+                    .header("Accept", request.header("Accept") ?: "application/json")
                     .header("Accept-Language", java.util.Locale.getDefault().toLanguageTag())
             val token = session?.accessToken ?: logout?.value
             if (token != null) builder.header("Authorization", "Bearer $token")
