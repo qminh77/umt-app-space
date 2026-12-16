@@ -1,0 +1,8 @@
+merge(khoi): [UC-22, UC-25] Kiểm tra nhiệm vụ và gửi quyết định duyệt và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-22 SCRUM-35): Kiểm tra nhiệm vụ và gửi quyết định duyệt
+feat(UC-25 SCRUM-50): Chọn nhiều hồ sơ và lưu kết quả riêng từng lượt
+
+Source-Merge: 0f0761417614dc500fec9b1daf0b78c77350359e

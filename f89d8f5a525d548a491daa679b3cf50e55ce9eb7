@@ -1,0 +1,7 @@
+merge(khoi): [UC-25] Kiểm tra kết quả riêng khi xử lý nhiều yêu cầu gặp lỗi phiên bản
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+test: [UC-25 SCRUM-50] Kiểm tra kết quả riêng khi xử lý nhiều yêu cầu gặp lỗi phiên bản
+
+Source-Merge: fe0996ad6cab7b1aa401be30a3214bfcdd26ea7e

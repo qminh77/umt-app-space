@@ -1,0 +1,14 @@
+ui(UC-05 SCRUM-63): Kiểm tra mốc tách và tạo dữ liệu thay phòng hoặc tách lịch
+
+Đề nghị thay phòng, tách lịch hoặc hủy khẩn cấp · minh · 5 điểm cho toàn UC
+
+Tách thay đổi từ 7c3fa72df7b973da064dbe8f6b1617bebce2f28a theo phân công Jira.
+Jira-Task: SCRUM-63
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: Minh Nguyễn Quốc (Min min)
+Delivery-Branch: minh
+Source-Commit: 44a979a3509db2c02cd7fd6dc7a6a252fd21e8b2

@@ -1,0 +1,8 @@
+merge(minh): [UC-01, UC-02] Đăng nhập, khôi phục phiên và đăng xuất và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-01 SCRUM-2): Đăng nhập, khôi phục phiên và đăng xuất
+feat(UC-02 SCRUM-61): Đọc hồ sơ và gửi thay đổi mật khẩu
+
+Source-Merge: 5988843de7bc96c87b1cccacd66e61fe074ade63

@@ -1,0 +1,16 @@
+merge(minh): [UC-01–UC-05] Bản hướng dẫn ban đầu cho Minh
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+UC-01 / SCRUM-2 · Đăng nhập và đăng xuất tài khoản trường · Minh · 4 điểm
+UC-02 / SCRUM-61 · Xem hồ sơ cá nhân và đổi mật khẩu · Minh · 3 điểm
+UC-03 / SCRUM-24 · Xem lịch hôm nay, lịch sắp tới và mở yêu cầu từ Trang chủ · Minh · 3 điểm
+UC-04 / SCRUM-62 · Gửi đề nghị thay đổi phòng, thời gian và nội dung đặt phòng · Minh · 5 điểm
+UC-05 / SCRUM-63 · Đề nghị thay phòng, tách lịch hoặc hủy khẩn cấp · Minh · 5 điểm
+
+Jira-Task: SCRUM-2
+Jira-Task: SCRUM-61
+Jira-Task: SCRUM-24
+Jira-Task: SCRUM-62
+Jira-Task: SCRUM-63
+
+Source-Merge: af9a865d018d8e992b82008f84dbc9d499dfa48f

@@ -1,0 +1,8 @@
+merge(khang): [UC-09, UC-10] Tải mục đích, đơn vị và tệp đính kèm và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-09 SCRUM-65): Tải mục đích, đơn vị và tệp đính kèm
+feat(UC-10 SCRUM-22): Kiểm tra chính sách và gửi yêu cầu tạo mới
+
+Source-Merge: 0f0761417614dc500fec9b1daf0b78c77350359e

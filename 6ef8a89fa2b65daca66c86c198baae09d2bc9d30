@@ -1,0 +1,8 @@
+merge(khang): [UC-09, UC-10] Nhập dữ liệu và tệp trên biểu mẫu đặt phòng và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-09 SCRUM-65): Nhập dữ liệu và tệp trên biểu mẫu đặt phòng
+ui(UC-10 SCRUM-22): Xem lại câu trả lời trước khi gửi yêu cầu
+
+Source-Merge: 7dd27d5ec81d37dabaa31bbd96cd3a57985ba925

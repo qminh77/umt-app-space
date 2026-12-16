@@ -1,0 +1,16 @@
+merge(khang): [UC-06–UC-10] Bản hướng dẫn ban đầu cho Khang
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+UC-06 / SCRUM-21 · Tìm phòng theo thời gian, số người và thiết bị · Khang · 4 điểm
+UC-07 / SCRUM-20 · Xem giờ trống và kiểm tra trùng lịch trước khi đặt · Khang · 4 điểm
+UC-08 / SCRUM-64 · Chọn phòng hoặc giờ thay thế khi bị trùng lịch · Khang · 3 điểm
+UC-09 / SCRUM-65 · Điền biểu mẫu đặt phòng và đính kèm tệp · Khang · 5 điểm
+UC-10 / SCRUM-22 · Kiểm tra và gửi yêu cầu đặt phòng mới · Khang · 4 điểm
+
+Jira-Task: SCRUM-21
+Jira-Task: SCRUM-20
+Jira-Task: SCRUM-64
+Jira-Task: SCRUM-65
+Jira-Task: SCRUM-22
+
+Source-Merge: b83b1743b19c4561bde169b964b971f92f665f9a

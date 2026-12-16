@@ -1,0 +1,8 @@
+merge(khang): [UC-09] Cải thiện cách nhập và kiểm tra biểu mẫu và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-09 SCRUM-65): Cải thiện cách nhập và kiểm tra biểu mẫu
+feat(SCRUM-26): Kiểm thử hành trình đặt phòng
+
+Source-Merge: b693a676aaf03ccb840b57e294a700a92742197d

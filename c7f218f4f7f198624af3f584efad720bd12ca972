@@ -1,0 +1,10 @@
+merge(khoi): [UC-21, UC-22, UC-25] Bố trí hàng chờ và chi tiết hồ sơ cần duyệt và 3 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-21 SCRUM-71): Bố trí hàng chờ và chi tiết hồ sơ cần duyệt
+ui(UC-22 SCRUM-35): Dựng màn quyết định và kết quả duyệt
+ui(UC-25 SCRUM-50): Dựng màn chọn nhiều yêu cầu và xem kết quả
+ui(SCRUM-16): Bổ sung tùy chọn hiển thị và chuỗi giao diện
+
+Source-Merge: e9b696e4058f79adf9533c315e9f3ab72aec9720

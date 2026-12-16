@@ -1,0 +1,11 @@
+ui(UC-14 SCRUM-18): Bố trí lịch ngày, tuần, tháng và danh sách
+
+Xem lịch phòng theo ngày, tuần, tháng và danh sách · duy · 5 điểm cho toàn UC
+
+Tách thay đổi từ 8fe4a2e1e59104fc1ef77fbe2566033b5f01886d theo phân công Jira.
+Jira-Task: SCRUM-18
+Nguồn theo bản sao lưu Git · Trần Nhật Duy · 2026-11-18
+
+Jira-Assignee: Duy
+Delivery-Branch: duy
+Source-Commit: e9a9e073d4f1ec12a2df6d8eacb58aaf80a030cc

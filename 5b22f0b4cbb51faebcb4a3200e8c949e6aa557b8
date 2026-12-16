@@ -1,0 +1,7 @@
+merge(minh): [UC-02] Cập nhật giao diện hồ sơ cá nhân
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-02 SCRUM-61): Cập nhật giao diện hồ sơ cá nhân
+
+Source-Merge: 52849a084ab9426cbc3a4ffb1c7d024fcc49034a

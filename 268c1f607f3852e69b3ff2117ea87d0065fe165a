@@ -1,0 +1,14 @@
+ui(UC-23 SCRUM-34): Đối chiếu lịch gốc và xác nhận quyết định duyệt
+
+Xét duyệt đề nghị thay đổi đặt phòng · khoi · 4 điểm cho toàn UC
+
+Tách thay đổi từ 7c3fa72df7b973da064dbe8f6b1617bebce2f28a theo phân công Jira.
+Jira-Task: SCRUM-34
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: khôi
+Delivery-Branch: khoi
+Source-Commit: 784ed546cc579319277f55c99e5e37ceb0ca296c

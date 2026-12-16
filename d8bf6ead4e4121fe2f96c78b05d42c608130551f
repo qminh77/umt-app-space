@@ -1,0 +1,9 @@
+merge(duy): [UC-11, UC-12, UC-13] Hiển thị danh mục và vị trí của phòng và 2 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-11 SCRUM-17): Hiển thị danh mục và vị trí của phòng
+ui(UC-12 SCRUM-67): Hiển thị hồ sơ, công năng và sức chứa phòng
+ui(UC-13 SCRUM-19): Mở ảnh, thiết bị và lịch tạm đóng phòng
+
+Source-Merge: 7b9a6e2b73b68e2fecc0c47316f7328089fd4f84

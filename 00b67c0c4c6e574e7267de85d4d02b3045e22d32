@@ -1,0 +1,11 @@
+ui(UC-12 SCRUM-67): Dựng chi tiết phòng
+
+Xem sức chứa, công năng và trạng thái phòng · duy · 3 điểm cho toàn UC
+
+Tách thay đổi từ 8fe4a2e1e59104fc1ef77fbe2566033b5f01886d theo phân công Jira.
+Jira-Task: SCRUM-67
+Nguồn theo bản sao lưu Git · Trần Nhật Duy · 2026-11-18
+
+Jira-Assignee: Duy
+Delivery-Branch: duy
+Source-Commit: 499760ff6f45336ff14e8d4ad19707f939a2859b

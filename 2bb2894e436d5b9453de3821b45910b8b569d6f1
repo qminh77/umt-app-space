@@ -1,0 +1,16 @@
+merge(khoa): [UC-16, UC-17, UC-18, UC-19, UC-20] làm rõ bổ sung, hủy và đặt lặp UC-16 đến UC-20
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+UC-16 / SCRUM-23 · Tìm và lọc yêu cầu đặt phòng của tôi · Khoa · 3 điểm
+UC-17 / SCRUM-68 · Xem chi tiết và tiến trình xử lý yêu cầu · Khoa · 4 điểm
+UC-18 / SCRUM-69 · Bổ sung hồ sơ được trả lại và gửi lại · Khoa · 5 điểm
+UC-19 / SCRUM-70 · Hủy yêu cầu đặt phòng kèm lý do · Khoa · 3 điểm
+UC-20 / SCRUM-45 · Đặt phòng lặp theo ngày, tuần hoặc tháng · Khoa · 5 điểm
+
+Jira-Task: SCRUM-23
+Jira-Task: SCRUM-68
+Jira-Task: SCRUM-69
+Jira-Task: SCRUM-70
+Jira-Task: SCRUM-45
+
+Source-Merge: 4dd0a2dbce9fa2cd05aaca20ef1f4781c12b569a

@@ -1,0 +1,10 @@
+merge(khang): [UC-09, UC-10, UC-07, UC-08] Kiểm tra trường động, lưu bản nháp và tải tệp và 3 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-09 SCRUM-65): Kiểm tra trường động, lưu bản nháp và tải tệp
+feat(UC-10 SCRUM-22): Kiểm tra chính sách và gửi biểu mẫu đặt phòng
+feat(UC-07 SCRUM-20): Chặn gửi nếu máy chủ báo xung đột
+feat(UC-08 SCRUM-64): Đưa phòng và giờ thay thế vào trạng thái hiển thị
+
+Source-Merge: 07f8099c6422c177d67f079aa7893202e4f71dca

@@ -1,0 +1,12 @@
+merge(minh): [SCRUM-3 · SCRUM-1] Thiết lập Compose, điều hướng và kết nối REST + Kiểm tra quyền khi thay đổi phiên và bảo vệ dữ liệu sao lưu
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+SCRUM-1 · [Nền tảng Android] Khởi tạo Compose, điều hướng và kết nối REST
+SCRUM-3 · [Bảo mật] Kiểm tra quyền khi đổi tài khoản hoặc thu hồi phiên
+
+Jira-Task: SCRUM-3
+Jira-Task: SCRUM-1
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Source-Merge: 40cbb687699a5e4ec82d966ca7a39f8d83402084

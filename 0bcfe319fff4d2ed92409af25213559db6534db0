@@ -1,0 +1,7 @@
+merge(khoi): [UC-21] Tải nhiệm vụ xét duyệt theo mã đặt phòng
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-21 SCRUM-71): Tải nhiệm vụ xét duyệt theo mã đặt phòng
+
+Source-Merge: 0f0761417614dc500fec9b1daf0b78c77350359e

@@ -1,0 +1,7 @@
+merge(khoa): [UC-20] Chọn chu kỳ đặt phòng và hiển thị thứ tự lượt lặp
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui: [UC-20 SCRUM-45] Chọn chu kỳ đặt phòng và hiển thị thứ tự lượt lặp
+
+Source-Merge: 1af9e7a401d5730cfd6061efc2a35f7d39810bf8

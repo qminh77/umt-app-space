@@ -1,0 +1,14 @@
+feat(UC-19 SCRUM-70): Kiểm tra quyền hủy và gửi lý do kèm phiên bản
+
+Hủy yêu cầu đặt phòng kèm lý do · khoa · 3 điểm cho toàn UC
+
+Tách thay đổi từ ead7acf9456b84398cc003bf7c73bfa567a9b113 theo phân công Jira.
+Jira-Task: SCRUM-70
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Doan Nguyen Dang Khoa
+Delivery-Branch: khoa
+Source-Commit: 37d709adf136df7905a35f1a8eeda1127e6475fa

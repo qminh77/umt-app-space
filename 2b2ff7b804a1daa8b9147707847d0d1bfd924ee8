@@ -1,0 +1,11 @@
+ui(UC-07 SCRUM-20): Hiển thị giờ trống và cảnh báo trùng lịch
+
+Xem giờ trống và kiểm tra trùng lịch trước khi đặt · khang · 4 điểm cho toàn UC
+
+Tách thay đổi từ a6dc2d49836f29a9a8ddaff87c43d935b903d4b3 theo phân công Jira.
+Jira-Task: SCRUM-20
+Nguồn theo bản sao lưu Git · Nhựt Khang · 2026-11-18
+
+Jira-Assignee: Ung Nhut Khang
+Delivery-Branch: khang
+Source-Commit: 03d542f6b59e3bf6ba07a7a72eed682fd612af30

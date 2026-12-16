@@ -1,0 +1,7 @@
+merge(khang): [UC-06] Tìm phòng trống theo khoảng giờ, số người và thiết bị
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-06 SCRUM-21): Tìm phòng trống theo khoảng giờ, số người và thiết bị
+
+Source-Merge: 6ffa16fce2148fb5e09ee61eee65c7280b512f3b

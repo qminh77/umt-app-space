@@ -1,0 +1,10 @@
+merge(duy): [SCRUM-4] Kiểm tra khôi phục phiên, đăng xuất và đường dẫn API
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+SCRUM-4 · [Kiểm thử] Kiểm chứng khôi phục phiên và đăng xuất khi hết quyền
+
+Jira-Task: SCRUM-4
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Source-Merge: 8428b872459e25ebdedc91d50920ad808a51e5cc

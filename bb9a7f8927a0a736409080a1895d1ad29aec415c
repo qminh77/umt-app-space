@@ -1,0 +1,7 @@
+merge(minh): [UC-01] Dựng màn đăng nhập và thông báo hết phiên
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-01 SCRUM-2): Dựng màn đăng nhập và thông báo hết phiên
+
+Source-Merge: 97922a0377ba8e2959ed0f9391b5b689ee71fe1d

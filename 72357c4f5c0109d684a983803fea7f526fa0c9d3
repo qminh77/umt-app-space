@@ -1,0 +1,7 @@
+merge(khoi): [UC-25] Hiển thị thanh thao tác cho nhóm yêu cầu đã chọn
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-25 SCRUM-50): Hiển thị thanh thao tác cho nhóm yêu cầu đã chọn
+
+Source-Merge: ecbf69c03f2a5f13ceee6f3ee12278a125f7bc39

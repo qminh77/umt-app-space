@@ -1,0 +1,7 @@
+merge(minh): [UC-02] Hiển thị hồ sơ cá nhân và biểu mẫu đổi mật khẩu
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui: [UC-02 SCRUM-61 · SCRUM-15] Hiển thị hồ sơ cá nhân và biểu mẫu đổi mật khẩu
+
+Source-Merge: ecbf69c03f2a5f13ceee6f3ee12278a125f7bc39

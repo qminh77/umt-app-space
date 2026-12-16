@@ -1,0 +1,14 @@
+feat(UC-22 SCRUM-35): Bật thao tác duyệt, từ chối và trả hồ sơ
+
+Duyệt, từ chối hoặc yêu cầu bổ sung hồ sơ · khoi · 5 điểm cho toàn UC
+
+Tách thay đổi từ ceaad9dcefe3c6d41acbc6bb576c07a07cff0aa2 theo phân công Jira.
+Jira-Task: SCRUM-35
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: khôi
+Delivery-Branch: khoi
+Source-Commit: 0b79de1ff0db2d077e3161e0f0001407d5ac8394

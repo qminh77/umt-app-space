@@ -1,0 +1,7 @@
+merge(duy): [UC-13] Xem và phóng to ảnh phòng
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui: [UC-13 SCRUM-19] Xem và phóng to ảnh phòng
+
+Source-Merge: 4532e78373f7ac52e527a7ad1affdf4ae975a25d

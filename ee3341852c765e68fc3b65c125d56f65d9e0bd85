@@ -1,0 +1,11 @@
+merge(khoa): [UC-16, UC-17, UC-18, UC-19] Dựng danh sách đặt phòng của tôi và 4 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-16 SCRUM-23): Dựng danh sách đặt phòng của tôi
+ui(UC-17 SCRUM-68): Bố trí chi tiết yêu cầu và lịch sử xử lý
+ui(UC-18 SCRUM-69): Dựng màn chỉnh sửa hồ sơ bị trả lại
+ui(UC-19 SCRUM-70): Dựng màn xác nhận hủy và kết quả hủy
+ui(SCRUM-16): Bổ sung nhãn giao diện hồ sơ và quản lý yêu cầu
+
+Source-Merge: 0f9fbed28bb0c85c1e2533abb7ba4c653730141c

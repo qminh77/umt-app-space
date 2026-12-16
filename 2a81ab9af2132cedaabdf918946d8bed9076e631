@@ -1,0 +1,11 @@
+ui(UC-04 SCRUM-62): Dựng màn điều chỉnh lịch, xem lại và xác nhận gửi
+
+Gửi đề nghị thay đổi phòng, thời gian và nội dung đặt phòng · minh · 5 điểm cho toàn UC
+
+Tách thay đổi từ 8fe4a2e1e59104fc1ef77fbe2566033b5f01886d theo phân công Jira.
+Jira-Task: SCRUM-62
+Nguồn theo bản sao lưu Git · Trần Nhật Duy · 2026-11-18
+
+Jira-Assignee: Minh Nguyễn Quốc (Min min)
+Delivery-Branch: minh
+Source-Commit: 60f993ff9f42e56d68ddd164fd251a161f5c54d9

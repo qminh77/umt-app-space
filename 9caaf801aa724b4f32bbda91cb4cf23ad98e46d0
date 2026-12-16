@@ -1,0 +1,7 @@
+merge(khoa): [UC-17] Hiển thị từng bước trong tiến trình đặt phòng
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-17 SCRUM-68): Hiển thị từng bước trong tiến trình đặt phòng
+
+Source-Merge: b8200076917b802141f74e0f19bf0dbb633a386b

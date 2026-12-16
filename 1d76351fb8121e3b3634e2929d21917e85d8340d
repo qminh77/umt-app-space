@@ -1,0 +1,8 @@
+merge(duy): [UC-13, UC-12] Tải thiết bị, ảnh và các khoảng đóng phòng và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-13 SCRUM-19): Tải thiết bị, ảnh và các khoảng đóng phòng
+feat(UC-12 SCRUM-67): Mở hồ sơ và tải thông tin chi tiết phòng
+
+Source-Merge: 6ffa16fce2148fb5e09ee61eee65c7280b512f3b

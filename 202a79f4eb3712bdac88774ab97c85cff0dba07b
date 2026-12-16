@@ -1,0 +1,14 @@
+ui(UC-17 SCRUM-68): Xem phòng, giờ, lý do và tiến trình xử lý
+
+Xem chi tiết và tiến trình xử lý yêu cầu · khoa · 4 điểm cho toàn UC
+
+Tách thay đổi từ 300311621052a4870f20a33af21110bac15680f2 theo phân công Jira.
+Jira-Task: SCRUM-68
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: Doan Nguyen Dang Khoa
+Delivery-Branch: khoa
+Source-Commit: 86b6a8ee07155c28642d00093b6667c3a260a45d

@@ -1,0 +1,14 @@
+ui(UC-06 SCRUM-21): Nhập bộ lọc phòng và hiển thị trạng thái còn trống
+
+Tìm phòng theo thời gian, số người và thiết bị · khang · 4 điểm cho toàn UC
+
+Tách thay đổi từ b46a8faf2c0d1ee63bd9880e5cc518462d12cffc theo phân công Jira.
+Jira-Task: SCRUM-21
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Ung Nhut Khang
+Delivery-Branch: khang
+Source-Commit: 32e399611bd5a9b86b0e91c607199771196e3e0d

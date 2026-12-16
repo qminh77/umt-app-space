@@ -1,0 +1,16 @@
+merge(duy): [UC-11–UC-15] Bản hướng dẫn ban đầu cho Duy
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+UC-11 / SCRUM-17 · Tra cứu phòng theo cơ sở, tòa nhà và tầng · Duy · 4 điểm
+UC-12 / SCRUM-67 · Xem sức chứa, công năng và trạng thái phòng · Duy · 3 điểm
+UC-13 / SCRUM-19 · Xem ảnh, thiết bị và thời gian đóng phòng · Duy · 4 điểm
+UC-14 / SCRUM-18 · Xem lịch phòng theo ngày, tuần, tháng và danh sách · Duy · 5 điểm
+UC-15 / SCRUM-66 · Lọc lịch và mở chi tiết sự kiện · Duy · 4 điểm
+
+Jira-Task: SCRUM-17
+Jira-Task: SCRUM-67
+Jira-Task: SCRUM-19
+Jira-Task: SCRUM-18
+Jira-Task: SCRUM-66
+
+Source-Merge: 4a1a48b89121207473a5ddedd9a4de30c61994c3

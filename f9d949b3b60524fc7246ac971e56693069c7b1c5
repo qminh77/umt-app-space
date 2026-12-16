@@ -1,0 +1,7 @@
+merge(khang): [UC-06] Cải thiện giao diện tìm phòng trống
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-06 SCRUM-21): Cải thiện giao diện tìm phòng trống
+
+Source-Merge: b35acf69a91206f8ec595fb2b7aeaf9b13f567ab

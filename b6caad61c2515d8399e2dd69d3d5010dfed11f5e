@@ -1,0 +1,8 @@
+merge(khoa): [UC-18, UC-16] Cập nhật hồ sơ và gửi lại theo phiên bản và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-18 SCRUM-69): Cập nhật hồ sơ và gửi lại theo phiên bản
+feat(UC-16 SCRUM-23): Tìm và phân trang yêu cầu cá nhân
+
+Source-Merge: 0f0761417614dc500fec9b1daf0b78c77350359e

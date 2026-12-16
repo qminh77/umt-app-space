@@ -1,0 +1,8 @@
+merge(minh): [UC-04, UC-05] Dựng màn điều chỉnh lịch, xem lại và xác nhận gửi và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-04 SCRUM-62): Dựng màn điều chỉnh lịch, xem lại và xác nhận gửi
+ui(UC-05 SCRUM-63): Dựng màn yêu cầu can thiệp khẩn cấp
+
+Source-Merge: 6a9b5c1eb41254fec23ec97b92d3b30d91106341

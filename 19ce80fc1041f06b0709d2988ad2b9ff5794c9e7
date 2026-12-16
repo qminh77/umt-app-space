@@ -1,0 +1,10 @@
+merge(khang): [SCRUM-26] Kiểm tra luồng tạo, xem, duyệt và hủy đặt phòng
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+SCRUM-26 · [Kiểm thử] Kiểm thử từ đăng nhập đến tạo, xem và hủy yêu cầu
+
+Jira-Task: SCRUM-26
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Source-Merge: d0a5e525dfc112e0650545e98ee922aebe3d0ffa

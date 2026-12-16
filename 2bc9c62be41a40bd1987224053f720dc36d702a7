@@ -1,0 +1,7 @@
+merge(minh): [UC-01] Cải thiện giao diện đăng nhập
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-01 SCRUM-2): Cải thiện giao diện đăng nhập
+
+Source-Merge: b693a676aaf03ccb840b57e294a700a92742197d

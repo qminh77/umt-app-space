@@ -1,0 +1,14 @@
+feat(UC-09 SCRUM-65): Kiểm tra trường động, lưu bản nháp và tải tệp
+
+Điền biểu mẫu đặt phòng và đính kèm tệp · khang · 5 điểm cho toàn UC
+
+Tách thay đổi từ ae083eb902ba97e7f626860c2815491c84da7c7f theo phân công Jira.
+Jira-Task: SCRUM-65
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Ung Nhut Khang
+Delivery-Branch: khang
+Source-Commit: 92d85bc5866a2ed661c1e820971c778c33bc42dc

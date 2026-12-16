@@ -1,0 +1,8 @@
+merge(khoi): [UC-21, UC-22] Hiển thị tên nhiệm vụ đang chờ duyệt và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-21 SCRUM-71): Hiển thị tên nhiệm vụ đang chờ duyệt
+feat(UC-22 SCRUM-35): Bật thao tác duyệt, từ chối và trả hồ sơ
+
+Source-Merge: b8200076917b802141f74e0f19bf0dbb633a386b

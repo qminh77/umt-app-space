@@ -1,0 +1,11 @@
+ui(UC-11 SCRUM-17): Dựng danh mục phòng
+
+Tra cứu phòng theo cơ sở, tòa nhà và tầng · duy · 4 điểm cho toàn UC
+
+Tách thay đổi từ a6dc2d49836f29a9a8ddaff87c43d935b903d4b3 theo phân công Jira.
+Jira-Task: SCRUM-17
+Nguồn theo bản sao lưu Git · Nhựt Khang · 2026-11-18
+
+Jira-Assignee: Duy
+Delivery-Branch: duy
+Source-Commit: 760b60d54e3ab7cb098d620c41fdc8c262d799ba

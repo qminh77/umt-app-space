@@ -1,0 +1,7 @@
+merge(khang): [UC-10] Hiển thị xác nhận sau khi gửi yêu cầu
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-10 SCRUM-22): Hiển thị xác nhận sau khi gửi yêu cầu
+
+Source-Merge: 0f9fbed28bb0c85c1e2533abb7ba4c653730141c

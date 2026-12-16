@@ -1,0 +1,7 @@
+merge(minh): [UC-03] Nối Trang chủ với các màn đặt phòng và trạng thái giao diện
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui: [UC-03 SCRUM-24] Nối Trang chủ với các màn đặt phòng và trạng thái giao diện
+
+Source-Merge: 54283ec6e2d8578d46ea40155b46edf94b209b74

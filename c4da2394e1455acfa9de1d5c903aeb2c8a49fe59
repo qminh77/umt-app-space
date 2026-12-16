@@ -1,0 +1,8 @@
+merge(minh): [UC-04, UC-05] Tải phòng thay thế, gửi điều chỉnh và bổ sung đề nghị và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(UC-04 SCRUM-62): Tải phòng thay thế, gửi điều chỉnh và bổ sung đề nghị
+feat(UC-05 SCRUM-63): Gửi yêu cầu can thiệp theo loại thao tác
+
+Source-Merge: 59442bc1cd2180353483c894ea2674ba9e824254

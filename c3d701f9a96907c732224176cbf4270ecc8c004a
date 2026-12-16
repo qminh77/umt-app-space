@@ -1,0 +1,14 @@
+feat(UC-17 SCRUM-68): Mở hồ sơ và lịch sử xử lý
+
+Xem chi tiết và tiến trình xử lý yêu cầu · khoa · 4 điểm cho toàn UC
+
+Tách thay đổi từ ead7acf9456b84398cc003bf7c73bfa567a9b113 theo phân công Jira.
+Jira-Task: SCRUM-68
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Doan Nguyen Dang Khoa
+Delivery-Branch: khoa
+Source-Commit: 568f69738d24844e9d52eb3afbd4f98f96e9e554

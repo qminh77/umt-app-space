@@ -1,0 +1,11 @@
+merge(khang): [UC-06, UC-07, UC-09, UC-10] Bố trí bộ lọc và kết quả tìm phòng trống và 4 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-06 SCRUM-21): Bố trí bộ lọc và kết quả tìm phòng trống
+ui(UC-07 SCRUM-20): Hiển thị giờ trống và cảnh báo trùng lịch
+ui(UC-09 SCRUM-65): Bố trí biểu mẫu, đính kèm và lỗi nhập liệu
+ui(UC-10 SCRUM-22): Dựng màn kiểm tra trước khi gửi đặt phòng
+ui(SCRUM-16): Bổ sung chuỗi giao diện tìm và đặt phòng
+
+Source-Merge: 97922a0377ba8e2959ed0f9391b5b689ee71fe1d

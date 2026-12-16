@@ -1,0 +1,7 @@
+merge(minh): [UC-03] Làm rõ lối tắt đặt phòng và lịch cá nhân trên Trang chủ
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui: [UC-03 SCRUM-24] Làm rõ lối tắt đặt phòng và lịch cá nhân trên Trang chủ
+
+Source-Merge: 06710a575771e47fc507faf90b3c4b5a859fb64d

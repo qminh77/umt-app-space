@@ -1,0 +1,7 @@
+merge(khoa): [UC-20] Chọn quy tắc lặp và xem trước lịch
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-20 SCRUM-45): Chọn quy tắc lặp và xem trước lịch
+
+Source-Merge: 6a9b5c1eb41254fec23ec97b92d3b30d91106341

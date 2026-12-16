@@ -1,0 +1,9 @@
+merge(duy): [UC-12, UC-14, UC-15] Dựng chi tiết phòng và 2 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-12 SCRUM-67): Dựng chi tiết phòng
+ui(UC-14 SCRUM-18): Bố trí lịch ngày, tuần, tháng và danh sách
+ui(UC-15 SCRUM-66): Dựng chi tiết sự kiện trên lịch
+
+Source-Merge: 6a9b5c1eb41254fec23ec97b92d3b30d91106341

@@ -1,0 +1,14 @@
+feat(UC-01 SCRUM-2): Đăng nhập, khôi phục phiên và đăng xuất
+
+Đăng nhập và đăng xuất tài khoản trường · minh · 4 điểm cho toàn UC
+
+Tách thay đổi từ d76fc6cd5546c652d7d89d513c4b00a5a1fd9662 theo phân công Jira.
+Jira-Task: SCRUM-2
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Minh Nguyễn Quốc (Min min)
+Delivery-Branch: minh
+Source-Commit: 11683cc1dd064f04cce20754a16ccf62e5fec960

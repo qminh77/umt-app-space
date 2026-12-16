@@ -1,0 +1,14 @@
+feat(UC-16 SCRUM-23): Tìm và phân trang yêu cầu cá nhân
+
+Tìm và lọc yêu cầu đặt phòng của tôi · khoa · 3 điểm cho toàn UC
+
+Tách thay đổi từ ead7acf9456b84398cc003bf7c73bfa567a9b113 theo phân công Jira.
+Jira-Task: SCRUM-23
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Doan Nguyen Dang Khoa
+Delivery-Branch: khoa
+Source-Commit: 9ae6cd047e7c8dde407c3b04170a9e1856d8507a

@@ -1,0 +1,15 @@
+ui: [UC-20 SCRUM-45] Chọn chu kỳ đặt phòng và hiển thị thứ tự lượt lặp
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+UC-20 / SCRUM-45 · Đặt phòng lặp theo ngày, tuần hoặc tháng · Khoa · 5 điểm
+
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+
+Jira-Task: SCRUM-45
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Doan Nguyen Dang Khoa
+Delivery-Branch: khoa
+Source-Commit: db1d0909651000893afb3b97b6fd1aaa1462b3d4

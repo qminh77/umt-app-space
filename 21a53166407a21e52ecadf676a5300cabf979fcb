@@ -1,0 +1,14 @@
+feat(UC-21 SCRUM-71): Hiển thị tên nhiệm vụ đang chờ duyệt
+
+Xem hàng chờ duyệt và nhiệm vụ được giao · khoi · 3 điểm cho toàn UC
+
+Tách thay đổi từ ceaad9dcefe3c6d41acbc6bb576c07a07cff0aa2 theo phân công Jira.
+Jira-Task: SCRUM-71
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: khôi
+Delivery-Branch: khoi
+Source-Commit: 9635697bd870cc30d4181e3e9b87e4fa0d41a538

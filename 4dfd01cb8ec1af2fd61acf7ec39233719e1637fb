@@ -1,0 +1,11 @@
+ui(UC-01 SCRUM-2): Cải thiện giao diện đăng nhập
+
+Đăng nhập và đăng xuất tài khoản trường · minh · 4 điểm cho toàn UC
+
+Tách thay đổi từ 40b25bfd6a1f0b91a87967af0ba3c61cd18ac4f0 theo phân công Jira.
+Jira-Task: SCRUM-2
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-14
+
+Jira-Assignee: Minh Nguyễn Quốc (Min min)
+Delivery-Branch: minh
+Source-Commit: 8694acd5788f99e240539bf5a39bf55d1560d680

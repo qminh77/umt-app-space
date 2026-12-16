@@ -1,0 +1,7 @@
+merge(duy): [UC-13] Dựng thư viện ảnh phòng
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+ui(UC-13 SCRUM-19): Dựng thư viện ảnh phòng
+
+Source-Merge: e9b696e4058f79adf9533c315e9f3ab72aec9720

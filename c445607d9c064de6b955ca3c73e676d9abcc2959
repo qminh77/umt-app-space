@@ -1,0 +1,14 @@
+feat(UC-10 SCRUM-22): Kiểm tra chính sách và gửi yêu cầu tạo mới
+
+Kiểm tra và gửi yêu cầu đặt phòng mới · khang · 4 điểm cho toàn UC
+
+Tách thay đổi từ 8cd873db2da8fac1fed471fae44a40126e4d8ce7 theo phân công Jira.
+Jira-Task: SCRUM-22
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00
+
+Jira-Assignee: Ung Nhut Khang
+Delivery-Branch: khang
+Source-Commit: de34d0afab7f45a2d1247815fb60aed1a33432b1

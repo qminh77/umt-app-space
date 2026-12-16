@@ -1,0 +1,8 @@
+merge(minh): [UC-03] Kết nối Activity, ứng dụng và các phụ thuộc chung và 1 thay đổi liên quan
+
+Tích hợp lại theo phân công Jira hiện tại. Tác giả và ngày tác giả được giữ từ bản Git trước khi tách nhánh.
+
+feat(SCRUM-1): Kết nối Activity, ứng dụng và các phụ thuộc chung
+ui(UC-03 SCRUM-24): Hiển thị lịch cá nhân và mở yêu cầu từ Trang chủ
+
+Source-Merge: 9abde5f275a650adb9e331e7bca1665f180f27da

@@ -1,0 +1,8 @@
+merge: [SCRUM-1] Đồng bộ cấu hình debug từ PR #1 vào main
+
+Đối chiếu Jira ngày 16/12/2026 · Phụ trách UC theo phân công hiện tại
+SCRUM-1 · [Nền tảng Android] Khởi tạo Compose, điều hướng và kết nối REST
+
+Jira-Task: SCRUM-1
+
+Source-Merge: db3bac42a7b0b1eb4d108d8dca7d29cc0297df71

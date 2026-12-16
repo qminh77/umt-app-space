@@ -1,0 +1,14 @@
+ui(UC-03 SCRUM-24): Hiển thị lịch cá nhân và mở yêu cầu từ Trang chủ
+
+Xem lịch hôm nay, lịch sắp tới và mở yêu cầu từ Trang chủ · minh · 3 điểm cho toàn UC
+
+Tách thay đổi từ 58af8b87d899b44f7d86b9154e2ba12dad4acc36 theo phân công Jira.
+Jira-Task: SCRUM-24
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
+
+Jira-Assignee: Minh Nguyễn Quốc (Min min)
+Delivery-Branch: minh
+Source-Commit: 698ed2349a064a32672715b4764fda775b81abbc
