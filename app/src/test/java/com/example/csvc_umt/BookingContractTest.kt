@@ -202,12 +202,11 @@ class BookingContractTest {
         val range = TimeRange(row.startAt, row.endAt)
         reply("""{"resources":[{"id":"available","isAvailable":true}],"totalPages":2}""")
         val result =
-            rooms.rooms(session, RoomFilter("lab", "building", "kind", range, 20, "projector"), 2)
+            rooms.rooms(session, RoomFilter("lab", "building", "kind", range, 20), 2)
         Assert.assertEquals(true, (result as ApiResult.Success).value.items.single().isAvailable)
         val url = server.takeRequest().requestUrl!!
         Assert.assertEquals("/api/v1/calendar/availability", url.encodedPath)
         Assert.assertEquals("kind", url.queryParameter("resourceTypeId"))
-        Assert.assertEquals("projector", url.queryParameter("featureKeyword"))
         Assert.assertEquals("20", url.queryParameter("participants"))
         Assert.assertEquals("2", url.queryParameter("page"))
         reply("""{"available":false,"hasConflict":true,"conflicts":[{"code":"RESOURCE_CLOSED"}]}""")
@@ -225,6 +224,28 @@ class BookingContractTest {
                 .id,
         )
         Assert.assertEquals("/api/v1/calendar/alternatives", server.takeRequest().path)
+    }
+
+    @Test
+    fun equipmentSearchFindsLaptopAssignedToRoomOnLaterPage() = runBlocking {
+        reply("""{"resources":[{"id":"without-laptop"},{"id":"restricted"}],"totalPages":2}""")
+        reply("""[{"id":"a","title":"Projector"}]""")
+        reply("{}", 403)
+        reply("""{"resources":[{"id":"with-laptop"}],"totalPages":2}""")
+        reply("""[{"id":"b","title":"Laptop Dell","quantity":1}]""")
+
+        val filter =
+            RoomFilter(type = "kind", slot = TimeRange(row.startAt, row.endAt), equipment = " laptop ")
+        val result = (rooms.rooms(session, filter, 1) as ApiResult.Success).value
+        Assert.assertEquals(listOf("with-laptop"), result.items.map(Room::id))
+        Assert.assertEquals(1, result.totalPages)
+        val query = server.takeRequest().requestUrl!!
+        Assert.assertEquals("kind", query.queryParameter("resourceTypeId"))
+        Assert.assertNull(query.queryParameter("featureKeyword"))
+        Assert.assertEquals("/api/v1/resources/without-laptop/assets", server.takeRequest().path)
+        Assert.assertEquals("/api/v1/resources/restricted/assets", server.takeRequest().path)
+        Assert.assertEquals("2", server.takeRequest().requestUrl!!.queryParameter("page"))
+        Assert.assertEquals("/api/v1/resources/with-laptop/assets", server.takeRequest().path)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
