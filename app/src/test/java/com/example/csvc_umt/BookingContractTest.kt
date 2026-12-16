@@ -216,6 +216,21 @@ class BookingContractTest {
                 listOf("/api/v1/bookings/a/decision", "/api/v1/bookings/b/decision"),
                 commands.map { it.path },
             )
+            Assert.assertEquals(
+                listOf(7, 11),
+                commands.map {
+                    Json.parseToJsonElement(it.body.readUtf8())
+                        .jsonObject
+                        .getValue("version")
+                        .jsonPrimitive
+                        .int
+                },
+            )
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test
     fun calendarFiltersAndRoomClosureReadUseScopedEndpoints() = runBlocking {
         val range = TimeRange(row.startAt, row.endAt)
