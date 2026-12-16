@@ -1,0 +1,287 @@
+package com.example.csvc_umt.feature.rooms
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.csvc_umt.R
+import com.example.csvc_umt.core.ui.*
+import com.example.csvc_umt.feature.rooms.data.*
+import java.time.*
+
+@Composable
+internal fun RoomsScreen(
+    model: RoomsViewModel,
+    showBooking: ((String) -> Unit)? = null,
+    reserve: (Room, TimeRange?) -> Unit,
+) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val catalogScroll = rememberLazyListState()
+    val detailScroll = rememberLazyListState()
+    var filterOpen by rememberSaveable { mutableStateOf(!model.policy.hasAny("resource.view")) }
+    BackHandler(state.stage != RoomStage.CATALOG, onBack = model::back)
+
+    if (state.stage == RoomStage.CALENDAR) {
+        RoomCalendar(state, model, showBooking, reserve)
+        return
+    }
+    val room = state.room
+    Column(Modifier.fillMaxSize()) {
+        if (state.stage == RoomStage.DETAIL && room != null) {
+            val canBook =
+                model.policy.hasAny("booking.create") &&
+                    (if (state.filter.slot != null) room.isAvailable == true
+                    else room.status == "ACTIVE")
+            LazyColumn(
+                Modifier.weight(1f),
+                state = detailScroll,
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                item { PageHeading(stringResource(R.string.rooms_details), model::back) }
+                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                state.error?.let { error -> item { FailurePanel(error) { model.open(room) } } }
+                item { RoomGallery(state, model) }
+                item {
+                    ContentSection {
+                        RoomAvailability(room)
+                        Text(room.displayName, style = MaterialTheme.typography.titleLarge)
+                        val location =
+                            room.locationName
+                                ?: state.locations.find { it.id == room.locationId }?.name
+                        listOfNotNull(
+                                room.code?.takeIf { it != room.displayName },
+                                location,
+                                room.typeName,
+                            )
+                            .takeIf { it.isNotEmpty() }
+                            ?.let { Text(it.joinToString(" · ")) }
+                        val capacity = state.space?.usableCapacity ?: room.capacity
+                        capacity?.let { SupportingText(stringResource(R.string.ui_room_seats, it)) }
+                        state.space?.areaSqm?.let {
+                            InfoLine(stringResource(R.string.ui_room_area), "$it m²")
+                        }
+                        room.orgName?.let { InfoLine(stringResource(R.string.ui_managing_org), it) }
+                        val operatingStatus = state.space?.operatingStatus ?: room.status
+                        operatingStatus?.let {
+                            InfoLine(stringResource(R.string.request_status), roomStatus(it))
+                        }
+                        (state.space?.functionName ?: room.functionName)?.let { Text(it) }
+                    }
+                }
+                if (model.policy.hasAny("calendar.view", "booking.create"))
+                    item {
+                        TextButton(
+                            { model.calendar(room, LocalDate.now(campusZone), CalendarMode.DAY) },
+                            Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+                if (model.policy.hasAny("resource.view")) {
+                    item {
+                        SectionHeading(stringResource(R.string.ui_room_closures))
+                        if (state.loadingClosures) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        else if (state.closures == null && state.closureError == null) {
+                            TextButton({ model.loadClosures() }) {
+                                Text(stringResource(R.string.ui_load_closures))
+                            }
+                        }
+                        state.closureError?.let {
+                            FailurePanel(it) { model.loadClosures(state.closurePage) }
+                        }
+                    }
+                    val closures = state.closures
+                    if (closures != null) {
+                        if (closures.items.isEmpty())
+                            item { SupportingText(stringResource(R.string.ui_no_closures)) }
+                        items(closures.items, key = { "closure-" + it.id }) { closure ->
+                            ContentSection {
+                                Text(
+                                    rangeLabel(closure.startsAt, closure.endsAt),
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                SupportingText(
+                                    if (closure.status == "PENDING")
+                                        stringResource(R.string.status_submitted)
+                                    else stringResource(R.string.ui_room_closed)
+                                )
+                                closure.reason?.takeIf(String::isNotBlank)?.let { Text(it) }
+                                HorizontalDivider()
+                            }
+                        }
+                        item {
+                            PageControls(
+                                state.closurePage,
+                                closures.totalPages,
+                                !state.loadingClosures,
+                                model::loadClosures,
+                            )
+                        }
+                    }
+                }
+                if (state.assets.isNotEmpty()) {
+                    item { SectionHeading(stringResource(R.string.rooms_assets)) }
+                    item {
+                        ContentSection {
+                            for (asset in state.assets) {
+                                SupportingText(
+                                    listOfNotNull(
+                                            asset.title ?: asset.code,
+                                            asset.quantity?.let { "× $it" },
+                                        )
+                                        .joinToString(" · ")
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (canBook)
+                ActionBar {
+                    PrimaryAction(stringResource(R.string.rooms_reserve)) {
+                        reserve(room, state.filter.slot)
+                    }
+                }
+        } else {
+            val searchable = model.policy.hasAny("resource.view", "booking.create")
+            val showResults =
+                searchable && (model.policy.hasAny("resource.view") || state.filter.slot != null)
+            LaunchedEffect(state.page, state.filter) { catalogScroll.scrollToItem(0) }
+            LazyColumn(
+                Modifier.weight(1f),
+                state = catalogScroll,
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { PageHeading(stringResource(R.string.rooms_browse)) }
+                if (model.policy.hasAny("calendar.view"))
+                    item {
+                        TextButton({ model.calendar(null) }, Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.rooms_calendar))
+                        }
+                    }
+                if (searchable || state.locations.isNotEmpty())
+                    item {
+                        ContentSection {
+                            val toggle = { filterOpen = !filterOpen }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    stringResource(R.string.ui_room_filters),
+                                    Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                TextButton(toggle) {
+                                    Text(
+                                        stringResource(
+                                            if (filterOpen) R.string.ui_collapse
+                                            else R.string.ui_edit_filters
+                                        )
+                                    )
+                                }
+                            }
+                            if (!filterOpen && model.policy.hasAny("resource.view")) {
+                                var quickSearch by
+                                    rememberSaveable(state.filter.search) {
+                                        mutableStateOf(state.filter.search)
+                                    }
+                                SearchControl(
+                                    quickSearch,
+                                    { if (it.length <= 160) quickSearch = it },
+                                    stringResource(R.string.ui_room_search),
+                                ) {
+                                    model.search(state.filter.copy(search = quickSearch))
+                                }
+                            }
+                            state.filter.slot?.let {
+                                SupportingText(rangeLabel(it.startAt, it.endAt))
+                            }
+                            if (filterOpen)
+                                RoomFilters(model, state) { filter ->
+                                    model.search(filter)
+                                    filterOpen = false
+                                }
+                        }
+                    }
+                if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                state.error?.let { error ->
+                    item { FailurePanel(error) { model.search(state.filter, state.page) } }
+                }
+                if (showResults) {
+                    item {
+                        SectionHeading(
+                            stringResource(
+                                if (state.filter.slot == null) R.string.ui_room_catalog
+                                else R.string.ui_room_results
+                            )
+                        )
+                    }
+                    if (!state.loading && state.rooms.isEmpty() && state.error == null)
+                        item {
+                            EmptyPanel(stringResource(R.string.rooms_empty)) {
+                                TextButton({ filterOpen = true }) {
+                                    Text(stringResource(R.string.ui_edit_filters))
+                                }
+                            }
+                        }
+                    items(state.rooms, key = Room::id) { result ->
+                        RoomRow(result, state) { model.open(result) }
+                    }
+                    item {
+                        PageControls(state.page, state.pages, !state.loading) {
+                            model.search(state.filter, it)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal val Room.displayName
+    get() = name?.takeIf(String::isNotBlank) ?: code ?: id
+
+@Composable
+private fun RoomRow(room: Room, state: RoomsState, open: () -> Unit) {
+    val location = room.locationName ?: state.locations.find { it.id == room.locationId }?.name
+    val capacity = room.capacity?.let { stringResource(R.string.ui_room_seats, it) }
+    ListRow(open) {
+        Text(room.displayName, style = MaterialTheme.typography.titleMedium)
+        val details =
+            listOfNotNull(
+                room.code?.takeIf { it != room.displayName },
+                location,
+                room.typeName,
+                capacity,
+            )
+        if (details.isNotEmpty()) SupportingText(details.joinToString(" · "))
+        RoomAvailability(room)
+    }
+}
+
+@Composable
+private fun roomStatus(status: String): String =
+    when (status) {
+        "ACTIVE",
+        "OPERATING" -> stringResource(R.string.ui_active_status)
+        "INACTIVE",
+        "CLOSED" -> stringResource(R.string.ui_room_closed)
+        "MAINTENANCE" -> stringResource(R.string.ui_room_maintenance)
+        else -> status
+    }
+
