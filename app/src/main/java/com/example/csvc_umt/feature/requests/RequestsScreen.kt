@@ -341,6 +341,11 @@ internal fun RequestsScreen(
                             reason?.let { InfoLine(stringResource(R.string.request_reason), it) }
                         }
                     }
+                    state.minutes?.let { result ->
+                        item(key = "minutes-" + booking.id) {
+                            MinutesSection(booking, result, model)
+                        }
+                    }
                     bookingProgress(state) { decision = it }
                     if (!state.writing && !state.loading)
                         item {

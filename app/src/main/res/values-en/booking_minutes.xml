@@ -1,0 +1,12 @@
+<resources>
+    <string name="minutes_title">Booking record</string>
+    <string name="minutes_view">View record</string>
+    <string name="minutes_empty">No record is available to view.</string>
+    <string name="minutes_processing">The record is being prepared. Check again later.</string>
+    <string name="minutes_revoked">This record has been revoked.</string>
+    <string name="minutes_failed">The record could not be generated.</string>
+    <string name="minutes_close">Close</string>
+    <string name="minutes_page">Page %1$d / %2$d</string>
+    <string name="minutes_zoom">Zoom in</string>
+    <string name="minutes_reset">Zoom out</string>
+</resources>

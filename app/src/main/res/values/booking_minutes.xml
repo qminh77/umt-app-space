@@ -1,0 +1,12 @@
+<resources>
+    <string name="minutes_title">Biên bản đặt phòng</string>
+    <string name="minutes_view">Xem biên bản</string>
+    <string name="minutes_empty">Chưa có biên bản để xem.</string>
+    <string name="minutes_processing">Đang tạo biên bản. Vui lòng kiểm tra lại sau.</string>
+    <string name="minutes_revoked">Biên bản đã bị thu hồi.</string>
+    <string name="minutes_failed">Chưa thể tạo biên bản.</string>
+    <string name="minutes_close">Đóng</string>
+    <string name="minutes_page">Trang %1$d / %2$d</string>
+    <string name="minutes_zoom">Phóng to</string>
+    <string name="minutes_reset">Thu nhỏ</string>
+</resources>
