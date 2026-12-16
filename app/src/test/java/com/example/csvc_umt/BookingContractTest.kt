@@ -327,4 +327,59 @@ class BookingContractTest {
         Assert.assertEquals("""{"count":3.5}""", editableValues(fields, input).toString())
         Assert.assertFalse(validFields(fields, buildJsonObject { put("count", "9") }))
     }
+
+    private val record = BookingMinutes(
+        "f413cb76-b766-40f2-9c68-b5639ef2c422", "b", "BOOKING", "BOOKING_MINUTES", "READY", "file"
+    )
+
+    @Test
+    fun minutesRespectBookingAndDocumentScope() = runBlocking {
+        val approved = row.copy(status = "APPROVED")
+        val denied = ApiResult.Failure(ApiError.FORBIDDEN)
+        Assert.assertEquals(denied, bookings.minutes(session, row))
+        for (other in listOf(
+            record.copy(entityId = "another"),
+            record.copy(entityType = "ASSET"),
+            record.copy(documentType = "OTHER"),
+            record.copy(status = "PROCESSING"),
+            record.copy(status = "REVOKED"),
+            record.copy(status = "FAILED"),
+            record.copy(supersededByArtifactId = "replacement"),
+            record.copy(resultFileId = null),
+        )) {
+            Assert.assertEquals(denied, bookings.minutesFile(session, approved, other))
+        }
+        Assert.assertEquals(0, server.requestCount)
+        reply(Json.encodeToString(MinutesPage(listOf(record.copy(entityId = "another")), 2)))
+        reply(Json.encodeToString(MinutesPage(listOf(record), 2)))
+        Assert.assertEquals(ApiResult.Success(record), bookings.minutes(session, approved))
+        for (page in 1..2) {
+            val url = requireNotNull(server.takeRequest().requestUrl)
+            Assert.assertEquals("/api/v1/documents/artifacts", url.encodedPath)
+            Assert.assertEquals("BOOKING", url.queryParameter("entityType"))
+            Assert.assertEquals("BOOKING_MINUTES", url.queryParameter("documentType"))
+            Assert.assertEquals("b", url.queryParameter("entityId"))
+            Assert.assertEquals(page.toString(), url.queryParameter("page"))
+        }
+        reply("{}", 403)
+        Assert.assertEquals(denied, bookings.minutesFile(session, approved, record))
+        val file = server.takeRequest()
+        Assert.assertEquals("/api/v1/documents/artifacts/${record.id}/file", file.path)
+        Assert.assertEquals("application/pdf", file.getHeader("Accept"))
+        Assert.assertEquals("Bearer access-test", file.getHeader("Authorization"))
+    }
+
+    @Test
+    fun completedBookingRequiresValidPdfResponse() = runBlocking {
+        val completed = row.copy(status = "COMPLETED")
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/pdf").setBody("invalid"))
+        Assert.assertEquals(
+            ApiResult.Failure(ApiError.INVALID_RESPONSE),
+            bookings.minutesFile(session, completed, record),
+        )
+        val pdf = "%PDF-1.7"
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/pdf").setBody(pdf))
+        val result = bookings.minutesFile(session, completed, record) as ApiResult.Success
+        Assert.assertArrayEquals(pdf.toByteArray(), result.value)
+    }
 }
