@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="change_history">Thay đổi và xử lý khẩn cấp</string>
+  <string name="change_amend">Đề nghị thay đổi</string>
+  <string name="change_replace">Thay phòng khẩn cấp</string>
+  <string name="change_emergency">Hủy khẩn cấp</string>
+  <string name="change_split">Chia khung giờ</string>
+  <string name="change_split_at">Thời điểm chia</string>
+  <string name="change_reason">Lý do đề nghị</string>
+  <string name="change_sent">Đã ghi nhận thao tác.</string>
+  <string name="change_options">Chọn phòng thay thế</string>
+  <string name="change_after">Thông tin đề nghị</string>
+  <string name="change_edit">Sửa và gửi lại đề nghị</string>
+<string name="change_before">Trước khi thay đổi</string>
+</resources>

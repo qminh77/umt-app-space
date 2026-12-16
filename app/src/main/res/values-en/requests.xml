@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="request_mine">My bookings</string>
+  <string name="request_queue">For review</string>
+  <string name="request_search">Search by code, room or purpose</string>
+  <string name="request_search_button">Search</string>
+  <string name="request_refresh">Refresh</string>
+  <string name="request_back">Back</string>
+  <string name="request_empty">No matching bookings.</string>
+  <string name="request_previous">Previous</string>
+  <string name="request_next">Next</string>
+  <string name="request_page">Page %1$d of %2$d</string>
+  <string name="request_timeline">Approval progress</string>
+  <string name="request_decision">Decision</string>
+  <string name="request_approve">Approve</string>
+  <string name="request_reject">Reject</string>
+  <string name="request_return">Request changes</string>
+  <string name="request_cancel">Cancel booking</string>
+  <string name="request_reason">Reason or comment</string>
+  <string name="request_confirm">Confirm</string>
+  <string name="request_dismiss">Close</string>
+  <string name="request_select">Select</string>
+  <string name="request_bulk">Review selected bookings (%1$d)</string>
+  <string name="request_completed">Completed</string>
+  <string name="request_room">Room</string>
+  <string name="request_time">Time</string>
+  <string name="request_participants">Participants</string>
+  <string name="request_purpose">Purpose</string>
+  <string name="request_status">Status</string>
+  <string name="request_no_tasks">You have no decision step on this booking.</string>
+  <string name="status_submitted">Submitted</string>
+  <string name="status_approved">Approved</string>
+  <string name="status_rejected">Rejected</string>
+  <string name="status_cancelled">Cancelled</string>
+  <string name="status_changes_requested">Changes requested</string>
+  <string name="status_completed">Completed</string>
+  <string name="status_draft">Draft</string>
+</resources>

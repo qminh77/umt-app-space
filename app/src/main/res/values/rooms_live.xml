@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="rooms_browse">Tra cứu phòng</string>
+  <string name="rooms_find_free">Tìm phòng trống</string>
+  <string name="rooms_location">Vị trí</string>
+  <string name="rooms_type">Loại phòng</string>
+  <string name="rooms_all">Tất cả</string>
+  <string name="rooms_date">Ngày</string>
+  <string name="rooms_start">Bắt đầu</string>
+  <string name="rooms_end">Kết thúc</string>
+  <string name="rooms_equipment">Thiết bị cần có</string>
+  <string name="rooms_size">Số chỗ tối thiểu</string>
+  <string name="rooms_calendar">Lịch sử dụng</string>
+  <string name="rooms_details">Hồ sơ phòng</string>
+  <string name="rooms_assets">Thiết bị trong phòng</string>
+  <string name="rooms_images">Ảnh phòng</string>
+  <string name="rooms_empty">Không có kết quả trong phạm vi đang xem.</string>
+  <string name="rooms_reserve">Đặt phòng này</string>
+  <string name="rooms_today">Hôm nay</string>
+  <string name="rooms_day">Ngày</string>
+  <string name="rooms_week">Tuần</string>
+  <string name="rooms_month">Tháng</string>
+  <string name="rooms_agenda">Danh sách</string>
+  <string name="rooms_slots">Khung giờ trong ngày</string>
+  <string name="rooms_more">Xem tiếp</string>
+  <string name="rooms_free">Còn trống</string>
+  <string name="rooms_busy">Đã có lịch</string>
+  <string name="rooms_invalid_time">Giờ kết thúc phải sau giờ bắt đầu.</string>
+  <string name="rooms_view_image">Xem ảnh</string>
+</resources>

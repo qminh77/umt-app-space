@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="change_history">Changes and urgent requests</string>
+  <string name="change_amend">Request a change</string>
+  <string name="change_replace">Urgent room replacement</string>
+  <string name="change_emergency">Emergency cancellation</string>
+  <string name="change_split">Split time slot</string>
+  <string name="change_split_at">Split at</string>
+  <string name="change_reason">Reason for request</string>
+  <string name="change_sent">Action recorded.</string>
+  <string name="change_options">Select replacement room</string>
+  <string name="change_after">Proposed details</string>
+  <string name="change_edit">Edit and resubmit change</string>
+<string name="change_before">Before the change</string>
+</resources>
