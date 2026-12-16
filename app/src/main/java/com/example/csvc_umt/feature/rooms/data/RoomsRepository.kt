@@ -26,6 +26,26 @@ internal data class CalendarFilter(
 )
 
 internal class RoomsRepository(private val api: RoomsApi, private val account: AccountRepository) {
+    suspend fun rooms(s: Session, filter: RoomFilter, page: Int) =
+        account.authorized(s, true) {
+            val query = PageQuery(page).parameters().toMutableMap()
+            if (filter.search.isNotBlank()) query["search"] = filter.search.trim()
+            filter.location?.let { query["locationId"] = it }
+            if (filter.slot == null) {
+                filter.type?.let { query["typeId"] = it }
+                if (filter.location != null) query["locationMode"] = "SUBTREE"
+                api.list(s, query)
+            } else {
+                filter.type?.let { query["resourceTypeId"] = it }
+                query["startAt"] = filter.slot.startAt
+                query["endAt"] = filter.slot.endAt
+                filter.participants?.let { query["participants"] = it.toString() }
+                if (filter.equipment.isNotBlank()) query["featureKeyword"] = filter.equipment.trim()
+                val result = api.available(s, query)
+                RoomPage(result.resources, result.totalPages)
+            }
+        }
+
     suspend fun locations(s: Session) = account.authorized(s, true) { api.locations(s) }
 
     suspend fun types(s: Session) = account.authorized(s, true) { api.types(s) }
