@@ -285,3 +285,131 @@ private fun roomStatus(status: String): String =
         else -> status
     }
 
+@Composable
+private fun RoomAvailability(room: Room) {
+    val available = room.isAvailable ?: return
+    val colors = MaterialTheme.colorScheme
+    StatusLabel(
+        stringResource(if (available) R.string.rooms_free else R.string.rooms_busy),
+        if (available) colors.primaryContainer else colors.tertiaryContainer,
+        if (available) colors.onPrimaryContainer else colors.onTertiaryContainer,
+    )
+}
+
+@Composable
+private fun RoomFilters(model: RoomsViewModel, state: RoomsState, submit: (RoomFilter) -> Unit) {
+    val filter = state.filter
+    val canList = model.policy.hasAny("resource.view")
+    val canBook = model.policy.hasAny("booking.create")
+    val initial =
+        filter.slot?.let { Instant.parse(it.startAt).atZone(campusZone) }
+            ?: ZonedDateTime.now(campusZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
+    var query by rememberSaveable { mutableStateOf(filter.search) }
+    var available by rememberSaveable { mutableStateOf(filter.slot != null || !canList) }
+    var date by rememberSaveable { mutableStateOf(initial.toLocalDate().toString()) }
+    var start by rememberSaveable { mutableStateOf(initial.toLocalTime().toString()) }
+    var end by rememberSaveable {
+        mutableStateOf(
+            filter.slot
+                ?.let { Instant.parse(it.endAt).atZone(campusZone).toLocalTime() }
+                ?.toString() ?: initial.toLocalTime().plusHours(1).toString()
+        )
+    }
+    var capacity by rememberSaveable { mutableStateOf(filter.participants?.toString().orEmpty()) }
+    var equipment by rememberSaveable { mutableStateOf(filter.equipment) }
+    var location by rememberSaveable { mutableStateOf(filter.location) }
+    var type by rememberSaveable { mutableStateOf(filter.type) }
+    val all = stringResource(R.string.rooms_all)
+    val startTime = LocalTime.parse(start)
+    val endTime = LocalTime.parse(end)
+    val range = rangeOf(LocalDate.parse(date), startTime, endTime)
+    val valid =
+        !available || (range != null && (capacity.isEmpty() || (capacity.toIntOrNull() ?: 0) > 0))
+    val search = {
+        if (valid && (canList || canBook))
+            submit(
+                RoomFilter(
+                    query,
+                    location,
+                    type,
+                    if (available) range else null,
+                    capacity.toIntOrNull(),
+                    equipment,
+                )
+            )
+    }
+    if (canBook && canList) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.rooms_find_free), Modifier.weight(1f))
+            Switch(available, { available = it })
+        }
+    }
+    if (canList || canBook)
+        SearchControl(
+            query,
+            { if (it.length <= 160) query = it },
+            stringResource(R.string.ui_room_search),
+            search,
+        )
+    if (state.locations.isNotEmpty()) {
+        val current = state.locations.find { it.id == location }
+        val ids = remember(state.locations) { state.locations.mapTo(hashSetOf(), Lookup::id) }
+        val parentLabel = stringResource(R.string.ui_up_one_level)
+        val children =
+            state.locations.filter {
+                if (current == null) it.parentId !in ids else it.parentId == current.id
+            }
+        ChoiceMenu(
+            stringResource(R.string.rooms_location) + " · " + (current?.name ?: all),
+            listOf(null) + children,
+            { it?.name ?: if (current == null) all else parentLabel },
+        ) {
+            location = it?.id ?: current?.parentId?.takeIf { parent -> parent in ids }
+        }
+    }
+    if (state.types.isNotEmpty()) {
+        ChoiceMenu(
+            stringResource(R.string.rooms_type) +
+                " · " +
+                (state.types.find { it.id == type }?.name ?: all),
+            listOf(null) + state.types,
+            { it?.name ?: all },
+        ) {
+            type = it?.id
+        }
+    }
+    state.lookupError?.let { FailurePanel(it, model::loadLookups) }
+    if (available && canBook) {
+        DateControl(R.string.rooms_date, LocalDate.parse(date)) { date = it.toString() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeControl(R.string.rooms_start, startTime) { start = it.toString() }
+            TimeControl(R.string.rooms_end, endTime) { end = it.toString() }
+        }
+        if (range == null)
+            Text(
+                stringResource(R.string.rooms_invalid_time),
+                color = MaterialTheme.colorScheme.error,
+            )
+        OutlinedTextField(
+            capacity,
+            { if (it.length <= 8 && it.all(Char::isDigit)) capacity = it },
+            Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            label = { Text(stringResource(R.string.rooms_size)) },
+        )
+        OutlinedTextField(
+            equipment,
+            { if (it.length <= 100) equipment = it },
+            Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text(stringResource(R.string.rooms_equipment)) },
+        )
+    }
+    if (canList || canBook)
+        PrimaryAction(stringResource(R.string.request_search_button), valid, search)
+}
