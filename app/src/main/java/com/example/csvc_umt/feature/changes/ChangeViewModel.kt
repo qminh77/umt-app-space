@@ -129,6 +129,28 @@ internal class ChangeViewModel(
         }
     }
 
+    fun select(request: ChangeRequest) {
+        if (state.value.writing) return
+        read?.cancel()
+        mutable.update {
+            it.copy(
+                selected = request,
+                context = null,
+                busy = true,
+                error = null,
+                submitted = false,
+            )
+        }
+        read =
+            viewModelScope.launch {
+                when (val result = repo.context(session, state.value.booking.id, request)) {
+                    is ApiResult.Failure -> fail(result)
+                    is ApiResult.Success ->
+                        mutable.update { it.copy(context = result.value, busy = false) }
+                }
+            }
+    }
+
     fun send(payload: JsonObject, previous: ChangeRequest?) {
         val s = state.value
         if (
@@ -154,6 +176,27 @@ internal class ChangeViewModel(
         mutate("send/" + (previous?.id ?: s.booking.id), body) {
             repo.send(session, s.booking.id, it, previous)
         }
+    }
+
+    fun decide(task: DecisionTask, action: String, comment: String) {
+        val s = state.value
+        val request = s.selected ?: return
+        if (
+            s.writing ||
+                s.busy ||
+                !policy.hasAny("booking.approve") ||
+                task !in s.context?.decisionTasks.orEmpty()
+        )
+            return
+        if (action !in listOf("APPROVE", "REJECT", "REQUEST_CHANGES")) return
+        if ((task.override || action != "APPROVE") && comment.trim().length < 2) return
+        val body = buildJsonObject {
+            put("workflowTaskId", task.taskId)
+            put("version", request.version)
+            put("action", action)
+            if (comment.isNotBlank()) put("comment", comment.trim())
+        }
+        mutate("decide/" + request.id, body) { repo.decide(session, request, it) }
     }
 
     private fun mutate(

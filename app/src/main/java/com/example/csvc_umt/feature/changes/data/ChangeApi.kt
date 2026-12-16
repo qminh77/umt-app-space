@@ -65,6 +65,13 @@ internal interface ChangeApi {
         @Query("search") search: String?,
     ): ChangeOptions
 
+    @GET("bookings/{id}/change-requests/{requestId}/context")
+    suspend fun context(
+        @Tag s: Session,
+        @Path("id") id: String,
+        @Path("requestId") requestId: String,
+    ): ChangeContext
+
     @POST("bookings/{id}/amendments")
     suspend fun amend(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject)
 
@@ -74,4 +81,17 @@ internal interface ChangeApi {
     @POST("bookings/amendments/{requestId}/resubmit")
     suspend fun resubmit(@Tag s: Session, @Path("requestId") id: String, @Body body: JsonObject)
 
+    @POST("bookings/amendments/{requestId}/decision")
+    suspend fun decideAmendment(
+        @Tag s: Session,
+        @Path("requestId") id: String,
+        @Body body: JsonObject,
+    )
+
+    @POST("bookings/interventions/{requestId}/decision")
+    suspend fun decideIntervention(
+        @Tag s: Session,
+        @Path("requestId") id: String,
+        @Body body: JsonObject,
+    )
 }
