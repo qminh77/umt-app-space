@@ -315,6 +315,18 @@ internal fun RequestsScreen(
                         }
                 }
         }
+        if (!detail && state.selected.isNotEmpty())
+            ActionBar {
+                Text(
+                    stringResource(R.string.ui_selected_count, state.selected.size),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                if (state.queue) DecisionButtons(!state.writing) { decision = it }
+                else
+                    PrimaryAction(stringResource(R.string.request_cancel), !state.writing) {
+                        decision = "CANCEL"
+                    }
+            }
     }
     decision?.let { action ->
         var reason by remember(action) { mutableStateOf("") }
