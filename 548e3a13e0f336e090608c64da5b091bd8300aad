@@ -1,0 +1,10 @@
+feat(UC-13 SCRUM-19): Tải thiết bị, ảnh và các khoảng đóng phòng
+
+Xem ảnh, thiết bị và thời gian đóng phòng · duy · 4 điểm cho toàn UC
+
+Tách thay đổi từ 4adda2192b306c2a1bba15a83bad92b1d07f1fea theo phân công Jira.
+Jira-Task: SCRUM-19
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00

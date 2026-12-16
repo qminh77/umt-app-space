@@ -1,0 +1,10 @@
+feat(UC-07 SCRUM-20): Chặn gửi nếu máy chủ báo xung đột
+
+Xem giờ trống và kiểm tra trùng lịch trước khi đặt · khang · 4 điểm cho toàn UC
+
+Tách thay đổi từ ae083eb902ba97e7f626860c2815491c84da7c7f theo phân công Jira.
+Jira-Task: SCRUM-20
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:46+07:00
+Original-Committer-Date: 2026-12-10T23:21:46+07:00

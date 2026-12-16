@@ -1,0 +1,10 @@
+feat(UC-23 SCRUM-34): Tải nhiệm vụ và gửi quyết định cho đề nghị điều chỉnh
+
+Xét duyệt đề nghị thay đổi đặt phòng · khoi · 4 điểm cho toàn UC
+
+Tách thay đổi từ 7e95ecc88ad6dae4e30818fbc58f0c4cebb3f7e4 theo phân công Jira.
+Jira-Task: SCRUM-34
+Nguồn theo bản sao lưu Git · Nguyen Quoc Minh · 2026-12-10
+Assisted-by: Codex
+Original-Author-Date: 2026-12-10T23:21:47+07:00
+Original-Committer-Date: 2026-12-10T23:21:47+07:00
