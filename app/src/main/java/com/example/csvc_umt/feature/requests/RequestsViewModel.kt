@@ -1,0 +1,94 @@
+package com.example.csvc_umt.feature.requests
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.csvc_umt.core.network.*
+import com.example.csvc_umt.core.permission.PermissionPolicy
+import com.example.csvc_umt.core.session.Session
+import com.example.csvc_umt.feature.requests.data.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+internal data class RequestsState(
+    val queue: Boolean = false,
+    val query: String = "",
+    val page: Int = 1,
+    val pages: Int = 1,
+    val status: String? = null,
+    val period: BookingPeriod = BookingPeriod.ALL,
+    val items: List<Booking> = emptyList(),
+    val detailId: String? = null,
+    val detail: Booking? = null,
+    val timeline: List<TimelineItem> = emptyList(),
+    val tasks: List<DecisionTask> = emptyList(),
+    val loading: Boolean = true,
+    val writing: Boolean = false,
+    val error: ApiError? = null,
+    val selected: Map<String, Booking> = emptyMap(),
+    val results: Map<String, ApiResult<Unit>> = emptyMap(),
+)
+
+internal class RequestsViewModel(
+    private val repository: BookingRepository,
+    private val session: Session,
+    private val userId: String,
+    private val permissions: PermissionPolicy,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(RequestsState())
+    val state = mutable.asStateFlow()
+    private var loading: Job? = null
+
+    init {
+        list()
+    }
+
+    fun list(
+        queue: Boolean = state.value.queue,
+        search: String = state.value.query,
+        page: Int = state.value.page,
+        status: String? = state.value.status,
+        period: BookingPeriod = state.value.period,
+    ) {
+        if (state.value.writing || (queue && !permissions.hasAny("booking.approve"))) return
+        loading?.cancel()
+        val previous = state.value
+        mutable.value =
+            RequestsState(
+                queue,
+                search,
+                page,
+                status = status,
+                period = period,
+                results = previous.results.takeIf { queue == previous.queue }.orEmpty(),
+            )
+        loading =
+            viewModelScope.launch {
+                when (
+                    val result =
+                        repository.list(
+                            session,
+                            userId,
+                            queue,
+                            search,
+                            page,
+                            status,
+                            attention = permissions.hasAny("booking.center.view"),
+                            period = period,
+                        )
+                ) {
+                    is ApiResult.Failure ->
+                        mutable.update { it.copy(loading = false, error = result.error) }
+                    is ApiResult.Success ->
+                        mutable.update {
+                            it.copy(
+                                items = result.value.items,
+                                pages = result.value.totalPages,
+                                loading = false,
+                            )
+                        }
+                }
+            }
+    }
+
+}

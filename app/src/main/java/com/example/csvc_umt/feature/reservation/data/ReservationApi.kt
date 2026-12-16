@@ -95,4 +95,9 @@ internal interface ReservationApi {
 
     @POST("bookings/form-files") suspend fun upload(@Tag s: Session, @Body body: Upload): Attachment
 
+    @PATCH("bookings/{id}")
+    suspend fun update(@Tag s: Session, @Path("id") id: String, @Body body: JsonObject): Version
+
+    @POST("bookings/{id}/submit")
+    suspend fun submit(@Tag s: Session, @Path("id") id: String, @Body version: Version): Receipt
 }
