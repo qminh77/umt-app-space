@@ -56,4 +56,7 @@ internal interface BookingApi {
     @GET("bookings")
     suspend fun list(@Tag session: Session, @QueryMap query: Map<String, String>): BookingPage
 
+    @GET("bookings/{id}/decision-tasks")
+    suspend fun tasks(@Tag session: Session, @Path("id") id: String): List<DecisionTask>
+
 }
