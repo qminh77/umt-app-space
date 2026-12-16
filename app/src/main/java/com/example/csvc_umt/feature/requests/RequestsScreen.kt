@@ -56,13 +56,14 @@ internal fun BookingRow(
     open: () -> Unit,
 ) {
     val purpose = booking.purpose?.takeIf(String::isNotBlank)
-    ListRow(open, selected = selected == true) {
+    DestinationCard(open, selected = selected == true) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            IconTile(R.drawable.ic_calendar, Modifier.align(Alignment.Top))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     purpose ?: booking.resourceName ?: booking.code ?: booking.id,
                     style = MaterialTheme.typography.titleMedium,
@@ -74,7 +75,10 @@ internal fun BookingRow(
                         )
                         .joinToString(" · ")
                 if (identity.isNotEmpty()) SupportingText(identity)
-                SupportingText(rangeLabel(booking.startAt, booking.endAt))
+                Text(
+                    rangeLabel(booking.startAt, booking.endAt),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 BookingStatus(booking.status)
                 OccurrenceLabel(booking)
                 if (booking.pendingChangeRequest) {
@@ -86,6 +90,7 @@ internal fun BookingRow(
                 }
             }
             if (selected != null && toggle != null) Checkbox(selected, { toggle() })
+            else UiIcon(R.drawable.ic_arrow)
         }
     }
 }
@@ -154,6 +159,7 @@ internal fun RequestsScreen(
                         if (!state.queue && findRoom != null) {
                             PrimaryAction(
                                 stringResource(R.string.ui_new_booking),
+                                icon = R.drawable.ic_booking,
                                 action = findRoom,
                             )
                         }
@@ -239,7 +245,15 @@ internal fun RequestsScreen(
                 }
             if (!detail) {
                 if (!state.loading && state.error == null && state.items.isEmpty())
-                    item { EmptyPanel(stringResource(R.string.request_empty)) }
+                    item {
+                        EmptyPanel(
+                            stringResource(
+                                if (state.queue || state.query.isNotBlank() ||
+                                    state.status != null || state.period != BookingPeriod.ALL)
+                                    R.string.request_empty else R.string.ui_no_personal_bookings
+                            )
+                        )
+                    }
                 items(state.items, key = { it.id }) { row ->
                     val canSelect =
                         selecting &&
