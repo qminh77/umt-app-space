@@ -135,6 +135,106 @@ internal class RoomsViewModel(
             }
     }
 
+    fun open(room: Room) {
+        loadJob?.cancel()
+        closureJob?.cancel()
+        imageJob?.cancel()
+        mutable.update {
+            it.copy(
+                stage = RoomStage.DETAIL,
+                room = room,
+                space = null,
+                photos = emptyList(),
+                photo = null,
+                imageLoading = false,
+                photoError = null,
+                closures = null,
+                closurePage = 1,
+                closureError = null,
+                loadingClosures = false,
+                assets = emptyList(),
+                error = null,
+                loading = true,
+            )
+        }
+        loadJob =
+            viewModelScope.launch {
+                val hasProfile = policy.hasAny("resource.view")
+                val profile = if (hasProfile) repo.profile(session, room.id) else null
+                val forBooking = state.value.filter.slot != null
+                val photos = repo.photos(session, room.id, forBooking)
+                val assets =
+                    if (policy.hasAll("resource.view", "asset.view")) repo.assets(session, room.id)
+                    else null
+                val detail = (profile as? ApiResult.Success)?.value
+                mutable.update {
+                    it.copy(
+                        room =
+                            detail
+                                ?.resource
+                                ?.copy(
+                                    isAvailable = room.isAvailable,
+                                    orgName = detail.resource.orgName ?: room.orgName,
+                                    locationName =
+                                        detail.resource.locationName ?: room.locationName,
+                                    typeName = detail.resource.typeName ?: room.typeName,
+                                ) ?: room,
+                        space = detail?.profile,
+                        photos = (photos as? ApiResult.Success)?.value.orEmpty(),
+                        assets = (assets as? ApiResult.Success)?.value.orEmpty(),
+                        loading = false,
+                        error =
+                            listOf(profile, photos, assets)
+                                .filterIsInstance<ApiResult.Failure>()
+                                .firstOrNull()
+                                ?.error,
+                    )
+                }
+            }
+    }
+
+    fun loadClosures(page: Int = 1) {
+        val room = state.value.room ?: return
+        if (state.value.stage != RoomStage.DETAIL || !policy.hasAny("resource.view")) return
+        closureJob?.cancel()
+        mutable.update { it.copy(loadingClosures = true, closureError = null) }
+        closureJob =
+            viewModelScope.launch {
+                when (val result = repo.closures(session, room.id, page)) {
+                    is ApiResult.Success ->
+                        mutable.update {
+                            it.copy(
+                                loadingClosures = false,
+                                closures = result.value,
+                                closurePage = page,
+                            )
+                        }
+                    is ApiResult.Failure ->
+                        mutable.update {
+                            it.copy(loadingClosures = false, closureError = result.error)
+                        }
+                }
+            }
+    }
+
+    fun showPhoto(photo: Photo) {
+        val room = state.value.room ?: return
+        if (photo !in state.value.photos) return
+        imageJob?.cancel()
+        mutable.update { it.copy(photo = null, imageLoading = true, photoError = null) }
+        imageJob =
+            viewModelScope.launch {
+                val result = repo.photo(session, room.id, photo, state.value.filter.slot != null)
+                mutable.update {
+                    it.copy(
+                        photo = (result as? ApiResult.Success)?.value,
+                        photoError = (result as? ApiResult.Failure)?.error,
+                        imageLoading = false,
+                    )
+                }
+            }
+    }
+
     fun back() {
         closureJob?.cancel()
         val current = state.value
