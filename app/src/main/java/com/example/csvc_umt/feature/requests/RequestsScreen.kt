@@ -32,6 +32,9 @@ private val statusLabels =
         "CANCELLED" to R.string.status_cancelled,
     )
 
+// The bookings API filters by one status at a time, so this tab always has one selected.
+private val handledStatuses = listOf("APPROVED", "COMPLETED", "REJECTED")
+
 @Composable
 internal fun BookingStatus(status: String) {
     val colors = MaterialTheme.colorScheme
@@ -105,8 +108,9 @@ internal fun RequestsScreen(
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val detail = state.detailId != null
-    var query by remember(state.queue) { mutableStateOf(state.query) }
-    var selecting by remember(state.queue, state.detailId) { mutableStateOf(false) }
+    var query by remember(state.queue, state.handled) { mutableStateOf(state.query) }
+    var selecting by
+        remember(state.queue, state.handled, state.detailId) { mutableStateOf(false) }
     var decision by remember(state.detailId, state.queue) { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val back = { if (!state.writing) model.list() }
@@ -115,6 +119,7 @@ internal fun RequestsScreen(
         state.detailId,
         state.page,
         state.queue,
+        state.handled,
         state.query,
         state.status,
         state.period,
@@ -133,7 +138,9 @@ internal fun RequestsScreen(
                 PageHeading(
                     stringResource(
                         if (detail) R.string.ui_request_detail
-                        else if (state.queue) R.string.request_queue else R.string.request_mine
+                        else if (state.queue) R.string.request_queue
+                        else if (state.handled) R.string.request_handled
+                        else R.string.request_mine
                     ),
                     back = if (detail) back else null,
                 )
@@ -143,20 +150,34 @@ internal fun RequestsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (canApprove) {
                             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                listOf(R.string.request_mine, R.string.request_queue)
+                                listOf(
+                                        R.string.request_mine_tab,
+                                        R.string.request_queue,
+                                        R.string.request_handled,
+                                    )
                                     .forEachIndexed { index, label ->
                                         val queue = index == 1
+                                        val handled = index == 2
                                         SegmentedButton(
-                                            state.queue == queue,
-                                            { model.list(queue, "", 1, null) },
-                                            shape = SegmentedButtonDefaults.itemShape(index, 2),
+                                            state.queue == queue && state.handled == handled,
+                                            {
+                                                model.list(
+                                                    queue,
+                                                    "",
+                                                    1,
+                                                    if (handled) handledStatuses.first() else null,
+                                                    handled = handled,
+                                                )
+                                            },
+                                            shape = SegmentedButtonDefaults.itemShape(index, 3),
+                                            icon = {},
                                             enabled = !state.writing,
                                             label = { Text(stringResource(label)) },
                                         )
                                     }
                             }
                         }
-                        if (!state.queue && findRoom != null) {
+                        if (!state.queue && !state.handled && findRoom != null) {
                             PrimaryAction(
                                 stringResource(R.string.ui_new_booking),
                                 icon = R.drawable.ic_booking,
@@ -170,7 +191,23 @@ internal fun RequestsScreen(
                         ) {
                             model.list(search = query, page = 1)
                         }
-                        if (!state.queue) {
+                        if (state.handled)
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                for (status in handledStatuses) {
+                                    FilterChip(
+                                        state.status == status,
+                                        { model.list(search = query, page = 1, status = status) },
+                                        label = {
+                                            Text(stringResource(statusLabels.getValue(status)))
+                                        },
+                                        enabled = !state.writing,
+                                    )
+                                }
+                            }
+                        if (!state.queue && !state.handled) {
                             val periods =
                                 listOf(
                                     R.string.ui_all_dates,
@@ -207,7 +244,7 @@ internal fun RequestsScreen(
                             }
                         }
                         if (
-                            state.items.any {
+                            !state.handled && state.items.any {
                                 if (state.queue) it.status == "SUBMITTED" else model.canCancel(it)
                             }
                         ) {
@@ -248,7 +285,7 @@ internal fun RequestsScreen(
                     item {
                         EmptyPanel(
                             stringResource(
-                                if (state.queue || state.query.isNotBlank() ||
+                                if (state.queue || state.handled || state.query.isNotBlank() ||
                                     state.status != null || state.period != BookingPeriod.ALL)
                                     R.string.request_empty else R.string.ui_no_personal_bookings
                             )

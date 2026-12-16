@@ -144,6 +144,60 @@ class BookingContractTest {
     }
 
     @Test
+    fun handledListOmitsRequesterAndFiltersByDecisionStatus() = runBlocking {
+        val page = """{"items":[],"totalPages":1,"page":1}"""
+        for (status in listOf(null, "COMPLETED", "REJECTED")) {
+            reply(page)
+            bookings.list(
+                session,
+                "self",
+                false,
+                "",
+                1,
+                status,
+                attention = true,
+                period = BookingPeriod.UPCOMING,
+                handled = true,
+            )
+            val url = server.takeRequest().requestUrl!!
+            Assert.assertEquals(listOf(status ?: "APPROVED"), url.queryParameterValues("status"))
+            for (name in listOf("requesterId", "attention", "from"))
+                Assert.assertNull(url.queryParameter(name))
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun handledTabRequiresApprovalAndDisablesSelection() = runBlocking {
+        val page = apiJson.encodeToString(BookingPage(listOf(row.copy(status = "APPROVED")), 1, 1))
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            for (approver in listOf(false, true)) {
+                reply(page)
+                val grants = listOf("booking.view", "booking.cancel")
+                val model =
+                    RequestsViewModel(
+                        bookings,
+                        session,
+                        "self",
+                        PermissionPolicy(if (approver) grants + "booking.approve" else grants),
+                    )
+                withTimeout(5_000) { model.state.first { !it.loading } }
+                if (approver) reply(page)
+                model.list(status = "APPROVED", handled = true)
+                Assert.assertEquals(approver, model.state.value.handled)
+                if (approver) {
+                    val state = withTimeout(5_000) { model.state.first { !it.loading } }
+                    model.select(state.items.single())
+                    Assert.assertTrue(model.state.value.selected.isEmpty())
+                }
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun availabilityAndAlternativeRoomsUseTheBookingCalendarContract() = runBlocking {
         val range = TimeRange(row.startAt, row.endAt)
         reply("""{"resources":[{"id":"available","isAvailable":true}],"totalPages":2}""")
