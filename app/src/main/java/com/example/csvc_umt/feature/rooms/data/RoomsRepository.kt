@@ -54,6 +54,8 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
 
     suspend fun assets(s: Session, id: String) = account.authorized(s, true) { api.assets(s, id) }
 
+    suspend fun eventTypes(s: Session) = account.authorized(s, true) { api.eventTypes(s) }
+
     suspend fun closures(s: Session, id: String, page: Int) =
         account.authorized(s, true) {
             val query =
@@ -96,6 +98,25 @@ internal class RoomsRepository(private val api: RoomsApi, private val account: A
                         ?: throw IOException("Cannot decode image")
                 }
             }
+        }
+
+    suspend fun events(
+        s: Session,
+        range: TimeRange,
+        room: String?,
+        cursor: String?,
+        filter: CalendarFilter = CalendarFilter(),
+    ) =
+        account.authorized(s, true) {
+            val query =
+                mutableMapOf("startAt" to range.startAt, "endAt" to range.endAt, "limit" to "50")
+            (room ?: filter.room?.id)?.let { query["resourceId"] = it }
+            if (room == null && filter.room == null)
+                filter.locationId?.let { query["locationId"] = it }
+            filter.typeId?.let { query["typeId"] = it }
+            filter.status?.let { query["status"] = it }
+            cursor?.let { query["cursor"] = it }
+            api.events(s, query)
         }
 
     suspend fun slots(s: Session, room: String, date: String) =
